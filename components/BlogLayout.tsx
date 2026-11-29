@@ -3,7 +3,7 @@ import { BLOG_POSTS, blogPath, type BlogPost, readingMinutes } from '@/lib/blog'
 
 export function PostCard({ post }: { post: BlogPost }) {
   return <Link href={blogPath(post)} className="editorial-card group flex h-full flex-col overflow-hidden transition-colors">
-    <img src={post.image} alt={post.imageAlt} width={post.imageWidth ?? 1200} height={post.imageHeight ?? 675} loading="lazy" className="aspect-video w-full object-cover" />
+    <img src={post.image} alt={post.imageAlt} width={post.imageWidth ?? 1200} height={post.imageHeight ?? 675} loading="lazy" className="aspect-video w-full bg-[var(--site-dark)] object-cover" />
     <div className="flex flex-1 flex-col p-5">
       <div className="mb-3 flex items-center justify-between gap-3 text-xs font-semibold text-[var(--site-accent)]"><span>{post.category}</span><span className="font-normal text-[var(--site-muted)]">{readingMinutes(post)} min read</span></div>
       <h2 className="text-xl font-bold leading-snug tracking-tight text-[var(--site-ink)] group-hover:text-[var(--site-accent)]">{post.headline}</h2>

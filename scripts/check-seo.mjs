@@ -70,7 +70,7 @@ for (const path of pages) {
     for (const target of ['/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
     const products = main.match(/<section\b[^>]*id="product-modes"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
     const headingText = markup => decode(markup.replace(/<[^>]+>/g, '')).trim()
-    assert.equal(headingText(products.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? ''), '2D animation software')
+    assert.equal(headingText(main.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? ''), '2D animation software')
     const productHeadings = new Map([
       ['/3d-rendering-software', '3D rendering software'],
       ['/motion-graphics-software', 'Motion graphics software'],

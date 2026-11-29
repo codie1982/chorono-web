@@ -23,9 +23,9 @@ export function ProductModePage({ mode }: { mode: ProductModePageData }) {
     <nav className="mb-8 text-sm text-[var(--site-muted)]" aria-label="Breadcrumb"><ol className="flex flex-wrap gap-2">
       <li><Link href="/">Chorono</Link></li><li aria-hidden="true">/</li><li aria-current="page">{mode.label}</li>
     </ol></nav>
-    <header className="mode-page-hero grid items-center gap-8 rounded-2xl p-5 md:grid-cols-2 md:gap-12 md:p-9">
+    <header className="mode-page-hero grid items-center gap-8 rounded-lg p-5 md:grid-cols-2 md:gap-12 md:p-9">
       <div>
-        <p className="mb-4 inline-flex rounded-full border border-[#715645] bg-[#2a211b] px-3 py-1 text-sm font-semibold text-[#ffd3b4]">In development</p>
+        <p className="mb-4 inline-flex rounded-md border border-[#715645] bg-[#2a211b] px-3 py-1 text-sm font-semibold text-[#ffd3b4]">In development</p>
         <h1 className="editorial-title">{mode.title}</h1>
         <p className="mt-5 text-lg leading-8 text-[var(--site-shell-muted)]">{mode.overview}</p>
         <Link href={mode.example.href} className="mt-6 inline-flex min-h-[44px] items-center gap-3 rounded-lg bg-[#ff9c61] px-5 py-3 text-sm font-semibold text-[#111411] hover:bg-[#ffb387]">{mode.example.label} <ArrowUpRight size={17} aria-hidden="true" /></Link>

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { ChronoPlayer, RenderAdapter, RenderFrame } from '@chorono/runtime'
 import { ArrowUpRight, Box, ChevronLeft, ChevronRight, Clapperboard, Gamepad2, Layers3, Pause, Play } from 'lucide-react'
 import { trackAction } from '@/lib/analytics'
@@ -15,31 +15,68 @@ const modes = [
   {
     name: 'Render', heading: '3D rendering software', label: 'Chorono Render', icon: Clapperboard,
     copy: 'In development', href: productModePaths.render,
-    description: 'Explore lighting, materials and rendered scenes as Chorono Render takes shape.',
+    artwork: [
+      { title: 'Cinematic render', description: 'A mountain scout at sunset. Warm rim light and layered haze separate the character from the distant peaks.' },
+      { title: 'Toon render', description: 'A toon-shaded explorer with crisp outlines and flat shadow bands against a painted mountain sunset.' },
+      { title: 'Stylized airship', description: 'Sails catch the evening light above layered clouds and mountains in this stylized render study.' },
+    ],
     action: 'Explore Chorono Render',
   },
   {
     name: 'Motion', heading: 'Motion graphics software', label: 'Motion Graphics', icon: Layers3,
     copy: 'Available now', href: productModePaths.motion,
-    description: 'Animate text, shapes and illustrations with editable layers, keyframes and easing.',
+    artwork: [
+      { title: 'Flowing filaments', description: 'Overlapping blue strands make a flowing ribbon. Study how repetition and offset create the impression of motion.' },
+      { title: 'Orbiting rings', description: 'Copper rings and blue accents frame a bright core in this motion graphics study.' },
+      { title: 'Prismatic motion', description: 'A blue fan crosses a copper loop. The changing angle gives the abstract shape a sense of depth.' },
+    ],
     action: 'Explore motion graphics',
   },
   {
     name: 'Model', heading: '3D modeling software', label: '3D Modeling', icon: Box,
     copy: 'In development', href: productModePaths.modeling,
-    description: 'See the roadmap for modeling, texturing and rigging characters and objects.',
+    artwork: [
+      { title: 'Armored character', description: 'An armored bust shows how layered plates and edge highlights define a character silhouette.' },
+      { title: 'Low-poly fox', description: 'Broad facets define the fox’s ears, snout and tail in this low-poly modeling study.' },
+      { title: 'Low-poly stag', description: 'Angular planes and branching antlers give the stag a distinct silhouette in this modeling study.' },
+    ],
     action: 'View the 3D modeling roadmap',
   },
   {
     name: 'Game', heading: 'Game engine', label: 'Game Engine', icon: Gamepad2,
     copy: 'In development', href: productModePaths.game,
-    description: 'Try playable prototypes and see the roadmap for building 2D and 3D games.',
+    artwork: [
+      { title: 'Valley Gate', description: 'A stone gateway above waterfalls establishes the setting for the Valley Gate browser puzzle.' },
+      { title: 'Coastal village', description: 'A lighthouse and a hillside path suggest navigation landmarks in this game environment concept.' },
+      { title: 'Moonlit observatory', description: 'A glowing doorway and overgrown stairs establish the setting for the Moonlit Observatory browser puzzle.' },
+    ],
     action: 'View the game engine roadmap',
   },
 ] as const
-const DURATION = 18000
+const ARTWORK_INTERVAL_MS = 6000
+const ARTWORK_COUNT = modes[0].artwork.length
+const DURATION = ARTWORK_INTERVAL_MS * ARTWORK_COUNT
 const HOME = -1
 const transformFields = ['x', 'y', 'scaleX', 'scaleY'] as const
+
+/** Finds the strongest visible layer, accounting for artwork composited over it. */
+function visibleArtwork(textures: readonly MeshLayer[], overrides: RenderFrame['overrides']) {
+  let remaining = 1
+  let strongest = 0
+  let selected = 0
+  for (let index = textures.length - 1; index >= 0; index--) {
+    const layer = textures[index]
+    const animatedOpacity = overrides.get(`layers.${layer.id}.opacity`)
+    const opacity = Math.max(0, Math.min(1, typeof animatedOpacity === 'number' ? animatedOpacity : layer.opacity))
+    const weight = remaining * opacity
+    if (weight > strongest) {
+      strongest = weight
+      selected = index
+    }
+    remaining *= 1 - opacity
+  }
+  return selected
+}
 
 /** Load the opening and focus poses from the exported Chorono timeline tracks. */
 function desktopPanels(source: HeroScene): HeroPanel[] {
@@ -181,8 +218,8 @@ export default function ChoronoSplineHero() {
           positionCopy()
         }
       }
-      instance.tick(position.current)
-      const nextSlide = Math.floor(position.current / 6000)
+      const frame = instance.tick(position.current)
+      const nextSlide = visibleArtwork(panels[Math.max(0, targetMode)].textures, frame.overrides)
       if (lastSlide !== nextSlide) { lastSlide = nextSlide; setSlide(nextSlide) }
     }
 
@@ -398,20 +435,24 @@ export default function ChoronoSplineHero() {
     selectMode(hitPanel.current((event.clientX - bounds.left) * 1440 / bounds.width, (event.clientY - bounds.top) * 520 / bounds.height))
   }
   function selectSlide(index: number) {
-    const next = (index + 3) % 3
+    const next = (index + ARTWORK_COUNT) % ARTWORK_COUNT
     desiredPlay.current = false; setPlaying(false); setSlide(next)
-    position.current = next * 6000; refresh.current()
+    position.current = next * ARTWORK_INTERVAL_MS; refresh.current()
   }
   function toggle() {
     desiredPlay.current = !desiredPlay.current; setPlaying(desiredPlay.current); refresh.current()
   }
 
-  return <section id="product-modes" tabIndex={-1} className="ch-hero ch-hero--gallery ch-native-hero" aria-labelledby="hero-title" onKeyDown={event => {
+  /** Returns to the opening view and restores focus to the active preview control. */
+  function resetOnEscape(event: KeyboardEvent<HTMLElement>) {
     if (event.key === 'Escape' && mode !== HOME) {
-      controls.current[mode]?.focus()
+      controls.current[mode]?.focus({ preventScroll: true })
       selectMode(HOME)
     }
-  }}>
+  }
+
+  return <>
+  <section className="ch-home ch-native-hero" aria-labelledby="hero-title" onKeyDown={resetOnEscape}>
     <div ref={stage} className="ch-hero-stage ch-native-hero__stage" data-status={status} data-focus={mode === HOME ? 'home' : 'panel'}
       onPointerMove={hoverPanel} onPointerLeave={event => {
         if (event.pointerType === 'mouse' && canvas.current?.width === 1440) selectMode(HOME)
@@ -432,10 +473,10 @@ export default function ChoronoSplineHero() {
         {modes.map((item, index) => (
           <div key={item.name} ref={node => { labels.current[index] = node }} className="ch-native-hero__panel"
             data-selected={activeMode === index}>
-            <button data-panel={index} type="button" disabled={status !== 'ready'} aria-label={item.label} aria-pressed={mode === index}
+            <button data-panel={index} type="button" disabled={status !== 'ready'} aria-label={`${item.label} preview: ${item.artwork[slide].title}`} aria-pressed={mode === index}
               onClick={() => selectMode(index)}>
               <item.icon size={24} strokeWidth={1.5} aria-hidden="true" />
-              <strong>{item.label}</strong><span>{item.copy}</span><i />
+              <strong>{item.artwork[slide].title}</strong><span>{item.copy}</span><i />
             </button>
           </div>
         ))}
@@ -444,9 +485,9 @@ export default function ChoronoSplineHero() {
         {modes.map((item, index) => (
           <div key={item.name} id={`hero-preview-${item.name.toLowerCase()}`} ref={node => { messageSlots.current[index] = node }}
             className="ch-native-hero__message" aria-hidden={mode !== index} data-active={mode === index}>
-            <p className="ch-eyebrow"><i />{item.copy}</p>
-            <p className="ch-native-hero__message-title">{item.heading}</p>
-            <p className="ch-native-hero__message-copy">{item.description}</p>
+            <p className="ch-eyebrow"><i />{item.label} · {item.copy}</p>
+            <p className="ch-native-hero__message-title">{item.artwork[slide].title}</p>
+            <p className="ch-native-hero__message-copy">{item.artwork[slide].description}</p>
             {mode === index && <Link className="ch-button ch-button--accent" data-panel={index} href={item.href}>
               {item.action} <ArrowUpRight size={17} aria-hidden="true" />
             </Link>}
@@ -454,7 +495,9 @@ export default function ChoronoSplineHero() {
         ))}
       </div>
     </div>
-    <div className="ch-container ch-hero-selector" role="group" aria-label="Creative disciplines">
+  </section>
+  <section id="product-modes" tabIndex={-1} className="ch-home ch-hero-selector-bar" aria-label="Creative disciplines" onKeyDown={resetOnEscape}>
+    <div className="ch-container ch-hero-selector">
       {modes.map((item, index) => (
         <div className="ch-hero-selector__cell" key={item.name}>
           <h2>
@@ -474,15 +517,18 @@ export default function ChoronoSplineHero() {
         </div>
       ))}
     </div>
+  </section>
+  <div className="ch-home ch-hero-artwork" onKeyDown={resetOnEscape}>
     <div className="ch-container ch-hero-caption">
       <div><a href="/hero/workspace/hero.chorono.json" download>Download Chorono project <ArrowUpRight size={15}/></a><Link href="/animations/interactive-web/interactive-hero-panels">How the hero was made <ArrowUpRight size={15}/></Link></div>
       <div className="ch-carousel-controls" role="group" aria-label="Hero artwork">
         <button type="button" aria-label="Previous image" onClick={() => selectSlide(slide - 1)} disabled={status !== 'ready'}><ChevronLeft size={17}/></button>
-        <span>{slide + 1} / 3</span>
+        <span>{slide + 1} / {ARTWORK_COUNT}</span>
         <button type="button" aria-label="Next image" onClick={() => selectSlide(slide + 1)} disabled={status !== 'ready'}><ChevronRight size={17}/></button>
         <button type="button" aria-label={playing ? 'Pause slideshow' : 'Play slideshow'} onClick={toggle} disabled={status !== 'ready'}>{playing ? <Pause size={15}/> : <Play size={15}/>}</button>
       </div>
     </div>
     {status === 'error' && <p className="ch-container ch-native-hero__error" role="status">Animation unavailable. The still preview and editable project are available.</p>}
-  </section>
+  </div>
+  </>
 }

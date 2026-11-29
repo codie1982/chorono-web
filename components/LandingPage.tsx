@@ -10,10 +10,17 @@ import {
 import ChoronoSplineHero from '@/components/ChoronoSplineHero'
 import { CommunityPanel } from '@/components/community/Community'
 import { BLOG_POSTS, blogPath } from '@/lib/blog'
-import { USE_CASES } from '@/lib/use-cases'
-import { showcaseDetailHref } from '@/lib/animation-library/routes'
-import { ANIMATION_EXAMPLES } from '@/lib/animation-example'
+import Link from 'next/link'
+import { ANIMATION_LIBRARY_PATH } from '@/lib/animation-library/routes'
+import { findShowcaseProject, showcaseProjectHref } from '@/lib/animation-library/showcase'
 import styles from './home.module.css'
+
+const featuredProjects = [
+  findShowcaseProject('style-animations', 'small-wins'),
+  findShowcaseProject('interactive-web', 'coastal-radar'),
+  findShowcaseProject('games', 'valley-gate'),
+  findShowcaseProject('freeform', 'optical-glass'),
+].filter(project => project !== undefined)
 
 const latestPosts = [...BLOG_POSTS]
   .sort((first, second) => second.published.localeCompare(first.published))
@@ -50,9 +57,7 @@ function FeatureCard({ icon: Icon, title, text, link }: FeatureCardProps) {
 export default function ChoronoLandingPage() {
   return (
     <main className={styles.page}>
-      <div className="ch-home">
-        <ChoronoSplineHero />
-      </div>
+      <ChoronoSplineHero />
 
       <section
         aria-labelledby="editor-features-heading"
@@ -135,51 +140,36 @@ export default function ChoronoLandingPage() {
 
       <section aria-labelledby="examples-heading" className={styles.band}>
         <div className={styles.wrap}>
-          <div className={styles.intro}>
-            <p className={styles.eyebrow}>Real scenes. Editable source.</p>
-            <h2 id="examples-heading">See the motion. Open the project.</h2>
-            <p>
-              Explore a process graphic, a readable title and a kinetic
-              typography study. Each includes playback, timing notes and a
-              project you can download.
-            </p>
+          <div className={styles.intro + ' ' + styles.introRow}>
+            <h2 id="examples-heading">Featured animation projects</h2>
+            <Link href={ANIMATION_LIBRARY_PATH} className={styles.textAction}>
+              Browse all examples <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
-          <div className={styles.cards + ' ' + styles.three}>
-            {Object.entries(USE_CASES).map(([href, item]) => (
-              <a
-                key={href}
-                href={
-                  item.exampleId === 'brief-to-motion'
-                    ? showcaseDetailHref('style-animations', item.exampleId)
-                    : href
-                }
-                className={styles.card}
-              >
-                <img
-                  src={`/examples/${item.exampleId}.png`}
-                  alt={ANIMATION_EXAMPLES[item.exampleId].alt}
-                  width={1200}
-                  height={675}
-                  loading="lazy"
-                  className={styles.cardPicture}
-                />
-                <div className={styles.cardBody}>
-                  <h3>
-                    {item.exampleId === 'brief-to-motion'
-                      ? ANIMATION_EXAMPLES[item.exampleId].title
-                      : item.label}
-                  </h3>
-                  <p>
-                    {item.exampleId === 'brief-to-motion'
-                      ? ANIMATION_EXAMPLES[item.exampleId].description
-                      : item.description}
-                  </p>
-                  <span className={styles.cardArrow}>
-                    Explore the example →
-                  </span>
-                </div>
-              </a>
-            ))}
+          <div className={styles.cards + ' ' + styles.projects}>
+            {featuredProjects.map(project => {
+              const href = showcaseProjectHref(project)
+              return (
+                <Link key={href} href={href} className={styles.card}>
+                  <div className={styles.cardPicture}>
+                    <Image
+                      src={project.cover.src}
+                      alt={project.cover.alt}
+                      fill
+                      sizes="(min-width: 940px) 25vw, (min-width: 620px) 50vw, 100vw"
+                    />
+                  </div>
+                  <div className={styles.cardBody}>
+                    <p className={styles.projectFormat}>{project.format}</p>
+                    <h3>{project.title}</h3>
+                    <p>{project.description}</p>
+                    <span className={styles.cardArrow}>
+                      View example <ArrowRight size={16} aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              )
+            })}
           </div>
         </div>
       </section>

@@ -16,13 +16,15 @@ export default function GuideLayout({ path, children }: { path: GuidePath; child
             <li aria-current="page">{page.breadcrumb}</li>
           </ol>
         </nav>
-        <header className="editorial-heading max-w-3xl">
-          <h1 className="editorial-title">{page.headline}</h1>
-          <p className="mt-4 text-sm">By <Link href="/#team" rel="author">{GUIDE_AUTHOR.name}</Link></p>
-          {path === '/agent-skills' && <p className="text-sm">Updated <time dateTime={DOCS_LINKS_UPDATED}>November 10, 2026</time></p>}
-          <p className="mt-5 text-lg leading-8 text-[var(--site-muted)]">{page.intro}</p>
+        <header className="editorial-hero editorial-feature editorial-split">
+          <div>
+            <h1 className="editorial-title">{page.headline}</h1>
+            <p className="editorial-byline mt-4 text-sm">By <Link href="/#team" rel="author">{GUIDE_AUTHOR.name}</Link></p>
+            {path === '/agent-skills' && <p className="editorial-byline text-sm">Updated <time dateTime={DOCS_LINKS_UPDATED}>November 10, 2026</time></p>}
+            <p className="editorial-summary mt-5 text-lg leading-8">{page.intro}</p>
+          </div>
+          <img src={page.image} alt={page.imageAlt} width={1200} height={675} className="editorial-cover" />
         </header>
-        <img src={page.image} alt={page.imageAlt} width={1200} height={675} className="mt-8 editorial-cover" />
         <div className="mt-12 max-w-3xl space-y-10">{children}</div>
       </article>
 

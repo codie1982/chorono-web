@@ -25,14 +25,15 @@
 .ch-button { min-height: 48px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid transparent; border-radius: var(--ch-radius-button); font-size: 13px; font-weight: 700; line-height: 1; transition: transform var(--ch-ui-motion) var(--ch-ease), background var(--ch-ui-motion), border-color var(--ch-ui-motion); }
 .ch-button:hover { transform: translateY(-2px); }
 .ch-button--accent { background: var(--ch-accent); color: var(--ch-canvas-deep) !important; }
-.ch-hero { background: var(--ch-canvas-deep); }
-.ch-hero--gallery { padding-bottom: 12px; scroll-margin-top: 88px; }
-.ch-hero-stage { position:relative; max-width:1600px; margin-inline:auto; scroll-margin-top: 82px; }
+.ch-hero-selector-bar { position: sticky; top: var(--site-home-header-height); z-index: 20; scroll-margin-top: var(--site-home-header-height); }
+.ch-hero-artwork { padding-bottom: 12px; }
+.ch-hero-stage { position:relative; width:100%; scroll-margin-top: var(--site-home-header-height); }
 .ch-hero-heading { position:absolute; z-index:8; top:64px; left:max(32px,calc((100% - 1312px)/2)); width: min(30%, 390px); pointer-events:none; }
 .ch-hero-heading .ch-eyebrow { font-size:10px; letter-spacing:.13em; color:#c5c8c8; }
 .ch-hero-heading h1 { margin:20px 0; font-size:clamp(38px,3.4vw,53px); line-height:1.04; letter-spacing:-.055em; font-weight:650; }
 .ch-hero-heading h1 em { display:block; color:var(--ch-accent); font-style:normal; }
 .ch-hero-heading__copy { max-width:32ch; color:#cbd0d2; font-size:15px; line-height:1.6; margin:0 0 28px; }
+.ch-hero-selector-bar .ch-hero-selector { width:100%; }
 .ch-hero-selector { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-block:1px solid #dcd8ce29; background:var(--site-dark); }
 .ch-hero-selector__cell { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; min-width:0; }
 .ch-hero-selector__cell + .ch-hero-selector__cell { border-left:1px solid #dcd8ce29; }
@@ -82,7 +83,7 @@
 .ch-native-hero__message[data-active=true][data-visible=true] .ch-button { pointer-events:auto; }
 .ch-native-hero__message .ch-button:focus-visible { outline-offset:-3px; }
 .ch-native-hero__error { font-size:12px; color:var(--ch-text-secondary); }
-.ch-native-hero .ch-carousel-controls button:disabled { opacity:.4; cursor:wait; }
+.ch-hero-artwork .ch-carousel-controls button:disabled { opacity:.4; cursor:wait; }
 @media(min-width:901px) and (max-width:1100px) {
  .ch-native-hero .ch-hero-heading { top:20px; width:276px; }
  .ch-native-hero .ch-hero-heading h1 { font-size:36px; margin:12px 0; }

@@ -38,7 +38,9 @@
 .cardBody { display: flex; flex: 1; flex-direction: column; padding: clamp(16px, 3vw, 24px); }
 .cardBody h3 { font-size: clamp(17px, 2.2vw, 21px); line-height: 1.25; font-weight: 680; letter-spacing: -.02em; }
 .cardBody p { margin-top: 8px; font-size: .9375rem; color: var(--home-muted); line-height: 1.6; }
-.cardPicture { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 13px 13px 0 0; }
+.cardPicture { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 13px 13px 0 0; background: var(--site-dark); }
+.cardPicture img { object-fit: cover; }
+.cardBody .projectFormat { margin: 0 0 8px; color: var(--site-accent); font-size: .75rem; font-weight: 700; }
 .cardArrow, .textAction {
   display: inline-flex;
   align-items: center;
@@ -71,7 +73,7 @@
 
 @media (min-width: 620px) {
   .wrap { width: min(calc(100% - 64px), 1192px); }
-  .two, .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .two, .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .editorVisuals { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
   .textureCapture { display: block; }
   .featureList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
@@ -83,7 +85,7 @@
   .textureCapture { display: grid; }
   .featureList { grid-template-columns: minmax(0, 1fr); }
   .feature:nth-child(2) { border-top: 1px solid var(--home-line); }
-  .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .projects { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .blogList { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
   .blogList > :first-child { grid-row: span 2; }
 }

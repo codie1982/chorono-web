@@ -56,7 +56,8 @@ export default function PostPage({ params }: { params: { slug: string } }) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogStructuredData(post)).replace(/</g, '\\u003c') }} />
     <div className="mx-auto max-w-6xl px-6 py-10 md:py-14">
       <nav aria-label="Breadcrumb" className="mb-8 text-sm leading-6 text-[var(--site-muted)]"><ol className="flex flex-wrap gap-x-3 gap-y-1"><li><Link href="/">Chorono</Link></li><li aria-hidden="true">/</li><li><Link href="/blog">Blog</Link></li><li aria-hidden="true">/</li><li aria-current="page">{post.headline}</li></ol></nav>
-      <div className="editorial-heading max-w-3xl">
+      <header className="editorial-heading editorial-split">
+        <div>
         <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--site-accent)]">{post.category} · Field guide</p>
         <h1 className="editorial-title">{post.headline}</h1>
         <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-6 text-[var(--site-muted)]"><span>By <Link href="/#team" rel="author" className="font-medium text-[var(--site-accent)] underline underline-offset-4">{GUIDE_AUTHOR.name}</Link></span><span aria-hidden="true">·</span><time dateTime={post.published}>{new Date(post.published).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</time>{post.modified && <><span aria-hidden="true">·</span><span>Updated <time dateTime={post.modified}>{new Date(post.modified).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</time></span></>}<span aria-hidden="true">·</span><span>{readingMinutes(post)} min read</span></div>
@@ -65,15 +66,16 @@ export default function PostPage({ params }: { params: { slug: string } }) {
           <dl className="grid gap-4 text-sm leading-6 text-[var(--site-muted)] md:grid-cols-3">{post.quickStart.details.map(item => <div key={item.label}><dt className="font-bold text-[var(--site-ink)]">{item.label}</dt><dd className="mt-1">{item.text}</dd></div>)}</dl>
           <nav aria-label="Quick start" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--site-line)] pt-4 text-sm font-semibold text-[var(--site-accent)]">{post.quickStart.links.map(item => <a key={item.href} href={item.href} className="underline underline-offset-4">{item.label} <span aria-hidden="true">↗</span></a>)}</nav>
         </div>}
-        <img src={post.image} alt={post.imageAlt} width={post.imageWidth ?? 1200} height={post.imageHeight ?? 675} className="mt-8 editorial-cover" />
-      </div>
+        </div>
+        <img src={post.image} alt={post.imageAlt} width={post.imageWidth ?? 1200} height={post.imageHeight ?? 675} className="editorial-cover" />
+      </header>
       <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,48rem)_1fr]">
         <article className="guide min-w-0">
-          <nav aria-label="In this article" className="mb-10 editorial-card p-6 lg:hidden"><p className="!mb-3 text-xs font-semibold uppercase tracking-widest">In this guide</p><ol className="space-y-3 text-sm leading-6">{post.sections.map(section => <li key={section.id}><a href={`#${section.id}`}>{section.heading}</a></li>)}</ol></nav>
+          <nav aria-label="In this article" className="blog-toc mb-10 lg:hidden"><p className="!mb-3 text-xs font-semibold uppercase tracking-widest">In this guide</p><ol className="text-sm leading-6">{post.sections.map(section => <li key={section.id}><a href={`#${section.id}`}>{section.heading}</a></li>)}</ol></nav>
           <div className="space-y-12">{post.sections.map(section => <section key={section.id} id={section.id} className="scroll-mt-6"><h2>{section.heading}</h2>{section.blocks.map((block, index) => <Block key={index} block={block} />)}{section.id === bannerSection && <InstallEditorBanner placement={`blog-${post.slug}`} />}</section>)}</div>
         </article>
         <aside className="sticky top-8 hidden lg:block">
-          <nav aria-label="In this article" className="border-l border-[var(--site-line)] pl-5"><p className="mb-5 text-xs font-semibold uppercase tracking-widest text-[var(--site-accent)]">In this guide</p><ol className="space-y-4 text-sm leading-6 text-[var(--site-muted)]">{post.sections.map(section => <li key={section.id}><a href={`#${section.id}`} className="hover:text-[var(--site-accent)]">{section.heading}</a></li>)}</ol></nav>
+          <nav aria-label="In this article" className="blog-toc"><p className="mb-5 text-xs font-semibold uppercase tracking-widest text-[var(--site-accent)]">In this guide</p><ol className="text-sm leading-6 text-[var(--site-muted)]">{post.sections.map(section => <li key={section.id}><a href={`#${section.id}`} className="hover:text-[var(--site-accent)]">{section.heading}</a></li>)}</ol></nav>
           <InstallEditorLink className="mt-7 block rounded-xl bg-[var(--site-soft)] p-5 text-sm font-semibold leading-6 text-[var(--site-accent)]">New to Chorono?<br />Install the editor <span aria-hidden="true">→</span></InstallEditorLink>
         </aside>
       </div>

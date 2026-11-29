@@ -1,23 +1,20 @@
 'use client';
 
 import React, { useState } from "react";
+import Image from "next/image";
 import HeroCharacters from '@/components/hero/HeroCharacters';
+import ChoronoSplineHero from '@/components/ChoronoSplineHero';
 import HeroProjectBridge from '@/components/hero/HeroProjectBridge';
 import ProductModes from '@/components/ProductModes';
 import { useHeroCrew } from '@/components/hero/useHeroCrew';
-import { useInstallInvitation } from '@/components/community/Community';
 import { RUNTIME_URL, RUNTIME_REPOSITORY_URL } from '@/lib/site';
 import { USE_CASES } from '@/lib/use-cases';
 import { ANIMATION_EXAMPLES } from '@/lib/animation-example';
 import {
-  ArrowDown,
   ArrowRight,
-  BookOpen,
   Box,
-  CheckCircle2,
   Code2,
   Copy,
-  Github,
   Layers,
   Play,
   Smartphone,
@@ -30,8 +27,6 @@ import {
 } from "@/lib/analytics";
 
 const LINKS = {
-  docs: "/getting-started",
-  examples: "/animations",
   androidImplementation: "https://github.com/codie1982/chorono-android-sdk",
 };
 
@@ -106,77 +101,13 @@ function FeatureCard({ icon: Icon, title, text, link }: FeatureCardProps) {
 
 export default function ChoronoLandingPage() {
   const crew = useHeroCrew();
-  const inviteToCommunity = useInstallInvitation();
   return (
     <main className="min-h-screen bg-[#f7f1ed] text-[#211612]">
-      <section ref={crew.section} className="relative overflow-hidden bg-[#120D0B] text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(181,82,51,0.35),transparent_34%),radial-gradient(circle_at_80%_8%,rgba(217,111,69,0.2),transparent_28%)]" />
-
-        <div className="relative mx-auto max-w-7xl px-6 py-6">
-
-
-          <div className="grid items-center gap-12 pb-12 pt-20 lg:grid-cols-[0.9fr_1.35fr] lg:pb-16 lg:pt-24">
-            <div>
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-zinc-300 backdrop-blur">
-                <Zap className="h-4 w-4 text-[#ffb397]" />
-                Free and open-source animation editor
-              </div>
-
-              <h1 className="max-w-xl text-[clamp(2.25rem,12vw,3rem)] font-black leading-[0.98] tracking-tight md:text-6xl">
-                Create editable
-                <span className="block text-[#d96f45]">2D animations.</span>
-              </h1>
-
-              <p className="mt-6 max-w-lg text-base leading-8 text-zinc-400">
-                Install Chorono on your computer, then open the free, open-source editor in your browser. Create with timelines, keyframes and particles, or connect Claude or Codex through MCP to create, preview and save editable projects.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href={LINKS.docs}
-                  aria-haspopup="dialog"
-                  {...crew.cta('install')}
-                  onClick={event => {
-                    trackAction('editorSetup', 'hero');
-                    if (inviteToCommunity(event, LINKS.docs)) crew.trigger('celebrate');
-                    else crew.navigate(event, 'celebrate');
-                  }}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B55233] px-6 py-3 text-sm font-semibold text-white shadow-[0_18px_50px_rgba(181,82,51,0.35)] transition hover:bg-[#8F3D27]"
-                >
-                  <Github className="h-4 w-4" />
-                  Install the free editor
-                </a>
-                <a
-                  href={LINKS.examples}
-                  {...crew.cta('skills')}
-                  onClick={event => { trackAction('animationExamples', 'hero'); crew.navigate(event, 'highfive'); }}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/10"
-                >
-                  <BookOpen className="h-4 w-4" />
-                  Explore animations
-                </a>
-              </div>
-
-              <a href="#product-modes" className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#f2c6b7] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
-                Browse product modes <ArrowDown className="h-4 w-4" aria-hidden="true" />
-              </a>
-
-              <div className="mt-5 grid grid-cols-2 gap-4 text-sm text-zinc-400 sm:grid-cols-4">
-                {['Free & Open Source', 'Editable Projects', 'Agent Control', 'Local Setup'].map((item) => (
-                  <div key={item} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#d96f45]" />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <HeroCharacters crew={crew} />
-          </div>
-        </div>
-      </section>
-
+      <div className="ch-home"><ChoronoSplineHero /></div>
       <ProductModes />
+      <section ref={crew.section} className="bg-[#120d0b] px-6 pt-10 text-white">
+        <div className="mx-auto max-w-3xl"><HeroCharacters crew={crew} /></div>
+      </section>
       <HeroProjectBridge />
 
       <section id="runtime" className="mx-auto max-w-7xl scroll-mt-8 px-6 py-10 sm:py-12">
@@ -263,6 +194,20 @@ root.addView(view)`}</CodeBlock>
       <section aria-labelledby="editor-features-heading" className="mx-auto max-w-7xl px-6 pb-14 pt-2">
         <h2 id="editor-features-heading" className="mb-3 text-2xl font-bold">Create and refine in the editor</h2>
         <p className="mb-6 max-w-2xl leading-7 text-[#6d5a52]">Use these tools in your local Chorono editor to build and revise your animation before exporting it for an app.</p>
+        <div className="mb-8 grid gap-4 lg:grid-cols-[2fr_1fr]">
+          <figure className="overflow-hidden rounded-xl border border-[#343a35] bg-[#111411] text-[#f4efe6]">
+            <a href="/hero/editor-captures/2d-workspace.jpg" aria-label="Open full-size 2D workspace screenshot">
+              <Image src="/hero/editor-captures/2d-workspace.jpg" alt="Chorono 2D editor showing a selected layer, canvas, properties and timeline" width={1600} height={1000} sizes="(min-width: 1024px) 66vw, 100vw" className="h-auto w-full" />
+            </a>
+            <figcaption className="px-4 py-3 text-sm">2D animation workspace · Editor development build</figcaption>
+          </figure>
+          <figure className="self-start overflow-hidden rounded-xl border border-[#343a35] bg-[#111411] text-[#f4efe6]">
+            <a href="/hero/editor-captures/texture-workspace.jpg" aria-label="Open full-size Texture Mode screenshot">
+              <Image src="/hero/editor-captures/texture-workspace.jpg" alt="Chorono Texture Mode with brush controls, layer properties and a sprite timeline" width={1600} height={1000} sizes="(min-width: 1024px) 34vw, 100vw" className="h-auto w-full" />
+            </a>
+            <figcaption className="px-4 py-3 text-sm">Texture Mode · In development</figcaption>
+          </figure>
+        </div>
         <div className="grid gap-4 md:grid-cols-4">
           <FeatureCard icon={Layers} title="Editor-first" text="Timeline, dope sheet, curve editor and modifiers in one animation workflow." link={{ href: "/docs", label: "Read the docs" }} />
           <FeatureCard icon={Box} title="Editable Projects" text="Keep layers, keyframes and animation settings available for the next revision." />

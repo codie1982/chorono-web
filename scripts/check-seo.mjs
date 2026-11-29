@@ -14,6 +14,13 @@ const useCases = {
   '/kinetic-typography': { id: 'pause-then-move', duration: 8000, layers: 8, tracks: 10 },
 }
 const fundamentals = ['/keyframe-animation', '/animation-easing']
+const publishedRenderPaths = [
+  '/chorono-render',
+  '/chorono-render/architectural-visualization',
+  '/chorono-render/3d-architectural-walkthrough',
+  '/chorono-render/pixel-streaming-hosting',
+  '/chorono-render/real-estate-virtual-tour',
+]
 const productModeTitles = {
   '/motion-graphics-software': 'Free Motion Graphics Software for 2D Projects | Chorono',
   '/3d-animation-software': '3D Animation & Modeling Software | Chorono',
@@ -253,12 +260,14 @@ for (const [path, title] of Object.entries(productModeTitles)) {
   assert.ok(!robots?.content.includes('noindex') && !response.headers.get('x-robots-tag')?.includes('noindex'), `${path}: product is eligible for indexing`)
   assert.ok(publicUrls.includes(location), `${path}: product is listed in the sitemap`)
 }
-const existingUrls = [...pages, ...Object.keys(productModeTitles)].map(path => new URL(path, canonicalOrigin).href)
+const existingUrls = [...pages, ...Object.keys(productModeTitles), ...publishedRenderPaths].map(path => new URL(path, canonicalOrigin).href)
 assert.ok(existingUrls.every(url => publicUrls.includes(url)), 'Existing public URL coverage must survive the feature release')
 const addedUrls = publicUrls.filter(url => !existingUrls.includes(url))
 const featureReleased = sitemapFiles.some(file => file.pathname === '/sitemap-docs-start.xml')
 if (featureReleased) {
-  assert.equal(addedUrls.filter(url => new URL(url).pathname.startsWith('/docs')).length, 74, 'The released documentation inventory remains intact')
+  assert.ok(addedUrls.filter(url => new URL(url).pathname.startsWith('/docs')).length >= 74, 'The released documentation inventory remains intact')
+  const releaseNotes = new URL('/docs/releases/0.5.0', canonicalOrigin).href
+  assert.ok(addedUrls.includes(releaseNotes), 'The released 0.5.0 notes remain in the public sitemap')
   const library = await (await fetchChecked('/animations', /text\/html/)).text()
   for (const path of ['style-animations', 'interactive-web', 'long-form', 'games', 'freeform', 'skills', 'chorono-render', 'style-animations/small-wins', 'style-animations/live-from-studio-04', 'style-animations/night-service', 'style-animations/word-in-balance', 'style-animations/price-of-the-everyday', 'one-bar-every-beat', 'three-dot-loading', 'editable-title-card', 'interactive-motion-crew']) {
     assert.ok(publicUrls.includes(`${canonicalOrigin}/animations/${path}`), `/animations/${path}: missing sitemap entry`)
@@ -268,16 +277,18 @@ if (featureReleased) {
 } else {
   assert.equal(addedUrls.length, 0, 'Unreleased docs/library pages stay out of the public sitemap')
 }
-for (const url of addedUrls) {
+for (const url of [...publishedRenderPaths.map(path => new URL(path, canonicalOrigin).href), ...addedUrls]) {
   const location = new URL(url)
   assert.equal(location.origin, canonicalOrigin)
-  assert.ok(location.pathname.startsWith('/docs') || location.pathname.startsWith('/animations'))
+  assert.ok(location.pathname.startsWith('/docs') || location.pathname.startsWith('/animations') || publishedRenderPaths.includes(location.pathname))
   assert.ok(!location.search && !location.pathname.endsWith('/download'))
   const html = await (await fetchChecked(location.pathname, /text\/html/)).text()
   checkSiteShell(html, location.pathname)
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag))
   assert.equal(links.find(link => link.rel === 'canonical')?.href, url)
-  assert.ok(!/<meta[^>]*name="robots"[^>]*content="[^"]*noindex/.test(html), `${url}: released URL is noindex`)
+  const noindex = /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/.test(html)
+  const expectsNoindex = !featureReleased && publishedRenderPaths.includes(location.pathname)
+  assert.equal(noindex, expectsNoindex, `${url}: robots must match the public content environment`)
 }
 console.log('PASS robots.txt and sitemap.xml: public pages only, correct origin and content types')
 

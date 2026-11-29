@@ -11,13 +11,31 @@ import { makeMeshHeroRenderer, panelOutline, panelSeamAt, type HeroPanel, type H
 
 type Scene = RenderFrame['scene']
 type Runtime = typeof import('@chorono/runtime')
-type PanelMessage = { title: string; accent: string; description: string; action: string }
-
 const modes = [
-  { name: 'Render', label: 'Chorono Render', icon: Clapperboard, copy: 'In development', href: productModePaths.render },
-  { name: 'Motion', label: 'Motion Graphics', icon: Layers3, copy: 'Available now', href: productModePaths.motion },
-  { name: 'Model', label: '3D Modeling', icon: Box, copy: 'In development', href: productModePaths.modeling },
-  { name: 'Game', label: 'Game Engine', icon: Gamepad2, copy: 'In development', href: productModePaths.game },
+  {
+    name: 'Render', heading: '3D rendering software', label: 'Chorono Render', icon: Clapperboard,
+    copy: 'In development', href: productModePaths.render,
+    description: 'Explore lighting, materials and rendered scenes as Chorono Render takes shape.',
+    action: 'Explore Chorono Render',
+  },
+  {
+    name: 'Motion', heading: 'Motion graphics software', label: 'Motion Graphics', icon: Layers3,
+    copy: 'Available now', href: productModePaths.motion,
+    description: 'Animate text, shapes and illustrations with editable layers, keyframes and easing.',
+    action: 'Explore motion graphics',
+  },
+  {
+    name: 'Model', heading: '3D modeling software', label: '3D Modeling', icon: Box,
+    copy: 'In development', href: productModePaths.modeling,
+    description: 'See the roadmap for modeling, texturing and rigging characters and objects.',
+    action: 'View the 3D modeling roadmap',
+  },
+  {
+    name: 'Game', heading: 'Game engine', label: 'Game Engine', icon: Gamepad2,
+    copy: 'In development', href: productModePaths.game,
+    description: 'Try playable prototypes and see the roadmap for building 2D and 3D games.',
+    action: 'View the game engine roadmap',
+  },
 ] as const
 const DURATION = 18000
 const HOME = -1
@@ -102,7 +120,6 @@ export default function ChoronoSplineHero() {
   const hitPanel = useRef<(x: number, y: number) => number>(() => -1)
   const labels = useRef<(HTMLDivElement | null)[]>([])
   const messageSlots = useRef<(HTMLDivElement | null)[]>([])
-  const [messages, setMessages] = useState<PanelMessage[]>([])
   const [mode, setMode] = useState(HOME)
   const activeMode = Math.max(0, mode)
   const [slide, setSlide] = useState(0)
@@ -264,7 +281,8 @@ export default function ChoronoSplineHero() {
       targetMode = modeRef.current
       transitionStart = performance.now()
       if (phone.matches) frameScene()
-      else schedule()
+      if (reduced.matches || !visible) drawFrame(transitionStart + transitionDuration)
+      schedule()
     }
     hitPanel.current = (x, y) => {
       if (phone.matches) return -1
@@ -300,10 +318,6 @@ export default function ChoronoSplineHero() {
       transitionDuration = fade.durationMs
       fadeInTarget = `layers.${fadeIn}.opacity`
       fadeOutTarget = `layers.${fadeOut}.opacity`
-      const content = modes.map(({ name }): PanelMessage => {
-        const copy = (part: string) => source?.layers.find(layer => layer.name === `${name} / Message ${part}`)?.text?.value.replace(/\s+/g, ' ').trim() ?? ''
-        return { title: copy('Title'), accent: copy('Accent'), description: copy('Description'), action: copy('Action') }
-      })
       await Promise.all(source.assets.map(async asset => {
         const img = new Image()
         img.src = asset.url
@@ -329,7 +343,6 @@ export default function ChoronoSplineHero() {
       }
       player.current = new sdk.ChronoPlayer(source as unknown as Scene, adapter, { assets, loop: false })
       frameScene()
-      setMessages(content)
       setStatus('ready')
     }).catch(error => {
       if (disposed) return
@@ -357,6 +370,7 @@ export default function ChoronoSplineHero() {
     }
   }, [])
 
+  /** Activates a panel and optionally keeps keyboard focus on its preview control. */
   function selectMode(index: number, focus = false) {
     if (status !== 'ready') return
     const next = index === HOME && !focus ? HOME : (index + modes.length) % modes.length
@@ -366,6 +380,12 @@ export default function ChoronoSplineHero() {
       focusPanel.current()
     }
     if (focus) controls.current[next]?.focus()
+  }
+
+  /** Opens the preview and brings its content into view from the selector. */
+  function previewMode(index: number) {
+    selectMode(index)
+    stage.current?.scrollIntoView({ block: 'nearest' })
   }
 
   function hoverPanel(event: PointerEvent<HTMLDivElement>) {
@@ -400,12 +420,9 @@ export default function ChoronoSplineHero() {
       <canvas ref={canvas} width={1440} height={520} className="ch-native-hero__canvas" aria-hidden="true" />
       <div className="ch-hero-heading">
         <p className="ch-eyebrow"><i /> One creative workspace</p>
-        <h1 id="hero-title">Create editable <em>2D animations.</em></h1>
-        <p className="ch-hero-heading__copy">Build with keyframes, layers and Claude or Codex in Chorono’s free, open-source editor. Explore 3D modeling, rendering and game workflows in development.</p>
+        <h1 id="hero-title">2D animation <em>software</em></h1>
+        <p className="ch-hero-heading__copy">Create editable 2D animations with keyframes and layers. Animate by hand or with Claude or Codex in Chorono’s free, open-source editor.</p>
         <div className="ch-hero-heading__actions" aria-hidden={mode !== HOME}>
-          <Link className="ch-button ch-button--accent" tabIndex={mode === HOME ? 0 : -1} href="/getting-started" onClick={() => trackAction('editorSetup', 'hero')}>
-            Get Chorono <ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
           <Link className="ch-text-link" tabIndex={mode === HOME ? 0 : -1} href="/animations" onClick={() => trackAction('animationExamples', 'hero')}>
             <Play size={17} aria-hidden="true" /> Explore animations
           </Link>
@@ -424,34 +441,33 @@ export default function ChoronoSplineHero() {
         ))}
       </div>
       <div className="ch-native-hero__messages">
-        {modes.map((item, index) => {
-          const message = messages[index]
-          return <div key={item.name} ref={node => { messageSlots.current[index] = node }}
+        {modes.map((item, index) => (
+          <div key={item.name} id={`hero-preview-${item.name.toLowerCase()}`} ref={node => { messageSlots.current[index] = node }}
             className="ch-native-hero__message" aria-hidden={mode !== index} data-active={mode === index}>
-            {message && <>
-              <p className="ch-eyebrow"><i />{item.copy}</p>
-              <h2>{message.title}<br /><em>{message.accent}</em></h2>
-              <p className="ch-native-hero__message-copy">{message.description}</p>
-              <Link className="ch-button ch-button--accent" data-panel={index} href={item.href}
-                tabIndex={mode === index ? 0 : -1}>
-                {message.action} <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-            </>}
+            <p className="ch-eyebrow"><i />{item.copy}</p>
+            <p className="ch-native-hero__message-title">{item.heading}</p>
+            <p className="ch-native-hero__message-copy">{item.description}</p>
+            {mode === index && <Link className="ch-button ch-button--accent" data-panel={index} href={item.href}>
+              {item.action} <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>}
           </div>
-        })}
+        ))}
       </div>
     </div>
     <div className="ch-container ch-hero-selector" role="group" aria-label="Creative disciplines">
       {modes.map((item, index) => (
         <div className="ch-hero-selector__cell" key={item.name}>
-          <Link href={item.href} className="ch-hero-selector__link" data-selected={mode === index}>
-            <item.icon size={18} strokeWidth={1.5} aria-hidden="true" />
-            <span>{item.label}</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
+          <h2>
+            <Link href={item.href} className="ch-hero-selector__link" data-selected={mode === index}>
+              <item.icon size={18} strokeWidth={1.5} aria-hidden="true" />
+              <span>{item.heading}</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          </h2>
           <button ref={element => { if (element) controls.current[index] = element }} type="button"
             disabled={status !== 'ready'} aria-pressed={mode === index} aria-label={`Preview ${item.label}`}
-            onClick={() => selectMode(index)} onKeyDown={event => {
+            aria-controls={`hero-preview-${item.name.toLowerCase()}`}
+            onClick={() => previewMode(index)} onKeyDown={event => {
               if (event.key === 'ArrowRight') { event.preventDefault(); selectMode(index + 1, true) }
               if (event.key === 'ArrowLeft') { event.preventDefault(); selectMode(index - 1, true) }
             }}><Play size={15} aria-hidden="true" /></button>

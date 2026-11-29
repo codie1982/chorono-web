@@ -27,6 +27,24 @@ body { font-family: var(--site-font); background: var(--site-bg); color: var(--s
 .site-skip { position: fixed; top: -80px; left: 16px; z-index: 100; padding: 12px 18px; background: var(--site-accent); color: white; border-radius: 8px; }
 .site-skip:focus { top: 12px; }
 .site-header { position: relative; z-index: 40; background: var(--site-dark); color: var(--site-shell-text); border-bottom: 1px solid var(--site-shell-line); }
+.site-header[data-home] { position: sticky; top: 0; }
+.site-header[data-home] .site-header-actions { gap: 8px; }
+.site-install {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 7px;
+  color: var(--site-dark);
+  background: var(--site-copper);
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.site-install:hover { background: #ffb387; }
+.site-install span:nth-child(2) { display: none; }
 .site-header-inner { max-width: 1280px; min-height: 76px; margin: auto; padding: 18px 24px; display: flex; align-items: center; gap: 32px; }
 .site-brand { display: inline-flex; align-items: center; flex-shrink: 0; gap: 12px; min-height: 44px; color: inherit; }
 .site-brand > span { font-size: 14px; font-weight: 800; letter-spacing: .22em; }
@@ -70,6 +88,18 @@ body { font-family: var(--site-font); background: var(--site-bg); color: var(--s
   .site-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; padding: 36px 22px 24px; }
   .site-footer-brand, .site-footer-library { grid-column: 1 / -1; }
   .site-footer-library { padding: 22px; }
+}
+
+@media (max-width: 500px) {
+  .site-header[data-home] .site-header-inner { padding-inline: 12px; gap: 8px; }
+  .site-header[data-home] .site-brand { gap: 7px; }
+  .site-header[data-home] .site-brand img { width: 36px; height: 36px; }
+  .site-header[data-home] .site-mobile-navigation summary { min-width: 44px; padding-inline: 8px; }
+  .site-header[data-home] .site-mobile-navigation summary span,
+  .site-header[data-home] .site-mobile-navigation summary > svg:last-child,
+  .site-install span:first-child { display: none; }
+  .site-install span:nth-child(2) { display: inline; }
+  .site-install { padding-inline: 9px; gap: 5px; }
 }
 
 /* Carry the workspace palette through the shared navigation and footer. */

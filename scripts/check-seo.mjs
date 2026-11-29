@@ -69,10 +69,23 @@ for (const path of pages) {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? ''
     for (const target of ['/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
     const products = main.match(/<section\b[^>]*id="product-modes"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
-    for (const target of Object.keys(productModeTitles)) {
-      assert.ok(products.includes(`href="${target}"`), `The homepage hero links to ${target}`)
-      assert.ok(!html.replace(products, '').includes(`href="${target}"`), `The homepage hero owns the link to ${target}`)
+    const headingText = markup => decode(markup.replace(/<[^>]+>/g, '')).trim()
+    assert.equal(headingText(products.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? ''), '2D animation software')
+    const productHeadings = new Map([
+      ['/3d-rendering-software', '3D rendering software'],
+      ['/motion-graphics-software', 'Motion graphics software'],
+      ['/3d-animation-software', '3D modeling software'],
+      ['/game-engine', 'Game engine'],
+    ])
+    const productHeadingHtml = [...products.matchAll(/<h2\b[^>]*>(.*?)<\/h2>/gs)].map(match => match[1])
+    assert.equal(productHeadingHtml.length, productHeadings.size, 'One crawlable Hero heading per mode')
+    for (const [target, heading] of productHeadings) {
+      const expectedHeading = productHeadingHtml.find(markup => markup.includes(`href="${target}"`))
+      assert.equal(headingText(expectedHeading ?? ''), heading, `The homepage Hero heading links to ${target}`)
+      assert.ok(!html.replace(products, '').includes(`href="${target}"`), `The homepage Hero owns the link to ${target}`)
     }
+    const header = html.match(/<header\b[^>]*data-site-header[^>]*>(.*?)<\/header>/s)?.[1] ?? ''
+    assert.ok(/<a\b(?=[^>]*aria-label="Install the free editor")(?=[^>]*href="\/getting-started")/.test(header), 'Editor install link stays in the homepage header')
     assert.ok(/<a\b(?=[^>]*id="runtime")(?=[^>]*href="\/docs\/runtime")/.test(html), 'Existing runtime fragment resolves to the footer docs link')
     assert.ok(!/<(?:pre|code)\b/.test(main), 'The homepage contains no code samples')
   }

@@ -265,9 +265,11 @@ assert.ok(existingUrls.every(url => publicUrls.includes(url)), 'Existing public 
 const addedUrls = publicUrls.filter(url => !existingUrls.includes(url))
 const featureReleased = sitemapFiles.some(file => file.pathname === '/sitemap-docs-start.xml')
 if (featureReleased) {
-  assert.ok(addedUrls.filter(url => new URL(url).pathname.startsWith('/docs')).length >= 74, 'The released documentation inventory remains intact')
-  const releaseNotes = new URL('/docs/releases/0.5.0', canonicalOrigin).href
-  assert.ok(addedUrls.includes(releaseNotes), 'The released 0.5.0 notes remain in the public sitemap')
+  assert.equal(addedUrls.filter(url => new URL(url).pathname.startsWith('/docs')).length, 75, 'The released documentation inventory remains intact')
+  const candidateNotesPath = '/docs/releases/0.5.0'
+  assert.ok(!publicUrls.includes(new URL(candidateNotesPath, canonicalOrigin).href), 'The release candidate notes stay outside the public sitemap')
+  const candidateNotes = await (await fetchChecked(candidateNotesPath, /text\/html/)).text()
+  assert.match(candidateNotes, /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/, 'Release candidate notes remain readable and noindex')
   const library = await (await fetchChecked('/animations', /text\/html/)).text()
   for (const path of ['style-animations', 'interactive-web', 'long-form', 'games', 'freeform', 'skills', 'chorono-render', 'style-animations/small-wins', 'style-animations/live-from-studio-04', 'style-animations/night-service', 'style-animations/word-in-balance', 'style-animations/price-of-the-everyday', 'one-bar-every-beat', 'three-dot-loading', 'editable-title-card', 'interactive-motion-crew']) {
     assert.ok(publicUrls.includes(`${canonicalOrigin}/animations/${path}`), `/animations/${path}: missing sitemap entry`)

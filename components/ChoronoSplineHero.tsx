@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { ChronoPlayer, RenderAdapter, RenderFrame } from '@chorono/runtime'
 import { ArrowUpRight, Box, ChevronLeft, ChevronRight, Clapperboard, Gamepad2, Layers3, Pause, Play } from 'lucide-react'
 import { trackAction } from '@/lib/analytics'
-import { useInstallInvitation } from '@/components/community/Community'
 import { productModePaths } from '@/lib/product-mode-pages'
 
 import { makeMeshHeroRenderer, panelOutline, panelSeamAt, type HeroPanel, type HeroScene, type MeshLayer, type PanelPose } from '@/lib/hero/MeshHeroRenderer'
@@ -91,7 +90,6 @@ function phoneScene(source: HeroScene, mode: number, width: number): Scene {
 /** Presents the editable workspace hero against public product routes. The player owns
  * visual playback and is disposed on unmount. The poster and links work before it loads. */
 export default function ChoronoSplineHero() {
-  const inviteToCommunity = useInstallInvitation()
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const player = useRef<ChronoPlayer | null>(null)
@@ -388,7 +386,7 @@ export default function ChoronoSplineHero() {
     desiredPlay.current = !desiredPlay.current; setPlaying(desiredPlay.current); refresh.current()
   }
 
-  return <section className="ch-hero ch-hero--gallery ch-native-hero" aria-labelledby="hero-title" onKeyDown={event => {
+  return <section id="product-modes" tabIndex={-1} className="ch-hero ch-hero--gallery ch-native-hero" aria-labelledby="hero-title" onKeyDown={event => {
     if (event.key === 'Escape' && mode !== HOME) {
       controls.current[mode]?.focus()
       selectMode(HOME)
@@ -405,11 +403,8 @@ export default function ChoronoSplineHero() {
         <h1 id="hero-title">Create editable <em>2D animations.</em></h1>
         <p className="ch-hero-heading__copy">Build with keyframes, layers and Claude or Codex in Chorono’s free, open-source editor. Explore 3D modeling, rendering and game workflows in development.</p>
         <div className="ch-hero-heading__actions" aria-hidden={mode !== HOME}>
-          <Link className="ch-button ch-button--accent" tabIndex={mode === HOME ? 0 : -1} href="/getting-started" aria-haspopup="dialog" onClick={event => {
-            trackAction('editorSetup', 'hero')
-            inviteToCommunity(event, '/getting-started')
-          }}>
-            Install the free editor <ArrowUpRight size={17} aria-hidden="true" />
+          <Link className="ch-button ch-button--accent" tabIndex={mode === HOME ? 0 : -1} href="/getting-started" onClick={() => trackAction('editorSetup', 'hero')}>
+            Get Chorono <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
           <Link className="ch-text-link" tabIndex={mode === HOME ? 0 : -1} href="/animations" onClick={() => trackAction('animationExamples', 'hero')}>
             <Play size={17} aria-hidden="true" /> Explore animations
@@ -446,14 +441,25 @@ export default function ChoronoSplineHero() {
         })}
       </div>
     </div>
-    <div className="ch-container ch-hero-selector" role="group" aria-label="Choose a creative discipline">
-      {modes.map((item, index) => <button key={item.name} ref={el => { if (el) controls.current[index] = el }} type="button" disabled={status !== 'ready'} aria-pressed={mode === index} onClick={() => selectMode(index)} onKeyDown={event => {
-        if (event.key === 'ArrowRight') { event.preventDefault(); selectMode(index + 1, true) }
-        if (event.key === 'ArrowLeft') { event.preventDefault(); selectMode(index - 1, true) }
-      }}><item.icon size={18} strokeWidth={1.5}/><span>{item.label}</span></button>)}
+    <div className="ch-container ch-hero-selector" role="group" aria-label="Creative disciplines">
+      {modes.map((item, index) => (
+        <div className="ch-hero-selector__cell" key={item.name}>
+          <Link href={item.href} className="ch-hero-selector__link" data-selected={mode === index}>
+            <item.icon size={18} strokeWidth={1.5} aria-hidden="true" />
+            <span>{item.label}</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+          <button ref={element => { if (element) controls.current[index] = element }} type="button"
+            disabled={status !== 'ready'} aria-pressed={mode === index} aria-label={`Preview ${item.label}`}
+            onClick={() => selectMode(index)} onKeyDown={event => {
+              if (event.key === 'ArrowRight') { event.preventDefault(); selectMode(index + 1, true) }
+              if (event.key === 'ArrowLeft') { event.preventDefault(); selectMode(index - 1, true) }
+            }}><Play size={15} aria-hidden="true" /></button>
+        </div>
+      ))}
     </div>
     <div className="ch-container ch-hero-caption">
-      <div><Link href={modes[activeMode].href}>{modes[activeMode].label} <ArrowUpRight size={15}/></Link><a href="/hero/workspace/hero.chorono.json" download>Download Chorono project <ArrowUpRight size={15}/></a><Link href="/animations/interactive-web/interactive-hero-panels">How the hero was made <ArrowUpRight size={15}/></Link><a href="#product-modes">Browse product modes <ArrowUpRight size={15}/></a></div>
+      <div><a href="/hero/workspace/hero.chorono.json" download>Download Chorono project <ArrowUpRight size={15}/></a><Link href="/animations/interactive-web/interactive-hero-panels">How the hero was made <ArrowUpRight size={15}/></Link></div>
       <div className="ch-carousel-controls" role="group" aria-label="Hero artwork">
         <button type="button" aria-label="Previous image" onClick={() => selectSlide(slide - 1)} disabled={status !== 'ready'}><ChevronLeft size={17}/></button>
         <span>{slide + 1} / 3</span>

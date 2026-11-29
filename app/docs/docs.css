@@ -2,7 +2,7 @@
 .cd-site {
   --cd-font: var(--site-font);
   --cd-bg: var(--site-bg);
-  --cd-sidebar: var(--site-bg);
+  --cd-sidebar: var(--site-soft);
   --cd-fg: var(--site-ink);
   --cd-muted: var(--site-muted);
   --cd-subtle: var(--site-muted);
@@ -22,19 +22,19 @@
   -webkit-font-smoothing: antialiased;
 }
 .cd-site[data-theme='dark'] {
-  --cd-bg: #1c1411;
-  --cd-sidebar: #17100d;
-  --cd-fg: #fff0e9;
-  --cd-muted: #d2bbb0;
-  --cd-subtle: #c6afa4;
-  --cd-line: #52382d;
-  --cd-hover: #35251e;
-  --cd-accent: #f0a284;
-  --cd-accent-bg: #382920;
-  --cd-card: #281d18;
-  --cd-code-bg: #120d0b;
+  --cd-bg: var(--site-dark);
+  --cd-sidebar: #0d171d;
+  --cd-fg: var(--site-shell-text);
+  --cd-muted: var(--site-shell-muted);
+  --cd-subtle: var(--site-shell-muted);
+  --cd-line: var(--site-shell-line);
+  --cd-hover: #24343d;
+  --cd-accent: var(--site-copper);
+  --cd-accent-bg: #24343d;
+  --cd-card: var(--site-raised);
+  --cd-code-bg: #0d171d;
   --cd-code-fg: #fff0e9;
-  --cd-ring: #f0a284;
+  --cd-ring: var(--site-copper);
   color-scheme: dark;
 }
 .cd-site * {
@@ -94,7 +94,7 @@
 .cd-toolbar {
   height: 65px;
   border-bottom: 1px solid var(--cd-line);
-  background: var(--cd-bg);
+  background: var(--cd-card);
   position: sticky;
   top: 0;
   z-index: 35;
@@ -371,9 +371,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--cd-muted);
-  margin-bottom: 38px;
+  margin-bottom: 22px;
   flex-wrap: wrap;
 }
 .cd-breadcrumb a {
@@ -399,23 +399,34 @@
   text-transform: uppercase;
 }
 .cd-article-header {
-  padding-bottom: 30px;
-  border-bottom: 1px solid var(--cd-line);
+  padding: clamp(18px, 3vw, 34px);
+  border: 1px solid var(--cd-line);
+  border-radius: var(--site-radius);
+  background: var(--cd-card);
   margin-bottom: 36px;
 }
+.cd-content-home .cd-article-header {
+  --cd-line: var(--site-shell-line);
+  --cd-accent: var(--site-copper);
+  --cd-muted: var(--site-shell-muted);
+  --cd-subtle: var(--site-shell-muted);
+  background: var(--site-hero-surface);
+  color: var(--site-shell-text);
+}
+.cd-content-home .cd-article-header :focus-visible { outline-color: var(--site-copper); }
 .cd-article-header h1 {
-  font-size: clamp(30px, 3.4vw, 47px);
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.05em;
-  margin: 15px 0 18px;
+  font-size: clamp(30px, 4vw, 56px);
+  font-weight: 760;
+  line-height: 1.08;
+  letter-spacing: var(--site-heading-spacing);
+  margin: 12px 0 18px;
   text-wrap: balance;
 }
 .cd-title-dot {
   color: var(--cd-accent);
 }
 .cd-lead {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.8;
   letter-spacing: -0.01em;
   color: var(--cd-muted);

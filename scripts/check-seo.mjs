@@ -68,9 +68,13 @@ for (const path of pages) {
   if (path === '/') {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? ''
     for (const target of ['/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
-    assert.ok(main.includes('href="#product-modes"'), 'The homepage hero links directly to the product cards')
     const products = main.match(/<section\b[^>]*id="product-modes"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
-    for (const target of Object.keys(productModeTitles)) assert.ok(products.includes(`href="${target}"`), `Product card links to ${target}`)
+    for (const target of Object.keys(productModeTitles)) {
+      assert.ok(products.includes(`href="${target}"`), `The homepage hero links to ${target}`)
+      assert.ok(!html.replace(products, '').includes(`href="${target}"`), `The homepage hero owns the link to ${target}`)
+    }
+    assert.ok(/<a\b(?=[^>]*id="runtime")(?=[^>]*href="\/docs\/runtime")/.test(html), 'Existing runtime fragment resolves to the footer docs link')
+    assert.ok(!/<(?:pre|code)\b/.test(main), 'The homepage contains no code samples')
   }
   const metas = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag))
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag))
@@ -148,7 +152,6 @@ for (const path of pages) {
     assert.ok(runtime.sameAs.includes('https://github.com/codie1982/chorono-runtime'))
     assert.equal(entities.get(webpage.mainEntity['@id'])['@type'], 'SoftwareApplication')
     assert.ok(!schema['@graph'].some(item => item['@type'] === 'TechArticle'))
-    assert.ok(html.includes('ChronoPlayer, CanvasRenderAdapter') && !html.includes('ChoronoPlayer'), 'Runtime example must use the actual package API')
     assert.ok(html.includes('id="team"'), 'Author profile anchor must exist')
     for (const topic of Object.keys(useCases)) assert.ok(html.includes(`href="${topic}"`), `Homepage must expose ${topic}`)
     for (const topic of fundamentals) assert.ok(html.includes(`href="${topic}"`), `Homepage must expose ${topic}`)
@@ -161,7 +164,7 @@ for (const path of pages) {
     assert.ok(!schema['@graph'].some(item => item['@type'] === 'BlogPosting'), 'Hub must describe its collection')
     for (const slug of blogSlugs) assert.ok(html.includes(`href="/blog/${slug}"`), `Hub must link to ${slug}`)
   } else {
-    assert.equal(runtime, undefined, 'Runtime product belongs to its visible homepage section')
+    assert.equal(runtime, undefined, 'Runtime is identified from the homepage')
     const article = entities.get(webpage.mainEntity['@id'])
     assert.equal(article['@type'], isPost ? 'BlogPosting' : 'TechArticle')
     assert.equal(article.headline, decode(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)[1].replace(/<[^>]+>/g, '')))

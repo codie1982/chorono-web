@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { Button, Dialog, IconButton, Theme } from '@radix-ui/themes'
 import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import '@radix-ui/themes/styles.css'
-import { modes, roles, subscribeToCommunityUpdates, type CommunityInvitation, type CommunityMode, type CommunityRole } from '@/lib/community'
+import { CommunityRequestError, modes, roles, subscribeToCommunityUpdates, type CommunityInvitation, type CommunityMode, type CommunityRole } from '@/lib/community'
 import styles from './community.module.css'
 
 type Props = {
@@ -35,7 +35,8 @@ export function CommunityDialog({
   const title = useRef<HTMLHeadingElement>(null)
   const subscriptionAttempt = useRef(0)
   const [email, setEmail] = useState('')
-  const [subscription, setSubscription] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const [subscription, setSubscription] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [subscriptionError, setSubscriptionError] = useState<{ message: string; invalidEmail: boolean }>()
   const [countdown, setCountdown] = useState<number | null>(null)
   const hasVoted = Boolean(mode && mode === savedVote)
   const installHref = invitation.kind === 'install' ? invitation.href : null
@@ -46,6 +47,7 @@ export function CommunityDialog({
       subscriptionAttempt.current += 1
       setEmail('')
       setSubscription('idle')
+      setSubscriptionError(undefined)
       setCountdown(null)
     }
     onOpenChange(open)
@@ -68,14 +70,20 @@ export function CommunityDialog({
     event.preventDefault()
     if (invitation.kind === 'vote' || busy) return
     const attempt = ++subscriptionAttempt.current
+    setSubscriptionError(undefined)
     setSubscription('saving')
     try {
       await subscribeToCommunityUpdates(email, invitation.kind, role)
       if (attempt !== subscriptionAttempt.current) return
       setSubscription('saved')
       if (installHref) setCountdown(3)
-    } catch {
-      if (attempt === subscriptionAttempt.current) setSubscription('error')
+    } catch (error) {
+      if (attempt !== subscriptionAttempt.current) return
+      const status = error instanceof CommunityRequestError ? error.status : undefined
+      setSubscription('idle')
+      setSubscriptionError(status === 400 || status === 422
+        ? { message: 'Use an email address that can receive mail.', invalidEmail: true }
+        : { message: 'Sign-up is temporarily unavailable. Please try again.', invalidEmail: false })
     }
   }
 
@@ -112,24 +120,23 @@ export function CommunityDialog({
           {!survey && <Image src="/community/newsletter-studio.jpg" alt="" width={1080} height={360}
             sizes="(max-width: 480px) 90vw, 420px" className={styles.newsletterArt} />}
 
-          <fieldset className={styles.roles} disabled={busy}>
-            <legend>How do you use Chorono?</legend>
-            <div>
-              {roles.map(item => <Button key={item.id} type="button" size="2" variant={role === item.id ? 'soft' : 'ghost'}
-                aria-pressed={role === item.id} onClick={() => void onRoleChange(item.id)}>
-                {item.label}
-              </Button>)}
-            </div>
-          </fieldset>
-
           {survey ? <form className={styles.survey} onSubmit={event => { event.preventDefault(); void onVote() }}>
-            <fieldset disabled={busy}>
+            <fieldset className={styles.choices} disabled={busy}>
               <legend className="sr-only">Choose one feature</legend>
               {modes.map(item => <label key={item.id}>
                 <input type="radio" name="community-mode" value={item.id} checked={mode === item.id}
                   onChange={() => onModeChange(item.id)} />
                 <span>{item.label}</span>
               </label>)}
+            </fieldset>
+            <fieldset className={styles.roles} disabled={busy}>
+              <legend>How do you use Chorono? (optional)</legend>
+              <div>
+                {roles.map(item => <Button key={item.id} type="button" size="2" variant={role === item.id ? 'soft' : 'ghost'}
+                  aria-pressed={role === item.id} onClick={() => void onRoleChange(item.id)}>
+                  {item.label}
+                </Button>)}
+              </div>
             </fieldset>
             <div className={styles.voteActions}>
               <Button type="submit" size="2" disabled={!mode || busy || hasVoted}>
@@ -144,12 +151,14 @@ export function CommunityDialog({
               <div className={styles.emailRow}>
                 <input type="email" id="chorono-updates-email" name="email" value={email}
                   autoComplete="email" inputMode="email" maxLength={254} required disabled={busy}
-                  onChange={event => { setEmail(event.target.value); setSubscription('idle') }} />
+                  aria-invalid={subscriptionError?.invalidEmail || undefined}
+                  aria-describedby={subscriptionError ? 'chorono-email-error' : undefined}
+                  onChange={event => { setEmail(event.target.value); setSubscriptionError(undefined) }} />
                 <Button type="submit" size="2" disabled={busy}>
                   {subscription === 'saving' ? 'Signing up…' : 'Get updates'}
                 </Button>
               </div>
-              {subscription === 'error' && <p className={styles.error} role="alert">We couldn’t sign you up. Check your email and try again.</p>}
+              {subscriptionError && <p id="chorono-email-error" className={styles.error} role="alert">{subscriptionError.message}</p>}
             </form>}
 
           {pending === 'role' && <p className={styles.status} role="status">Saving your role…</p>}

@@ -53,27 +53,27 @@ const modes = [
 ] as const
 
 export default function ProductModesPage() {
-  return <main className="bg-[#f7f1ed] px-6 py-14 text-[#211612] sm:py-20">
+  return <main className="editorial-page px-6 py-14 sm:py-20">
     <div className="mx-auto max-w-5xl">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8F3D27]">Chorono product direction</p>
-      <h1 className="mt-4 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">Four ways to create in one Chorono project</h1>
-      <p className="mt-6 max-w-3xl text-lg leading-8 text-[#6d5a52]">Chorono has a working, free and open-source 2D animation editor today. Its product plan organizes future work into four equal modes: 2D, 3D, Game and Render. The status of each mode is shown below.</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--site-accent)]">Chorono product direction</p>
+      <h1 className="mt-4 max-w-4xl editorial-title">Four ways to create in one Chorono project</h1>
+      <p className="mt-6 max-w-3xl text-lg leading-8 text-[var(--site-muted)]">Chorono has a working, free and open-source 2D animation editor today. Its product plan organizes future work into four equal modes: 2D, 3D, Game and Render. The status of each mode is shown below.</p>
       <nav aria-label="Product modes on this page" className="mt-8 flex flex-wrap gap-3">
-        {modes.map(mode => <a key={mode.id} href={`#${mode.id}`} className="inline-flex min-h-[44px] items-center rounded-full border border-[#d9bca9] bg-white px-4 text-sm font-semibold text-[#8F3D27] hover:border-[#8F3D27]">{mode.name}</a>)}
+        {modes.map(mode => <a key={mode.id} href={`#${mode.id}`} className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--site-line)] bg-white px-4 text-sm font-semibold text-[var(--site-accent)] hover:border-[#8F3D27]">{mode.name}</a>)}
       </nav>
       <div className="mt-12 grid gap-6">
-        {modes.map(mode => <section key={mode.id} id={mode.id} aria-labelledby={`${mode.id}-heading`} className="scroll-mt-24 rounded-2xl border border-[#e7d8cf] bg-white p-6 sm:p-9">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#8F3D27]">{mode.status}</p>
+        {modes.map(mode => <section key={mode.id} id={mode.id} aria-labelledby={`${mode.id}-heading`} className="editorial-card scroll-mt-24 p-6 sm:p-9">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--site-accent)]">{mode.status}</p>
           <h2 id={`${mode.id}-heading`} className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{mode.name}</h2>
           <p className="mt-4 leading-8 text-[#4a332b]">{mode.work}</p>
-          <p className="mt-4 leading-8 text-[#6d5a52]">{mode.direction}</p>
-          {mode.links.length > 0 && <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3">{mode.links.map(link => <li key={link.href}><Link href={link.href} className="inline-flex min-h-[44px] items-center font-semibold text-[#8F3D27] underline underline-offset-4">{link.label}</Link></li>)}</ul>}
+          <p className="mt-4 leading-8 text-[var(--site-muted)]">{mode.direction}</p>
+          {mode.links.length > 0 && <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3">{mode.links.map(link => <li key={link.href}><Link href={link.href} className="inline-flex min-h-[44px] items-center font-semibold text-[var(--site-accent)] underline underline-offset-4">{link.label}</Link></li>)}</ul>}
         </section>)}
       </div>
       <section aria-labelledby="how-modes-connect-heading" className="mt-12 max-w-4xl">
         <h2 id="how-modes-connect-heading" className="text-2xl font-bold">How the modes fit together</h2>
-        <p className="mt-4 leading-8 text-[#6d5a52]">The plan gives each mode ownership of its source assets. A 2D sprite or 3D model can be referenced in Game Mode; Render Mode can use assets and recorded scenes for animation and final output. The current editor demonstrates the 2D part of that direction. Cross-mode editing and delivery remain development work.</p>
-        <p className="mt-4 leading-8 text-[#6d5a52]">Looking for a tool you can use today? <Link href="/getting-started" className="font-semibold text-[#8F3D27] underline underline-offset-4">Install the 2D editor</Link> or <Link href="/motion-graphics-software" className="font-semibold text-[#8F3D27] underline underline-offset-4">inspect a working animation project</Link>.</p>
+        <p className="mt-4 leading-8 text-[var(--site-muted)]">The plan gives each mode ownership of its source assets. A 2D sprite or 3D model can be referenced in Game Mode; Render Mode can use assets and recorded scenes for animation and final output. The current editor demonstrates the 2D part of that direction. Cross-mode editing and delivery remain development work.</p>
+        <p className="mt-4 leading-8 text-[var(--site-muted)]">Looking for a tool you can use today? <Link href="/getting-started" className="font-semibold text-[var(--site-accent)] underline underline-offset-4">Install the 2D editor</Link> or <Link href="/motion-graphics-software" className="font-semibold text-[var(--site-accent)] underline underline-offset-4">inspect a working animation project</Link>.</p>
       </section>
     </div>
   </main>

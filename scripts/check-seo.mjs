@@ -88,6 +88,15 @@ for (const path of pages) {
     assert.ok(/<a\b(?=[^>]*aria-label="Install the free editor")(?=[^>]*href="\/getting-started")/.test(header), 'Editor install link stays in the homepage header')
     assert.ok(/<a\b(?=[^>]*id="runtime")(?=[^>]*href="\/docs\/runtime")/.test(html), 'Existing runtime fragment resolves to the footer docs link')
     assert.ok(!/<(?:pre|code)\b/.test(main), 'The homepage contains no code samples')
+    let previousSection = -1
+    for (const section of ['intro-title', 'showcase', 'renders', 'films', 'workflow', 'platform', 'blog-heading', 'final-title']) {
+      const position = main.indexOf(`id="${section}"`)
+      assert.ok(position > previousSection, `The homepage includes ${section} in the studio layout order`)
+      previousSection = position
+    }
+    const previewNavigation = [...main.matchAll(/href="(\/new-home[^"]*)"/g)]
+      .map(([, href]) => href).filter(href => !href.startsWith('/new-home/studio/'))
+    assert.deepEqual(previewNavigation, [], 'Homepage navigation uses public routes')
   }
   const metas = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag))
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag))

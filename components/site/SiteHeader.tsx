@@ -15,6 +15,12 @@ const links = [
   { href: '/blog', label: 'Blog' },
 ] as const
 
+const studioLinks = [
+  { href: '#showcase', label: 'Workspaces' },
+  { href: '#renders', label: 'Renders' },
+  { href: '#films', label: 'Films' },
+] as const
+
 /** Shared brand and route-aware navigation. The native mobile disclosure is
  * keyboard accessible and closes on navigation or Escape without trapping focus.
  * The header links to the main collections and documentation. */
@@ -22,20 +28,26 @@ export function SiteHeader() {
   const pathname = usePathname()
   const menu = useRef<HTMLDetailsElement>(null)
   useEffect(() => { if (menu.current) menu.current.open = false }, [pathname])
-  const navigation = links.map(link => <Link key={link.href} href={link.href}
+  const home = pathname === '/'
+  const navigation = (home ? [...studioLinks, ...links] : links).map(link => <Link key={link.href} href={link.href}
     aria-current={pathname === link.href ? 'page' : undefined}
     data-active={pathname === link.href || pathname.startsWith(link.href + '/') || undefined}
   >{link.label}</Link>)
-  return <header className="site-header" data-site-header data-home={pathname === '/' || undefined}>
+  return <header className="site-header" data-site-header data-home={home || undefined}>
     <div className="site-header-inner">
       <Link className="site-brand" href="/" aria-label="Chorono home">
-        <img src="/icon.svg" width={40} height={40} alt="" />
-        <span>CHORONO<small>ANIMATOR</small></span>
+        {home ? <>
+          <span className="site-studio-mark" aria-hidden="true" />
+          <span className="site-studio-name">chorono</span>
+        </> : <>
+          <img src="/icon.svg" width={40} height={40} alt="" />
+          <span>CHORONO<small>ANIMATOR</small></span>
+        </>}
       </Link>
       <nav className="site-desktop-nav" aria-label="Main navigation">{navigation}</nav>
       <div className="site-header-actions">
         <GitHubStarButton />
-        {pathname === '/' && <Link className="site-install" href="/getting-started" aria-label="Install the free editor"
+        {home && <Link className="site-install" href="/getting-started" aria-label="Install the free editor"
           onClick={() => trackAction('editorSetup', 'hero')}>
           <span>Install the free editor</span><span>Free editor</span><ArrowUpRight size={15} aria-hidden="true" />
         </Link>}

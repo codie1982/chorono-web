@@ -1,19 +1,38 @@
 import Image from 'next/image'
-import {
-  ArrowRight,
-  Box,
-  Layers,
-  Play,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react'
-import ChoronoSplineHero from '@/components/ChoronoSplineHero'
-import { CommunityPanel } from '@/components/community/Community'
-import { BLOG_POSTS, blogPath } from '@/lib/blog'
 import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
+import ChoronoSplineHero from './ChoronoSplineHero'
+import HomeStudioGallery, { type StudioSlide } from './HomeStudioGallery'
+import { CommunityPanel } from './community/Community'
+import { BLOG_POSTS, blogPath, readingMinutes } from '@/lib/blog'
 import { ANIMATION_LIBRARY_PATH } from '@/lib/animation-library/routes'
 import { findShowcaseProject, showcaseProjectHref } from '@/lib/animation-library/showcase'
 import styles from './home.module.css'
+
+const workspaceSlides = [
+  { label: 'Motion workspace', src: '/hero/editor-captures/2d-workspace.jpg',
+    alt: 'Chorono 2D editor showing a selected layer, canvas, properties and timeline', caption: 'Editor development build' },
+  { label: 'Texture Mode', src: '/hero/editor-captures/texture-workspace.jpg',
+    alt: 'Chorono Texture Mode with brush controls, layer properties and a sprite timeline', caption: 'Editor development build · In development' },
+] satisfies readonly StudioSlide[]
+
+const renderSlides = [
+  { label: 'World study', src: '/new-home/studio/world.jpg',
+    alt: 'An explorer robot crossing a sunlit canyon beneath a moon', caption: 'Concept frame' },
+  { label: 'Optical glass', src: '/chorono-render/material-chair.png',
+    alt: 'Light passing through a sculptural amber glass chair', caption: 'Concept frame' },
+  { label: 'Architecture', src: '/chorono-render/architecture-desert.png',
+    alt: 'An architectural pavilion in a desert landscape', caption: 'Concept frame' },
+  { label: 'Greenhouse', src: '/chorono-render/cartoon-greenhouse.png',
+    alt: 'A stylized robot tending a greenhouse in space', caption: 'Concept frame' },
+] satisfies readonly StudioSlide[]
+
+const films = [
+  { src: '/studio/workspace-intro.mp4', poster: '/studio/workspace-intro-poster.jpg',
+    title: 'Six workspaces', detail: '15 s · Interface concept montage' },
+  { src: '/new-home/studio/render-intro.mp4', poster: '/new-home/studio/world.jpg',
+    title: 'Render studies', detail: '10 s · Render concept montage' },
+]
 
 const featuredProjects = [
   findShowcaseProject('style-animations', 'small-wins'),
@@ -22,235 +41,136 @@ const featuredProjects = [
   findShowcaseProject('freeform', 'optical-glass'),
 ].filter(project => project !== undefined)
 
-const latestPosts = [...BLOG_POSTS]
+const workflow = [
+  { title: 'Build the scene', detail: 'Start with text, shapes, paths, media and named layers.' },
+  { title: 'Give it time', detail: 'Set keyframes, tune curves and compare the movement in context.' },
+  { title: 'Refine the source', detail: 'Change one object without rebuilding the whole composition.' },
+  { title: 'Preview and export', detail: 'Keep the editable project, then choose the output your destination needs.' },
+]
+
+const guides = [
+  { href: '/docs', title: 'Editor handbook', detail: 'Learn the workspace, layers, timeline and export options.' },
+  { href: '/agent-skills', title: 'Agent Skills', detail: 'Connect Claude or Codex and keep the generated scene editable.' },
+  { href: '/keyframe-animation', title: 'Keyframe animation', detail: 'Inspect the position, opacity and timing of an editable title.' },
+  { href: '/animation-easing', title: 'Animation easing', detail: 'Compare the feel of four easing curves on the same movement.' },
+]
+
+const [leadPost, ...latestPosts] = [...BLOG_POSTS]
   .sort((first, second) => second.published.localeCompare(first.published))
   .slice(0, 3)
 
-interface FeatureCardProps {
-  icon: LucideIcon
-  title: string
-  text: string
-  link?: { href: string; label: string }
-}
-
-/** Describes one editor capability and optionally links to its documentation. */
-function FeatureCard({ icon: Icon, title, text, link }: FeatureCardProps) {
-  return (
-    <div className={styles.feature}>
-      <div className={styles.featureIcon}>
-        <Icon className="h-5 w-5" aria-hidden="true" />
-      </div>
-      <div>
-        <h3>{title}</h3>
-        <p>{text}</p>
-        {link && (
-          <a className={styles.textAction} href={link.href}>
-            {link.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </a>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/** Renders the public homepage content in the order visitors discover and try the editor. */
+/** Adapts the new-home composition to the public site's content, captures and canonical routes. */
 export default function ChoronoLandingPage() {
   return (
     <main className={styles.page}>
       <ChoronoSplineHero />
 
-      <section
-        aria-labelledby="editor-features-heading"
-        className={styles.band + ' ' + styles.alternate}
-      >
+      <section className={styles.wrap + ' ' + styles.intro} aria-labelledby="intro-title">
+        <h2 id="intro-title" className={styles.display}>Make something.<br /><span>Keep it yours.</span></h2>
+        <p>Chorono keeps the source close. Named layers, editable keyframes and a timeline you can inspect after the first result. Create by hand or connect an agent, then continue in the same scene.</p>
+      </section>
+
+      <section className={styles.studio + ' ' + styles.band} id="showcase" aria-labelledby="showcase-title">
         <div className={styles.wrap}>
-          <div className={styles.intro}>
-            <h2 id="editor-features-heading">
-              Create and refine in the editor
-            </h2>
-            <p>
-              Draw and animate on the 2D canvas, refine movement on the timeline
-              and keep your project editable.
-            </p>
+          <div className={styles.sectionHeading}>
+            <h2 id="showcase-title" className={styles.display}>Inside the studio.</h2>
+            <p>Inspect the canvas, layers and timing in real captures from the Chorono editor.</p>
           </div>
-          <div className={styles.editorGrid}>
-            <div className={styles.editorVisuals}>
-              <figure className={styles.capture}>
-                <a
-                  href="/hero/editor-captures/2d-workspace.jpg"
-                  aria-label="Open full-size 2D workspace screenshot"
-                >
-                  <Image
-                    src="/hero/editor-captures/2d-workspace.jpg"
-                    alt="Chorono 2D editor showing a selected layer, canvas, properties and timeline"
-                    width={1600}
-                    height={1000}
-                    sizes="(min-width: 1024px) 66vw, 100vw"
-                    className="h-auto w-full"
-                  />
-                </a>
-                <figcaption>
-                  2D animation workspace · Editor development build
-                </figcaption>
-              </figure>
-              <figure className={styles.capture + ' ' + styles.textureCapture}>
-                <a
-                  href="/hero/editor-captures/texture-workspace.jpg"
-                  aria-label="Open full-size Texture Mode screenshot"
-                >
-                  <Image
-                    src="/hero/editor-captures/texture-workspace.jpg"
-                    alt="Chorono Texture Mode with brush controls, layer properties and a sprite timeline"
-                    width={1600}
-                    height={1000}
-                    sizes="(min-width: 1024px) 34vw, 100vw"
-                    className="h-auto w-full"
-                  />
-                </a>
-                <figcaption>Texture Mode · In development</figcaption>
-              </figure>
+          <HomeStudioGallery id="workspace-gallery" label="Editor workspaces" slides={workspaceSlides} workspace />
+          <Link className={styles.textAction} href="/docs/first-animation">Explore the current editor <ArrowUpRight size={16} aria-hidden="true" /></Link>
+
+          <section className={styles.chapter} id="renders" aria-labelledby="renders-title">
+            <h2 id="renders-title" className={styles.display}>Render gallery.</h2>
+            <HomeStudioGallery id="render-gallery" label="Render gallery" slides={renderSlides} />
+            <Link className={styles.textAction} href="/chorono-render">Explore Chorono Render <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          </section>
+
+          <section className={styles.chapter} id="films" aria-labelledby="films-title">
+            <h2 id="films-title" className={styles.display}>Studio intros.</h2>
+            <div className={styles.films}>
+              {films.map(film => (
+                <figure key={film.src}>
+                  <video aria-label={film.title} controls playsInline preload="none" poster={film.poster} src={film.src} />
+                  <figcaption className={styles.mediaCaption}>
+                    <strong>{film.title}</strong><span>{film.detail}</span>
+                  </figcaption>
+                </figure>
+              ))}
             </div>
-            <div className={styles.featureList}>
-              <FeatureCard
-                icon={Layers}
-                title="Editor-first"
-                text="Timeline, dope sheet, curve editor and modifiers in one animation workflow."
-                link={{ href: '/docs', label: 'Read the docs' }}
-              />
-              <FeatureCard
-                icon={Box}
-                title="Editable Projects"
-                text="Keep layers, keyframes and animation settings available for the next revision."
-              />
-              <FeatureCard
-                icon={Zap}
-                title="Agent Control"
-                text="Connect Claude or Codex through MCP to create, inspect and refine scenes."
-                link={{ href: '/agent-skills', label: 'Explore Agent Skills' }}
-              />
-              <FeatureCard
-                icon={Play}
-                title="Preview and Refine"
-                text="Inspect animation frames, adjust timing and save a portable project."
-              />
-            </div>
-          </div>
+          </section>
         </div>
       </section>
 
-      <section aria-labelledby="examples-heading" className={styles.band}>
-        <div className={styles.wrap}>
-          <div className={styles.intro + ' ' + styles.introRow}>
-            <h2 id="examples-heading">Featured animation projects</h2>
-            <Link href={ANIMATION_LIBRARY_PATH} className={styles.textAction}>
-              Browse all examples <ArrowRight size={16} aria-hidden="true" />
+      <section className={styles.wrap + ' ' + styles.band} aria-labelledby="examples-heading">
+        <div className={styles.sectionHeading}>
+          <h2 id="examples-heading" className={styles.display}>Featured animation projects</h2>
+          <Link className={styles.textAction} href={ANIMATION_LIBRARY_PATH}>Browse all examples <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </div>
+        <div className={styles.projects}>
+          {featuredProjects.map(project => (
+            <Link key={project.slug} href={showcaseProjectHref(project)} className={styles.project}>
+              <div className={styles.projectCover}>
+                <Image src={project.cover.src} alt={project.cover.alt} fill sizes="(min-width: 940px) 25vw, (min-width: 580px) 50vw, 94vw" />
+              </div>
+              <p className={styles.format}>{project.format}</p>
+              <h3>{project.title} <ArrowUpRight size={17} aria-hidden="true" /></h3>
+              <p>{project.description}</p>
             </Link>
-          </div>
-          <div className={styles.cards + ' ' + styles.projects}>
-            {featuredProjects.map(project => {
-              const href = showcaseProjectHref(project)
-              return (
-                <Link key={href} href={href} className={styles.card}>
-                  <div className={styles.cardPicture}>
-                    <Image
-                      src={project.cover.src}
-                      alt={project.cover.alt}
-                      fill
-                      sizes="(min-width: 940px) 25vw, (min-width: 620px) 50vw, 100vw"
-                    />
-                  </div>
-                  <div className={styles.cardBody}>
-                    <p className={styles.projectFormat}>{project.format}</p>
-                    <h3>{project.title}</h3>
-                    <p>{project.description}</p>
-                    <span className={styles.cardArrow}>
-                      View example <ArrowRight size={16} aria-hidden="true" />
-                    </span>
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
+          ))}
         </div>
       </section>
 
-      <section aria-labelledby="fundamentals-heading" className={styles.band}>
-        <div className={styles.wrap}>
-          <div className={styles.intro}>
-            <p className={styles.eyebrow}>Learn by inspecting</p>
-            <h2 id="fundamentals-heading">Understand the movement.</h2>
-            <p>
-              Read real keyframe values and compare easing curves before you
-              change the scene.
-            </p>
-          </div>
-          <div className={styles.cards + ' ' + styles.two}>
-            <a href="/keyframe-animation" className={styles.card}>
-              <div className={styles.cardBody}>
-                <h3>Keyframe animation, explained</h3>
-                <p>
-                  Follow position, opacity and timing in a working title card.
-                  Download its project and try a focused revision.
-                </p>
-                <span className={styles.cardArrow}>
-                  Read the keyframe guide →
-                </span>
-              </div>
-            </a>
-            <a href="/animation-easing" className={styles.card}>
-              <div className={styles.cardBody}>
-                <h3>Animation easing, compared</h3>
-                <p>
-                  Scrub four curves at the same moment to see how acceleration
-                  changes the feeling of a movement.
-                </p>
-                <span className={styles.cardArrow}>
-                  Compare the easing curves →
-                </span>
-              </div>
-            </a>
-          </div>
+      <section className={styles.wrap + ' ' + styles.band + ' ' + styles.ruled} id="workflow" aria-labelledby="workflow-title">
+        <div className={styles.sectionHeading}>
+          <h2 id="workflow-title" className={styles.display}>From brief to<br /><span>editable motion.</span></h2>
+          <p>A short production loop that leaves room for another pass.</p>
         </div>
+        <ol className={styles.workflow}>
+          {workflow.map(({ title, detail }, index) => (
+            <li key={title}><span className={styles.stepNumber} aria-hidden="true">0{index + 1}</span><h3>{title}</h3><p>{detail}</p></li>
+          ))}
+        </ol>
       </section>
 
-      <section aria-labelledby="blog-heading" className={styles.band}>
-        <div className={styles.wrap}>
-          <div className={styles.intro + ' ' + styles.introRow}>
-            <div>
-              <h2 id="blog-heading">Latest from the Chorono blog</h2>
-            </div>
-            <a href="/blog" className={styles.textAction}>
-              View all posts →
-            </a>
-          </div>
-          <div className={styles.blogList}>
-            {latestPosts.map((post, index) => (
-              <a key={post.slug} href={blogPath(post)} className={styles.card}>
-                {index === 0 && (
-                  <Image
-                    src={post.image}
-                    alt={post.imageAlt}
-                    width={post.imageWidth ?? 1200}
-                    height={post.imageHeight ?? 675}
-                    sizes="(min-width: 940px) 33vw, (min-width: 620px) 50vw, 100vw"
-                    className={styles.blogPicture}
-                  />
-                )}
-                <div className={styles.cardBody}>
-                  <span className={styles.eyebrow}>{post.category}</span>
-                  <h3>{post.headline}</h3>
-                  {index === 0 && <p>{post.description}</p>}
-                  <span className={styles.cardArrow}>Read the post →</span>
-                </div>
-              </a>
+      <section id="platform" className={styles.studio + ' ' + styles.band} aria-labelledby="platform-title">
+        <div className={styles.wrap + ' ' + styles.platform}>
+          <h2 id="platform-title" className={styles.display}>One toolset.<br /><span>More ways to create.</span></h2>
+          <div className={styles.rows}>
+            {guides.map(guide => (
+              <Link key={guide.href} href={guide.href}>
+                <div><strong>{guide.title}</strong><p>{guide.detail}</p></div><ArrowUpRight size={18} aria-hidden="true" />
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <div className={styles.band + ' ' + styles.wrap}>
-        <CommunityPanel />
-      </div>
+      <section className={styles.wrap + ' ' + styles.band} aria-labelledby="blog-heading">
+        <div className={styles.sectionHeading}>
+          <h2 id="blog-heading" className={styles.display}>Latest from the Chorono blog</h2>
+          <Link className={styles.textAction} href="/blog">View all posts <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </div>
+        <Link className={styles.journalFeature} href={blogPath(leadPost)}>
+          <Image src={leadPost.image} alt={leadPost.imageAlt} width={leadPost.imageWidth ?? 1200} height={leadPost.imageHeight ?? 675} sizes="(min-width: 900px) 55vw, 94vw" />
+          <div><p className={styles.format}>{leadPost.category}</p><h3>{leadPost.headline}</h3><p>{leadPost.description}</p></div>
+        </Link>
+        <div className={styles.rows}>
+          {latestPosts.map(post => (
+            <Link key={post.slug} href={blogPath(post)}>
+              <div><strong>{post.headline}</strong><p>{readingMinutes(post)} min read</p></div><ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <div className={styles.wrap + ' ' + styles.community}><CommunityPanel /></div>
+
+      <section className={styles.final} aria-labelledby="final-title">
+        <div className={styles.wrap}>
+          <h2 id="final-title" className={styles.display}>Make the first move.</h2>
+          <Link className={styles.finalAction} href="/getting-started">Get Chorono <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        </div>
+      </section>
     </main>
   )
 }

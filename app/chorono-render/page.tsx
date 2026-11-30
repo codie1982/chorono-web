@@ -14,7 +14,7 @@ export const metadata = {
 }
 
 export default function RenderResearchPage() {
-  return <main className={`${styles.page} ${styles.studioOverview} studio-page`}>
+  return <main className={`${styles.page} studio-page`}>
     <div className="studio-product-wrap">
       <nav className={styles.breadcrumb} aria-label="Breadcrumb"><ol>
         <li><Link href="/3d-rendering-software">Chorono Render</Link></li>

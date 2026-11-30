@@ -27,7 +27,7 @@ export default function TextAnimation() {
       <p>The six-second duration is a design choice for this short title. It is not a reading-time rule for other messages. Longer text, unfamiliar words and a smaller display may need a longer hold or a simpler composition.</p>
     </section>
     <section id="adapt-the-project"><h2>How to create animated text in Chorono</h2>
-      <ol className="list-decimal space-y-3 pl-6 leading-8 text-[#6d5a52]">
+      <ol className="list-decimal space-y-3 pl-6 leading-8 text-[var(--site-muted)]">
         <li><strong>Open the editor.</strong> Follow the <Link href="/getting-started">local setup guide</Link>, download the project above and choose <strong>Open Scene JSON</strong> in a separate Chorono editor tab.</li>
         <li><strong>Change the words.</strong> Select “First line — Make it” and “Second line — clear”. Replace the copy, then adjust font size and line breaks until the finished title fits.</li>
         <li><strong>Set the entrance.</strong> Inspect the position and opacity tracks. Preserve the original fade and slide or change one property at a time.</li>
@@ -41,12 +41,12 @@ export default function TextAnimation() {
     </section>
     <section id="choose-a-text-animator"><h2>Choose a text animator around your next edit</h2>
       <p>Before using an animated text generator or text animation software, decide what you will need to change after the first preview. Check whether you can replace the wording, adjust individual entrances, keep the source and deliver the result in the format your project needs.</p>
-      <div className="my-6 overflow-x-auto rounded-xl border border-[#d9bca9]"><table className="w-full text-left text-sm leading-6"><caption className="bg-white p-4 text-left font-semibold">What to check in a text animation workflow</caption><thead className="bg-[#ede0d7]"><tr><th scope="col" className="p-4">Your next edit or delivery</th><th scope="col" className="p-4">How this example helps you evaluate it</th></tr></thead><tbody className="text-[#6d5a52]">
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Change the copy</th><td className="p-4">The two title lines remain editable text. Try the longest wording you expect to use and check its line breaks.</td></tr>
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Adjust the rhythm</th><td className="p-4">Separate opacity and position tracks let you inspect each line’s entrance and the final hold.</td></tr>
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Work in a browser</th><td className="p-4">The preview plays on this page. Creating and editing the title uses the locally installed browser editor.</td></tr>
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Keep the source</th><td className="p-4">Download the portable Chorono project, save your changes and reopen the file for the next revision.</td></tr>
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Deliver to a website or video</th><td className="p-4">This page demonstrates runtime playback and an editable JSON download. If you need an MP4 or GIF, test that delivery step in your production workflow.</td></tr>
+      <div className="studio-guide-table"><table className="w-full text-left text-sm leading-6"><caption className="p-4 text-left font-semibold">What to check in a text animation workflow</caption><thead><tr><th scope="col" className="p-4">Your next edit or delivery</th><th scope="col" className="p-4">How this example helps you evaluate it</th></tr></thead><tbody>
+        <tr><th scope="row" className="p-4 font-medium">Change the copy</th><td className="p-4">The two title lines remain editable text. Try the longest wording you expect to use and check its line breaks.</td></tr>
+        <tr><th scope="row" className="p-4 font-medium">Adjust the rhythm</th><td className="p-4">Separate opacity and position tracks let you inspect each line’s entrance and the final hold.</td></tr>
+        <tr><th scope="row" className="p-4 font-medium">Work in a browser</th><td className="p-4">The preview plays on this page. Creating and editing the title uses the locally installed browser editor.</td></tr>
+        <tr><th scope="row" className="p-4 font-medium">Keep the source</th><td className="p-4">Download the portable Chorono project, save your changes and reopen the file for the next revision.</td></tr>
+        <tr><th scope="row" className="p-4 font-medium">Deliver to a website or video</th><td className="p-4">This page demonstrates runtime playback and an editable JSON download. If you need an MP4 or GIF, test that delivery step in your production workflow.</td></tr>
       </tbody></table></div>
       <p>The Chorono text animator is part of the free, MIT-licensed editor. You can change the scene directly or connect Claude Code or Codex for agent-assisted editing. Access to those agent services is managed separately.</p>
       <p>To understand a position or opacity track before changing it, use the <Link href="/keyframe-animation">keyframe animation guide</Link>. The <Link href="/animation-easing">easing comparison</Link> shows how the same start and end values can move at different speeds.</p>

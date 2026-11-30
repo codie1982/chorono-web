@@ -39,9 +39,9 @@ export default function RenderGuidePage({ params }: Props) {
     inLanguage: 'en',
   }
 
-  return <main className={styles.page}>
+  return <main className={`${styles.page} studio-page`}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
-    <div className={styles.wrapper}>
+    <div className="studio-product-wrap">
       <nav className={styles.breadcrumb} aria-label="Breadcrumb"><ol>
         <li><Link href="/3d-rendering-software">Chorono Render</Link></li>
         <li><Link href={renderPath}>Architecture</Link></li>
@@ -49,7 +49,7 @@ export default function RenderGuidePage({ params }: Props) {
       </ol></nav>
       <article className={styles.article}>
         <header>
-          <h1>{guide.title}</h1>
+          <h1 className="studio-product-title">{guide.title}</h1>
           <p className={styles.lead}>{guide.intro}</p>
           <p className={styles.author}>By {GUIDE_AUTHOR.name}</p>
           <PreviewLink topic={guide.slug} />

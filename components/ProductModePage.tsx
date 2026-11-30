@@ -16,7 +16,6 @@ const bodyLink = 'inline-flex min-h-[44px] items-center gap-2 font-semibold text
 
 /** Renders a product roadmap with its published navigation and optional demos after the lead. */
 export function ProductModePage({ mode, children }: { mode: ProductModePageData; children?: ReactNode }) {
-  const studio = mode.path === productModePaths.game || mode.path === productModePaths.render
   const examples = [
     mode.collection,
     ...(mode.path === productModePaths.render ? [{ href: renderPath, label: 'Explore architectural visualization and 3D walkthroughs' }] : []),
@@ -27,28 +26,28 @@ export function ProductModePage({ mode, children }: { mode: ProductModePageData;
     { '@type': 'ListItem', position: 1, name: 'Chorono', item: `${SITE_URL}/` },
     { '@type': 'ListItem', position: 2, name: mode.label, item: new URL(mode.path, SITE_URL).href },
   ] }
-  return <main className={studio ? 'studio-page' : undefined}>
-    <div className={studio ? 'studio-product-wrap' : 'mx-auto max-w-6xl px-6 pb-20 pt-9 text-[var(--site-ink)] md:pt-14'}>
+  return <main className="studio-page">
+    <div className="studio-product-wrap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, '\\u003c') }} />
-      <nav className={studio ? 'text-sm text-[var(--site-muted)]' : 'mb-8 text-sm text-[var(--site-muted)]'} aria-label="Breadcrumb"><ol className="flex flex-wrap gap-2">
+      <nav className="text-sm text-[var(--site-muted)]" aria-label="Breadcrumb"><ol className="flex flex-wrap gap-2">
         <li><Link href="/">Chorono</Link></li><li aria-hidden="true">/</li><li aria-current="page">{mode.label}</li>
       </ol></nav>
-      <header className={studio ? 'studio-product-hero' : 'mode-page-hero grid items-center gap-8 rounded-lg p-5 md:grid-cols-2 md:gap-12 md:p-9'}>
+      <header className="studio-product-hero">
         <div>
-          <p className={studio ? 'studio-product-kicker' : 'mb-4 inline-flex rounded-md border border-[#715645] bg-[#2a211b] px-3 py-1 text-sm font-semibold text-[#ffd3b4]'}>In development</p>
-          <h1 className={studio ? 'studio-product-title' : 'editorial-title'}>{mode.title}</h1>
-          <p className={studio ? 'studio-product-summary' : 'mt-5 text-lg leading-8 text-[var(--site-shell-muted)]'}>{mode.overview}</p>
-          <Link href={mode.example.href} className="mt-6 inline-flex min-h-[44px] items-center gap-3 rounded-lg bg-[#ff9c61] px-5 py-3 text-sm font-semibold text-[#111411] hover:bg-[#ffb387]">{mode.example.label} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <p className="studio-product-kicker">In development</p>
+          <h1 className="studio-product-title">{mode.title}</h1>
+          <p className="studio-product-summary">{mode.overview}</p>
+          <Link href={mode.example.href} className="studio-action mt-6">{mode.example.label} <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>
-        <figure className={studio ? 'studio-product-cover' : 'editorial-card overflow-hidden'}>
-          <div className={studio ? 'studio-product-media' : 'relative aspect-[4/3] bg-[var(--site-dark)]'}><Image src={mode.image.src} alt={mode.image.alt} fill priority sizes={studio ? '(max-width: 800px) 93vw, (max-width: 1440px) 52vw, 720px' : '(max-width: 768px) 90vw, 48vw'} className="object-contain" /></div>
+        <figure className="studio-product-cover">
+          <div className="studio-product-media"><Image src={mode.image.src} alt={mode.image.alt} fill priority sizes="(max-width: 800px) 93vw, (max-width: 1440px) 52vw, 720px" className="object-contain" /></div>
           <figcaption className="px-4 py-3 text-sm text-[var(--site-muted)]">{mode.image.caption}</figcaption>
         </figure>
       </header>
       {children}
-      <article className={studio ? 'guide studio-product-guide mt-12' : 'guide mt-12 max-w-3xl space-y-10'}>
-        {mode.sections.map(section => <section className={studio ? 'studio-product-band' : undefined} key={section.title}><h2>{section.title}</h2><div><p>{section.text}</p></div></section>)}
-        <section className={studio ? 'studio-product-band' : undefined}><h2>Examples and guides</h2>
+      <article className="guide studio-product-guide mt-12">
+        {mode.sections.map(section => <section className="studio-product-band" key={section.title}><h2>{section.title}</h2><div><p>{section.text}</p></div></section>)}
+        <section className="studio-product-band"><h2>Examples and guides</h2>
           <div>
             <ul className="grid gap-2 sm:grid-cols-2">
               {examples.map(link => <li key={link.href}>

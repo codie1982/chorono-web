@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { productModePages, productModePaths, type ProductModePageData } from '@/lib/product-mode-pages'
 import { pageMetadata, SITE_URL } from '@/lib/site'
 import { renderPath } from '@/lib/render-guides'
+import { ProductModeNavigation } from './ProductModeNavigation'
 
 export function productModeMetadata(mode: ProductModePageData) {
   return {
@@ -14,8 +15,10 @@ export function productModeMetadata(mode: ProductModePageData) {
 
 const bodyLink = 'inline-flex min-h-[44px] items-center gap-2 font-semibold text-[var(--site-accent)] underline-offset-4 hover:underline'
 
+type ProductCover = { src: string; alt: string; caption: string; unoptimized?: boolean }
+
 /** Renders a product roadmap with its published navigation and optional demos after the lead. */
-export function ProductModePage({ mode, children }: { mode: ProductModePageData; children?: ReactNode }) {
+export function ProductModePage({ mode, cover = mode.image, children }: { mode: ProductModePageData; cover?: ProductCover; children?: ReactNode }) {
   const examples = [
     mode.collection,
     ...(mode.path === productModePaths.render ? [{ href: renderPath, label: 'Explore architectural visualization and 3D walkthroughs' }] : []),
@@ -26,7 +29,7 @@ export function ProductModePage({ mode, children }: { mode: ProductModePageData;
     { '@type': 'ListItem', position: 1, name: 'Chorono', item: `${SITE_URL}/` },
     { '@type': 'ListItem', position: 2, name: mode.label, item: new URL(mode.path, SITE_URL).href },
   ] }
-  return <main className="studio-page">
+  return <main className="studio-page studio-mode-page">
     <div className="studio-product-wrap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, '\\u003c') }} />
       <nav className="text-sm text-[var(--site-muted)]" aria-label="Breadcrumb"><ol className="flex flex-wrap gap-2">
@@ -40,10 +43,11 @@ export function ProductModePage({ mode, children }: { mode: ProductModePageData;
           <Link href={mode.example.href} className="studio-action mt-6">{mode.example.label} <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>
         <figure className="studio-product-cover">
-          <div className="studio-product-media"><Image src={mode.image.src} alt={mode.image.alt} fill priority sizes="(max-width: 800px) 93vw, (max-width: 1440px) 52vw, 720px" className="object-contain" /></div>
-          <figcaption className="px-4 py-3 text-sm text-[var(--site-muted)]">{mode.image.caption}</figcaption>
+          <div className="studio-product-media"><Image src={cover.src} alt={cover.alt} fill priority unoptimized={cover.unoptimized} sizes="(max-width: 800px) 93vw, (max-width: 1440px) 52vw, 720px" /></div>
+          <figcaption>{cover.caption}</figcaption>
         </figure>
       </header>
+      <ProductModeNavigation path={mode.path} />
       {children}
       <article className="guide studio-product-guide mt-12">
         {mode.sections.map(section => <section className="studio-product-band" key={section.title}><h2>{section.title}</h2><div><p>{section.text}</p></div></section>)}

@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/site'
 import { PostCard } from '@/components/BlogLayout'
 import { InstallEditorBanner } from '@/components/tutorial/InstallEditorBanner'
 import { GuideLink } from '@/components/render-research/RenderResearch'
-import { renderGuidePath, renderGuides } from '@/lib/render-guides'
+import { architecturalRenderGuides, renderGuidePath } from '@/lib/render-guides'
 
 export const metadata = pageMetadata(BLOG_TITLE, BLOG_DESCRIPTION, '/blog')
 
@@ -28,7 +28,7 @@ export default function BlogPage() {
     <section className="journal-wrap journal-band journal-render-guides" aria-labelledby="architectural-guides">
       <h2 id="architectural-guides" className="mb-4 text-2xl font-bold tracking-tight">Architectural visualization and 3D walkthroughs</h2>
       <ul className="journal-guide-rows">
-        {renderGuides.map(guide => <li key={guide.slug} className="py-3">
+        {architecturalRenderGuides.map(guide => <li key={guide.slug} className="py-3">
           <h3 className="text-[var(--site-accent)] [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center [&>a]:gap-2 [&>a]:font-semibold [&>a:hover]:underline">
             <GuideLink topic={guide.slug} href={renderGuidePath(guide)}>{guide.title}</GuideLink>
           </h3>

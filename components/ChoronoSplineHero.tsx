@@ -3,9 +3,9 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { ChronoPlayer, RenderAdapter, RenderFrame } from '@chorono/runtime'
-import { ArrowUpRight, Box, ChevronLeft, ChevronRight, Clapperboard, Gamepad2, Layers3, Pause, Play } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { trackAction } from '@/lib/analytics'
-import { productModePaths } from '@/lib/product-mode-pages'
+import { productModeLinks } from './ProductModeNavigation'
 
 import { makeMeshHeroRenderer, panelOutline, panelSeamAt, type HeroPanel, type HeroScene, type MeshLayer, type PanelPose } from '@/lib/hero/MeshHeroRenderer'
 
@@ -13,8 +13,8 @@ type Scene = RenderFrame['scene']
 type Runtime = typeof import('@chorono/runtime')
 const modes = [
   {
-    name: 'Render', heading: '3D rendering software', label: 'Chorono Render', icon: Clapperboard,
-    copy: 'In development', href: productModePaths.render,
+    ...productModeLinks.render, name: 'Render', label: 'Chorono Render',
+    copy: 'In development',
     artwork: [
       { title: 'Cinematic render', description: 'A mountain scout at sunset. Warm rim light and layered haze separate the character from the distant peaks.' },
       { title: 'Toon render', description: 'A toon-shaded explorer with crisp outlines and flat shadow bands against a painted mountain sunset.' },
@@ -23,8 +23,8 @@ const modes = [
     action: 'Explore Chorono Render',
   },
   {
-    name: 'Motion', heading: 'Motion graphics software', label: 'Motion Graphics', icon: Layers3,
-    copy: 'Available now', href: productModePaths.motion,
+    ...productModeLinks.motion, name: 'Motion', label: 'Motion Graphics',
+    copy: 'Available now',
     artwork: [
       { title: 'Flowing filaments', description: 'Overlapping blue strands make a flowing ribbon. Study how repetition and offset create the impression of motion.' },
       { title: 'Orbiting rings', description: 'Copper rings and blue accents frame a bright core in this motion graphics study.' },
@@ -33,8 +33,8 @@ const modes = [
     action: 'Explore motion graphics',
   },
   {
-    name: 'Model', heading: '3D modeling software', label: '3D Modeling', icon: Box,
-    copy: 'In development', href: productModePaths.modeling,
+    ...productModeLinks.modeling, name: 'Model', label: '3D Modeling',
+    copy: 'In development',
     artwork: [
       { title: 'Armored character', description: 'An armored bust shows how layered plates and edge highlights define a character silhouette.' },
       { title: 'Low-poly fox', description: 'Broad facets define the fox’s ears, snout and tail in this low-poly modeling study.' },
@@ -43,8 +43,8 @@ const modes = [
     action: 'View the 3D modeling roadmap',
   },
   {
-    name: 'Game', heading: 'Game engine', label: 'Game Engine', icon: Gamepad2,
-    copy: 'In development', href: productModePaths.game,
+    ...productModeLinks.game, name: 'Game', label: 'Game Engine',
+    copy: 'In development',
     artwork: [
       { title: 'Valley Gate', description: 'A stone gateway above waterfalls establishes the setting for the Valley Gate browser puzzle.' },
       { title: 'Coastal village', description: 'A lighthouse and a hillside path suggest navigation landmarks in this game environment concept.' },

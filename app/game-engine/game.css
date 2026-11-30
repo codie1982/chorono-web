@@ -35,6 +35,9 @@
   text-underline-offset: 4px;
 }
 .game-demo-link:hover { color: var(--studio-accent); }
+@media (min-width: 1000px) {
+  .game-demos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 680px) {
   .game-demos-grid { grid-template-columns: minmax(0, 1fr); }
 }

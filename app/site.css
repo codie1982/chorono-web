@@ -257,6 +257,48 @@ a.editorial-card:hover { border-color: var(--site-accent); }
   letter-spacing: -.04em;
   text-wrap: balance;
 }
+.product-mode-navigation {
+  margin-top: clamp(20px, 3vw, 42px);
+  border: 1px solid var(--studio-line);
+  background: var(--studio-surface);
+}
+.product-mode-navigation ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--studio-line);
+}
+.product-mode-navigation li { display: flex; min-width: 0; }
+.product-mode-navigation a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: clamp(5px, 1vw, 12px);
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px clamp(8px, 1.3vw, 18px);
+  background: var(--studio-surface);
+  color: var(--studio-text);
+  font-size: .8125rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.product-mode-navigation a svg { flex-shrink: 0; }
+.product-mode-navigation a svg:last-child { margin-left: auto; }
+.product-mode-navigation a span { overflow-wrap: anywhere; }
+.product-mode-navigation a:hover,
+.product-mode-navigation a[aria-current="page"] { background: var(--studio-raised); color: var(--studio-pale); }
+.product-mode-navigation a[aria-current="page"] { box-shadow: inset 0 -2px var(--studio-accent); }
+.product-mode-navigation a:focus-visible { outline-offset: -3px; }
+.product-mode-navigation + .studio-topic-links { margin-top: clamp(20px, 3vw, 42px); }
+@media (min-width: 801px) {
+  .studio-mode-page { --studio-mode-scroll-offset: 76px; }
+  .studio-mode-page :is(section[id], :focus-visible) { scroll-margin-top: var(--studio-mode-scroll-offset); }
+  .product-mode-navigation { position: sticky; top: 0; z-index: 20; }
+  .product-mode-navigation ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .product-mode-navigation a { min-height: 56px; }
+  .studio-mode-page .studio-guide-index { top: var(--studio-mode-scroll-offset); max-height: calc(100dvh - var(--studio-mode-scroll-offset) - 24px); }
+}
 .studio-product-guide > section {
   display: grid;
   grid-template-columns: minmax(0, .56fr) minmax(0, 1fr);

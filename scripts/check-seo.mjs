@@ -20,6 +20,7 @@ const publishedRenderPaths = [
   '/chorono-render/3d-architectural-walkthrough',
   '/chorono-render/pixel-streaming-hosting',
   '/chorono-render/real-estate-virtual-tour',
+  '/chorono-render/cpu-vs-gpu-rendering',
 ]
 const productModeTitles = {
   '/motion-graphics-software': 'Free Motion Graphics Software for 2D Projects | Chorono',
@@ -284,6 +285,10 @@ for (const [path, title] of Object.entries(productModeTitles)) {
   assert.equal(links.find(link => link.rel === 'canonical')?.href, location, `${path}: product canonical`)
   assert.ok(!robots?.content.includes('noindex') && !response.headers.get('x-robots-tag')?.includes('noindex'), `${path}: product is eligible for indexing`)
   assert.ok(publicUrls.includes(location), `${path}: product is listed in the sitemap`)
+  const navigator = html.match(/<nav\b[^>]*aria-label="Creative disciplines"[^>]*>(.*?)<\/nav>/s)?.[1] ?? ''
+  const modeLinks = [...navigator.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag))
+  assert.deepEqual(modeLinks.map(link => link.href).sort(), Object.keys(productModeTitles).sort(), `${path}: all four product links`)
+  assert.deepEqual(modeLinks.filter(link => link['aria-current'] === 'page').map(link => link.href), [path], `${path}: current product link`)
 }
 const existingUrls = [...pages, ...Object.keys(productModeTitles), ...publishedRenderPaths].map(path => new URL(path, canonicalOrigin).href)
 assert.ok(existingUrls.every(url => publicUrls.includes(url)), 'Existing public URL coverage must survive the feature release')

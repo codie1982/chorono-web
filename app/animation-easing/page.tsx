@@ -37,7 +37,7 @@ export default function AnimationEasing() {
       <p>Review the result before applying the same change to another property. An object can move linearly while fading with ease-out. If you need the two changes to feel linked, inspect their combined result as well as their individual tracks.</p>
     </section>
     <section id="easing-review"><h2>Review the movement in context</h2>
-      <ul className="list-disc space-y-3 pl-6 leading-8 text-[#6d5a52]">
+      <ul className="list-disc space-y-3 pl-6 leading-8 text-[var(--site-muted)]">
         <li>Watch the start, midpoint and finish. Matching endpoints can hide a poor transition.</li>
         <li>Check the join between segments. A slowdown at every keyframe can interrupt a movement that should continue.</li>
         <li>Keep enough time for reading after a title settles. Easing does not replace a useful final hold.</li>

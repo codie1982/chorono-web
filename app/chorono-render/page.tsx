@@ -14,26 +14,28 @@ export const metadata = {
 }
 
 export default function RenderResearchPage() {
-  return <main className={styles.page}>
-    <div className={styles.wrapper}>
+  return <main className={`${styles.page} studio-page`}>
+    <div className="studio-product-wrap">
       <nav className={styles.breadcrumb} aria-label="Breadcrumb"><ol>
         <li><Link href="/3d-rendering-software">Chorono Render</Link></li>
         <li aria-current="page">Architecture</li>
       </ol></nav>
-      <header className={styles.hero}>
+      <header className="studio-product-hero">
         <div>
-          <p className={styles.kicker}>Architectural visualization</p>
-          <h1>Show clients how a space fits together</h1>
-          <p className={styles.lead}>Explore an architectural scene from three viewpoints. Then choose how to deliver a 3D walkthrough, property tour or streamed application on your website.</p>
+          <p className="studio-product-kicker">Architectural visualization</p>
+          <h1 className="studio-product-title">Show clients how a space fits together</h1>
+          <p className="studio-product-summary">Explore an architectural scene from three viewpoints. Then choose how to deliver a 3D walkthrough, property tour or streamed application on your website.</p>
           <div className={styles.actions}><PreviewLink topic="overview" /><Link className={styles.textLink} href="#guides">Browse the guides</Link></div>
         </div>
-        <figure className={styles.heroImage}>
-          <Image src={renderCover.image} alt={renderCover.imageAlt} width={renderCover.imageWidth} height={renderCover.imageHeight} priority sizes="(max-width: 800px) 100vw, 53vw" />
+        <figure className="studio-product-cover">
+          <div className="studio-product-media">
+            <Image src={renderCover.image} alt={renderCover.imageAlt} fill priority sizes="(max-width: 800px) 93vw, (max-width: 1440px) 52vw, 720px" />
+          </div>
           <figcaption>Courtyard pavilion · Chorono Render scene study</figcaption>
         </figure>
       </header>
       <Walkthrough />
-      <section className={styles.guideIndex} id="guides" aria-labelledby="render-guides-title">
+      <section className={`${styles.guideIndex} studio-product-band`} id="guides" aria-labelledby="render-guides-title">
         <h2 id="render-guides-title">Guides for your next project</h2>
         <ul>
           {renderGuides.map(guide => <li key={guide.slug}>

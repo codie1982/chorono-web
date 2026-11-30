@@ -14,6 +14,14 @@ const useCases = {
   '/kinetic-typography': { id: 'pause-then-move', duration: 8000, layers: 8, tracks: 10 },
 }
 const fundamentals = ['/keyframe-animation', '/animation-easing']
+const publishedRenderPaths = [
+  '/chorono-render',
+  '/chorono-render/architectural-visualization',
+  '/chorono-render/3d-architectural-walkthrough',
+  '/chorono-render/pixel-streaming-hosting',
+  '/chorono-render/real-estate-virtual-tour',
+  '/chorono-render/cpu-vs-gpu-rendering',
+]
 const productModeTitles = {
   '/motion-graphics-software': 'Free Motion Graphics Software for 2D Projects | Chorono',
   '/3d-animation-software': '3D Animation & Modeling Software | Chorono',
@@ -61,9 +69,35 @@ for (const path of pages) {
   if (path === '/') {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? ''
     for (const target of ['/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
-    assert.ok(main.includes('href="#product-modes"'), 'The homepage hero links directly to the product cards')
     const products = main.match(/<section\b[^>]*id="product-modes"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
-    for (const target of Object.keys(productModeTitles)) assert.ok(products.includes(`href="${target}"`), `Product card links to ${target}`)
+    const headingText = markup => decode(markup.replace(/<[^>]+>/g, '')).trim()
+    assert.equal(headingText(main.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? ''), '2D animation software')
+    const productHeadings = new Map([
+      ['/3d-rendering-software', '3D rendering software'],
+      ['/motion-graphics-software', 'Motion graphics software'],
+      ['/3d-animation-software', '3D modeling software'],
+      ['/game-engine', 'Game engine'],
+    ])
+    const productHeadingHtml = [...products.matchAll(/<h2\b[^>]*>(.*?)<\/h2>/gs)].map(match => match[1])
+    assert.equal(productHeadingHtml.length, productHeadings.size, 'One crawlable Hero heading per mode')
+    for (const [target, heading] of productHeadings) {
+      const expectedHeading = productHeadingHtml.find(markup => markup.includes(`href="${target}"`))
+      assert.equal(headingText(expectedHeading ?? ''), heading, `The homepage Hero heading links to ${target}`)
+      assert.ok(!html.replace(products, '').includes(`href="${target}"`), `The homepage Hero owns the link to ${target}`)
+    }
+    const header = html.match(/<header\b[^>]*data-site-header[^>]*>(.*?)<\/header>/s)?.[1] ?? ''
+    assert.ok(/<a\b(?=[^>]*aria-label="Install the free editor")(?=[^>]*href="\/getting-started")/.test(header), 'Editor install link stays in the homepage header')
+    assert.ok(/<a\b(?=[^>]*id="runtime")(?=[^>]*href="\/docs\/runtime")/.test(html), 'Existing runtime fragment resolves to the footer docs link')
+    assert.ok(!/<(?:pre|code)\b/.test(main), 'The homepage contains no code samples')
+    let previousSection = -1
+    for (const section of ['intro-title', 'showcase', 'renders', 'films', 'workflow', 'platform', 'blog-heading', 'final-title']) {
+      const position = main.indexOf(`id="${section}"`)
+      assert.ok(position > previousSection, `The homepage includes ${section} in the studio layout order`)
+      previousSection = position
+    }
+    const previewNavigation = [...main.matchAll(/href="(\/new-home[^"]*)"/g)]
+      .map(([, href]) => href).filter(href => !href.startsWith('/new-home/studio/'))
+    assert.deepEqual(previewNavigation, [], 'Homepage navigation uses public routes')
   }
   const metas = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag))
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag))
@@ -141,7 +175,6 @@ for (const path of pages) {
     assert.ok(runtime.sameAs.includes('https://github.com/codie1982/chorono-runtime'))
     assert.equal(entities.get(webpage.mainEntity['@id'])['@type'], 'SoftwareApplication')
     assert.ok(!schema['@graph'].some(item => item['@type'] === 'TechArticle'))
-    assert.ok(html.includes('ChronoPlayer, CanvasRenderAdapter') && !html.includes('ChoronoPlayer'), 'Runtime example must use the actual package API')
     assert.ok(html.includes('id="team"'), 'Author profile anchor must exist')
     for (const topic of Object.keys(useCases)) assert.ok(html.includes(`href="${topic}"`), `Homepage must expose ${topic}`)
     for (const topic of fundamentals) assert.ok(html.includes(`href="${topic}"`), `Homepage must expose ${topic}`)
@@ -154,7 +187,7 @@ for (const path of pages) {
     assert.ok(!schema['@graph'].some(item => item['@type'] === 'BlogPosting'), 'Hub must describe its collection')
     for (const slug of blogSlugs) assert.ok(html.includes(`href="/blog/${slug}"`), `Hub must link to ${slug}`)
   } else {
-    assert.equal(runtime, undefined, 'Runtime product belongs to its visible homepage section')
+    assert.equal(runtime, undefined, 'Runtime is identified from the homepage')
     const article = entities.get(webpage.mainEntity['@id'])
     assert.equal(article['@type'], isPost ? 'BlogPosting' : 'TechArticle')
     assert.equal(article.headline, decode(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)[1].replace(/<[^>]+>/g, '')))
@@ -252,13 +285,21 @@ for (const [path, title] of Object.entries(productModeTitles)) {
   assert.equal(links.find(link => link.rel === 'canonical')?.href, location, `${path}: product canonical`)
   assert.ok(!robots?.content.includes('noindex') && !response.headers.get('x-robots-tag')?.includes('noindex'), `${path}: product is eligible for indexing`)
   assert.ok(publicUrls.includes(location), `${path}: product is listed in the sitemap`)
+  const navigator = html.match(/<nav\b[^>]*aria-label="Creative disciplines"[^>]*>(.*?)<\/nav>/s)?.[1] ?? ''
+  const modeLinks = [...navigator.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag))
+  assert.deepEqual(modeLinks.map(link => link.href).sort(), Object.keys(productModeTitles).sort(), `${path}: all four product links`)
+  assert.deepEqual(modeLinks.filter(link => link['aria-current'] === 'page').map(link => link.href), [path], `${path}: current product link`)
 }
-const existingUrls = [...pages, ...Object.keys(productModeTitles)].map(path => new URL(path, canonicalOrigin).href)
+const existingUrls = [...pages, ...Object.keys(productModeTitles), ...publishedRenderPaths].map(path => new URL(path, canonicalOrigin).href)
 assert.ok(existingUrls.every(url => publicUrls.includes(url)), 'Existing public URL coverage must survive the feature release')
 const addedUrls = publicUrls.filter(url => !existingUrls.includes(url))
 const featureReleased = sitemapFiles.some(file => file.pathname === '/sitemap-docs-start.xml')
 if (featureReleased) {
-  assert.equal(addedUrls.filter(url => new URL(url).pathname.startsWith('/docs')).length, 74, 'The released documentation inventory remains intact')
+  assert.equal(addedUrls.filter(url => new URL(url).pathname.startsWith('/docs')).length, 75, 'The released documentation inventory remains intact')
+  const candidateNotesPath = '/docs/releases/0.5.0'
+  assert.ok(!publicUrls.includes(new URL(candidateNotesPath, canonicalOrigin).href), 'The release candidate notes stay outside the public sitemap')
+  const candidateNotes = await (await fetchChecked(candidateNotesPath, /text\/html/)).text()
+  assert.match(candidateNotes, /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/, 'Release candidate notes remain readable and noindex')
   const library = await (await fetchChecked('/animations', /text\/html/)).text()
   for (const path of ['style-animations', 'interactive-web', 'long-form', 'games', 'freeform', 'skills', 'chorono-render', 'style-animations/small-wins', 'style-animations/live-from-studio-04', 'style-animations/night-service', 'style-animations/word-in-balance', 'style-animations/price-of-the-everyday', 'one-bar-every-beat', 'three-dot-loading', 'editable-title-card', 'interactive-motion-crew']) {
     assert.ok(publicUrls.includes(`${canonicalOrigin}/animations/${path}`), `/animations/${path}: missing sitemap entry`)
@@ -268,16 +309,18 @@ if (featureReleased) {
 } else {
   assert.equal(addedUrls.length, 0, 'Unreleased docs/library pages stay out of the public sitemap')
 }
-for (const url of addedUrls) {
+for (const url of [...publishedRenderPaths.map(path => new URL(path, canonicalOrigin).href), ...addedUrls]) {
   const location = new URL(url)
   assert.equal(location.origin, canonicalOrigin)
-  assert.ok(location.pathname.startsWith('/docs') || location.pathname.startsWith('/animations'))
+  assert.ok(location.pathname.startsWith('/docs') || location.pathname.startsWith('/animations') || publishedRenderPaths.includes(location.pathname))
   assert.ok(!location.search && !location.pathname.endsWith('/download'))
   const html = await (await fetchChecked(location.pathname, /text\/html/)).text()
   checkSiteShell(html, location.pathname)
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag))
   assert.equal(links.find(link => link.rel === 'canonical')?.href, url)
-  assert.ok(!/<meta[^>]*name="robots"[^>]*content="[^"]*noindex/.test(html), `${url}: released URL is noindex`)
+  const noindex = /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/.test(html)
+  const expectsNoindex = !featureReleased && publishedRenderPaths.includes(location.pathname)
+  assert.equal(noindex, expectsNoindex, `${url}: robots must match the public content environment`)
 }
 console.log('PASS robots.txt and sitemap.xml: public pages only, correct origin and content types')
 

@@ -1,0 +1,78 @@
+/* The docs prototype's split landing and reading layout use the real handbook rails. */
+.cd-handbook .cd-toolbar {
+  --cd-bg: var(--studio-canvas);
+  --cd-card: var(--studio-surface);
+  --cd-hover: var(--studio-raised);
+  --cd-fg: var(--studio-text);
+  --cd-muted: var(--studio-muted);
+  --cd-line: var(--studio-line);
+  --cd-accent: var(--studio-pale);
+  --cd-ring: var(--studio-pale);
+  background: var(--studio-surface);
+}
+
+.cd-handbook .cd-article-header {
+  padding: 0 0 clamp(24px, 4vw, 44px);
+  margin-bottom: clamp(28px, 4vw, 48px);
+  border: 0;
+  border-bottom: 1px solid var(--cd-line);
+  border-radius: 0;
+  background: transparent;
+}
+.cd-handbook .cd-content-home .cd-article-header {
+  --cd-line: inherit;
+  --cd-accent: inherit;
+  --cd-muted: inherit;
+  --cd-subtle: inherit;
+  display: grid;
+  container-type: inline-size;
+  align-items: center;
+  gap: clamp(20px, 3vw, 42px);
+  color: var(--cd-fg);
+}
+.cd-handbook .cd-article-header h1 {
+  font-size: clamp(33px, 4.2vw, 62px);
+  line-height: 1.02;
+  font-weight: 680;
+  overflow-wrap: anywhere;
+}
+.cd-handbook .cd-content-home .cd-article-header h1 {
+  font-size: clamp(33px, 5.8cqi, 58px);
+  overflow-wrap: normal;
+}
+.cd-handbook .cd-article-header .cd-eyebrow {
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+.cd-handbook .cd-lead { max-width: 66ch; }
+.cd-handbook .cd-article-meta { flex-wrap: wrap; margin-top: 18px; font-size: 12px; }
+.cd-handbook-cover { border: 1px solid var(--cd-line); border-radius: 5px; overflow: hidden; }
+.cd-handbook-cover img { display: block; width: 100%; height: auto; }
+.cd-handbook .cd-category-grid { display: block; border-top: 1px solid var(--cd-line); }
+.cd-handbook .cd-category-grid > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 28px;
+  min-height: 62px;
+  padding: 14px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--cd-line);
+  border-radius: 0;
+  background: transparent;
+}
+.cd-handbook .cd-category-grid > a:hover { background: var(--cd-hover); }
+.cd-handbook .cd-category-grid h3 { margin: 0; }
+.cd-handbook .cd-featured { border-radius: 6px; }
+.cd-handbook .cd-sidebar { border-radius: 0; }
+.cd-handbook .cd-prose { line-height: 1.8; overflow-wrap: anywhere; }
+.cd-handbook .cd-toc nav a { font-size: 12px; }
+.cd-handbook .cd-toc-mobile summary { min-height: 44px; }
+.cd-handbook .cd-toc-mobile { z-index: 4; }
+
+@media (min-width: 1180px) {
+  .cd-handbook .cd-content-home .cd-article-header { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+}
+@media (min-width: 580px) {
+  .cd-handbook .cd-category-grid > a { grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); }
+}

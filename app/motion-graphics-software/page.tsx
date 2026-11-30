@@ -9,9 +9,13 @@ import { USE_CASES, useCaseMetadata } from '@/lib/use-cases'
 export const metadata = useCaseMetadata('/motion-graphics-software')
 const { exampleId, sections } = USE_CASES['/motion-graphics-software']
 const assetPath = `/examples/${exampleId}`
+const editorScreenshot = {
+  src: '/examples/brief-to-motion-editor.jpg',
+  alt: 'Brief to motion in the Chorono editor, with Build title selected, its Content field open and its keyframes visible in the timeline.',
+}
 
 export default function MotionGraphicsSoftware() {
-  return <UseCaseLayout path="/motion-graphics-software" heroDemoLink exampleContent={<>
+  return <UseCaseLayout path="/motion-graphics-software" heroDemoLink cover={editorScreenshot} exampleContent={<>
     <p>Play an eight-second process graphic built from 18 editable layers. Select <strong>Second card enters</strong> to see the stagger or <strong>Complete process</strong> to inspect the final layout.</p>
     <AnimationExample exampleId={exampleId} />
     <p><Link href="#build-and-revise">Try a first edit</Link> or <Link href="#source-and-playback">choose the file you need</Link>.</p>
@@ -23,7 +27,7 @@ export default function MotionGraphicsSoftware() {
     </section>
     <section id="motion-graphics-projects"><h2>What can you make with these motion graphics tools?</h2>
       <p>Start with one message and a small set of objects. A useful first project has a clear reading order, a short movement and a final state that communicates the idea on its own. These three downloadable studies show different uses for the same editor:</p>
-      <ul className="list-disc space-y-3 pl-6 leading-8 text-[#6d5a52]">
+      <ul className="list-disc space-y-3 pl-6 leading-8 text-[var(--site-muted)]">
         <li><strong>A process diagram:</strong> use Brief to motion above to explain three steps. Adapt the cards to an onboarding sequence or a feature explanation, then check the copy at the final display size.</li>
         <li><strong>An animated title:</strong> inspect the <Link href="/text-animation">text animation example</Link> to combine two text entrances with an underline and a reading hold.</li>
         <li><strong>Moving type with emphasis:</strong> explore <Link href="/kinetic-typography">kinetic typography</Link> to see how word order, scale and pauses change the way a sentence is read.</li>
@@ -32,14 +36,14 @@ export default function MotionGraphicsSoftware() {
     </section>
     <section id="choose-your-workflow"><h2>Compare motion graphics programs around your delivery needs</h2>
       <p>The best motion graphics software for a particular task depends on its source files, editing workflow and final destination. Start with the artifact you need to deliver. A short process illustration embedded in a web page has different requirements from a film assembled from recorded footage. Test a representative project before committing to a tool.</p>
-      <div className="my-6 overflow-x-auto rounded-xl border border-[#d9bca9]"><table className="w-full text-left text-sm leading-6"><caption className="bg-white p-4 text-left font-semibold">What to evaluate in this Chorono workflow</caption><thead className="bg-[#ede0d7]"><tr><th scope="col" className="p-4">Your requirement</th><th scope="col" className="p-4">What you can verify here</th></tr></thead><tbody className="text-[#6d5a52]">
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Editable 2D source</th><td className="p-4">Open the project and select individual text, card and marker layers.</td></tr>
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Precise timing</th><td className="p-4">Inspect the staggered entrances and position keys on the timeline.</td></tr>
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Local browser workflow</th><td className="p-4">Install the editor on your computer, then open its browser interface. Follow the setup guide for Node.js, npm and Git requirements.</td></tr>
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Agent-assisted revisions</th><td className="p-4">Connect a local editor through MCP, then ask Claude Code or Codex to change a named layer.</td></tr>
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Web playback</th><td className="p-4">This page plays exported scene data using @chorono/runtime and a canvas.</td></tr>
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Cost and source access</th><td className="p-4">The editor is free and open source under MIT. Any Claude Code or Codex account is managed separately; you can also edit the scene directly.</td></tr>
-        <tr className="border-t border-[#e7d8cf]"><th scope="row" className="p-4 font-medium text-[#211612]">Your delivery format</th><td className="p-4">Download the portable project and runtime JSON here. Test the full delivery workflow if your destination requires an encoded video or GIF.</td></tr>
+      <div className="studio-guide-table"><table className="w-full text-left text-sm leading-6"><caption className="p-4 text-left font-semibold">What to evaluate in this Chorono workflow</caption><thead><tr><th scope="col" className="p-4">Your requirement</th><th scope="col" className="p-4">What you can verify here</th></tr></thead><tbody>
+        <tr><th scope="row" className="p-4 font-medium">Editable 2D source</th><td className="p-4">Open the project and select individual text, card and marker layers.</td></tr>
+        <tr><th scope="row" className="p-4 font-medium">Precise timing</th><td className="p-4">Inspect the staggered entrances and position keys on the timeline.</td></tr>
+        <tr><th scope="row" className="p-4 font-medium">Local browser workflow</th><td className="p-4">Install the editor on your computer, then open its browser interface. Follow the setup guide for Node.js, npm and Git requirements.</td></tr>
+        <tr><th scope="row" className="p-4 font-medium">Agent-assisted revisions</th><td className="p-4">Connect a local editor through MCP, then ask Claude Code or Codex to change a named layer.</td></tr>
+        <tr><th scope="row" className="p-4 font-medium">Web playback</th><td className="p-4">This page plays exported scene data using @chorono/runtime and a canvas.</td></tr>
+        <tr><th scope="row" className="p-4 font-medium">Cost and source access</th><td className="p-4">The editor is free and open source under MIT. Any Claude Code or Codex account is managed separately; you can also edit the scene directly.</td></tr>
+        <tr><th scope="row" className="p-4 font-medium">Your delivery format</th><td className="p-4">Download the portable project and runtime JSON here. Test the full delivery workflow if your destination requires an encoded video or GIF.</td></tr>
       </tbody></table></div>
       <p>For animated titles, process diagrams and interface movement, try a 2D project with editable text and shape layers. For hand-drawn frames or vector tweening, <Link href="/blog/free-2d-animation-software#compare-tools">compare free 2D animation software</Link> by workflow.</p>
     </section>
@@ -50,15 +54,14 @@ export default function MotionGraphicsSoftware() {
       <p>Read the <Link href="/docs/editor/timeline/controllers">controllers and modifiers guide</Link> for the available rules and bake limits, or the <Link href="/docs/scripting">JavaScript scene scripting guide</Link> for the authoring workflow. The <Link href="/blog/make-animations-with-codex">Codex animation walkthrough</Link> shows how to connect an agent, inspect a real project and save a revision.</p>
     </section>
     <section id="build-and-revise" className="scroll-mt-6"><h2>{sections[5]}</h2>
-      <ol className="list-decimal space-y-3 pl-6 leading-8 text-[#6d5a52]">
+      <ol className="list-decimal space-y-3 pl-6 leading-8 text-[var(--site-muted)]">
         <li>Download <strong>Brief to motion</strong> and choose <strong>Open Scene JSON</strong> in your local Chorono editor.</li>
         <li>Select <strong>Build title</strong> in Layers and change its Content field from “Build” to “Prototype”.</li>
         <li>Scrub to about <strong>1.8 seconds</strong> to inspect the entrance, then check that the new title fits in the final card.</li>
         <li>Choose <strong>Save Scene JSON</strong> and reopen the new file to check your edit.</li>
       </ol>
       <EditorialScreenshot
-        src="/examples/brief-to-motion-editor.jpg"
-        alt="Brief to motion in the Chorono editor, with Build title selected, its Content field open and its keyframes visible in the timeline."
+        {...editorScreenshot}
         caption="The Build title layer is selected. Edit its Content field, then use the timeline below to inspect the entrance."
         width={1864}
         height={1119}
@@ -74,17 +77,17 @@ export default function MotionGraphicsSoftware() {
       <p>After a timing change, inspect the moving state and the finished layout. A final frame can hide a mismatch that occurs while a card and its text are entering. Use the <Link href="/keyframe-animation">keyframe animation guide</Link> to understand the stored values and the <Link href="/animation-easing">easing comparison</Link> to inspect acceleration between those values.</p>
     </section>
     <section id="source-and-playback" className="scroll-mt-6"><h2>{sections[6]}</h2>
-      <dl className="my-6 divide-y divide-[#e7d8cf] rounded-xl border border-[#d9bca9] bg-white">
+      <dl className="my-6 divide-y divide-[var(--site-line)] editorial-card">
         <div className="p-4 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-5">
-          <div><dt className="font-semibold">Local Chorono editor</dt><dd className="mt-1 text-sm leading-6 text-[#6d5a52]">Install once, then open the editor in your browser. The editor is free under the MIT license.</dd></div>
+          <div><dt className="font-semibold">Local Chorono editor</dt><dd className="mt-1 text-sm leading-6 text-[var(--site-muted)]">Install once, then open the editor in your browser. The editor is free under the MIT license.</dd></div>
           <Link href="/getting-started" className="inline-flex min-h-[44px] items-center text-sm font-semibold">Open the installation guide</Link>
         </div>
         <div className="p-4 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-5">
-          <div><dt className="font-semibold">Editable project JSON</dt><dd className="mt-1 text-sm leading-6 text-[#6d5a52]">Open Brief to motion to edit its text, layers and keyframes.</dd></div>
+          <div><dt className="font-semibold">Editable project JSON</dt><dd className="mt-1 text-sm leading-6 text-[var(--site-muted)]">Open Brief to motion to edit its text, layers and keyframes.</dd></div>
           <ExampleDownload exampleId={exampleId} href={`${assetPath}.chorono.json`} download className="inline-flex min-h-[44px] items-center text-sm font-semibold">Download editable project</ExampleDownload>
         </div>
         <div className="p-4 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-5">
-          <div><dt className="font-semibold">Runtime JSON</dt><dd className="mt-1 text-sm leading-6 text-[#6d5a52]">Play the exported motion on a website with <code>@chorono/runtime</code>.</dd></div>
+          <div><dt className="font-semibold">Runtime JSON</dt><dd className="mt-1 text-sm leading-6 text-[var(--site-muted)]">Play the exported motion on a website with <code>@chorono/runtime</code>.</dd></div>
           <ExampleDownload exampleId={exampleId} href={`${assetPath}.runtime.json`} download className="inline-flex min-h-[44px] items-center text-sm font-semibold">Download runtime JSON</ExampleDownload>
         </div>
       </dl>

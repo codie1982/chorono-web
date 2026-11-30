@@ -17,6 +17,14 @@ export type CommunityMode = typeof modes[number]['id']
 export type CommunityInvitation = { kind: 'follow' | 'exit' | 'vote' } | { kind: 'install'; href: string }
 type SubscriptionSource = Exclude<CommunityInvitation['kind'], 'vote'>
 
+/** Reports a failed community request without exposing the response body or submitted data. */
+export class CommunityRequestError extends Error {
+  constructor(readonly status: number) {
+    super('Community request failed')
+    this.name = 'CommunityRequestError'
+  }
+}
+
 const values = new Map<string, string>()
 
 export function readCommunityValue(key: string) {
@@ -44,7 +52,7 @@ async function request(path: string, method: 'POST' | 'PUT', data: object) {
     body: JSON.stringify(data),
     signal: AbortSignal.timeout(8000),
   })
-  if (!response.ok) throw new Error('Community request failed')
+  if (!response.ok) throw new CommunityRequestError(response.status)
   return response
 }
 

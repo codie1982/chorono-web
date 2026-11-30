@@ -1,6 +1,6 @@
 export const renderPath = '/chorono-render'
-const renderGuideSlugs = ['architectural-visualization', '3d-architectural-walkthrough', 'pixel-streaming-hosting', 'real-estate-virtual-tour'] as const
-type RenderGuideSlug = (typeof renderGuideSlugs)[number]
+export const renderWalkthroughId = 'walkthrough'
+export const renderEngineSectionId = 'render-engines'
 
 export const renderCover = {
   image: '/chorono-render/courtyard-arrival.jpg',
@@ -9,8 +9,15 @@ export const renderCover = {
   imageHeight: 672,
 }
 
+export const renderWorkspaceCover = {
+  image: '/chorono-render/workspace.webp',
+  imageAlt: 'The robot atelier in the Chorono Render desktop workspace, with a scene tree, 3D viewport and CPU Embree output settings.',
+  imageWidth: 1440,
+  imageHeight: 900,
+}
+
 type Guide = {
-  slug: RenderGuideSlug
+  slug: string
   title: string
   description: string
   intro: string
@@ -18,7 +25,7 @@ type Guide = {
   sources?: ReadonlyArray<{ label: string; url: string }>
 }
 
-export const renderGuides = [
+export const architecturalRenderGuides = [
   {
     slug: 'architectural-visualization',
     title: 'Architectural visualization for client reviews',
@@ -156,13 +163,58 @@ export const renderGuides = [
   },
 ] as const satisfies readonly Guide[]
 
+export const renderEngineGuide = {
+  slug: 'cpu-vs-gpu-rendering',
+  title: 'CPU vs GPU rendering for 3D scenes',
+  description: 'Compare CPU Embree, GPU WebGL2 and experimental WebGPU in Chorono Render. Learn which scenes each engine supports and how to test a frame before queuing a sequence.',
+  intro: 'Choose a render engine based on the scene it needs to draw. In Chorono Render, the CPU and GPU paths use different lighting, edge and shadow methods. Start with one representative frame and keep the camera and output settings fixed when comparing the results.',
+  sections: [
+    {
+      heading: 'CPU rendering with Embree',
+      paragraphs: [
+        'CPU Embree runs as a native image render without a graphics context. The renderer uses ray queries for visibility and shadows. Standard PBR uses direct lighting with material roughness, metalness and normal maps. Toon uses a separate ramp and contour profile.',
+        'Select Image Render, choose CPU Embree and set the sample count and worker threads. Render one frame first and inspect contact shadows, object edges and texture detail at the delivery resolution.',
+      ],
+    },
+    {
+      heading: 'GPU rendering with Classic WebGL2',
+      paragraphs: [
+        'Classic WebGL2 uses the graphics device for interactive previews and image output. You can orbit a scene or scrub a timeline in Real-time Render, then freeze a camera and time for the image job. This is also the GPU path to try when the scene uses Toon, skinned meshes, morphs or transparent materials.',
+        'The standard GPU path uses Three.js materials and environment lighting. The Toon path draws another pass to identify object boundaries for its outlines. A CPU render of the same scene can therefore have different highlights, contours and shadows.',
+      ],
+    },
+    {
+      heading: 'Where Chorono Geometry and Clustered WebGPU fit',
+      paragraphs: [
+        'These experimental GPU options target compatible scenes with rigid, opaque, front-facing PBR meshes and a perspective camera. The initial profile supports one shadow-casting directional light. A compatible WebGPU device and scene check determine whether you can select the engine.',
+        'Chorono Geometry prepares small groups of triangles called meshlets and levels of detail before drawing. The engine reuses prepared geometry and submits visible groups with indirect draws. Classic WebGL2 remains available for scenes that fall outside the experimental profile.',
+      ],
+    },
+    {
+      heading: 'Compare one shot before rendering a sequence',
+      paragraphs: [
+        'Keep the scene, camera, frame time, dimensions, shading style and anti-aliasing setting fixed. Record the renderer and settings used with each result. Compare a frame that shows difficult edges, surfaces and shadows before you queue the whole shot.',
+        'Measure on the hardware you will use for delivery. Preview responsiveness and completed image render time answer different questions. A compatible engine that looks right at the final output size is a better starting point than a generic speed estimate.',
+      ],
+      checklist: ['Check scene and device support', 'Use the same camera, frame and dimensions', 'Inspect lighting, shadows and contours at output size', 'Save the renderer and settings with the comparison'],
+    },
+  ],
+  sources: [
+    { label: 'Intel Embree · Ray tracing library', url: 'https://www.embree.org/' },
+    { label: 'Three.js · WebGLRenderer', url: 'https://threejs.org/docs/pages/WebGLRenderer.html' },
+    { label: 'Meshoptimizer · Mesh processing and meshlets', url: 'https://meshoptimizer.org/' },
+  ],
+} as const satisfies Guide
+
+export const renderGuides = [...architecturalRenderGuides, renderEngineGuide] as const
+
 export type RenderGuide = (typeof renderGuides)[number]
-export type RenderTopic = RenderGuideSlug | 'overview'
+export type RenderTopic = RenderGuide['slug'] | 'overview'
 
 export function renderGuidePath(guide: RenderGuide) {
   return renderPath + '/' + guide.slug
 }
 
 export function renderTopic(value: string | null): RenderTopic {
-  return renderGuideSlugs.find(slug => slug === value) ?? 'overview'
+  return renderGuides.find(guide => guide.slug === value)?.slug ?? 'overview'
 }

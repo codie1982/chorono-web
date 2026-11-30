@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { documentationSections } from "@/lib/documentation/sections";
 import { documentationBreadcrumbs, documentationChildren } from "@/lib/documentation/hierarchy";
@@ -47,38 +48,45 @@ export async function DocumentationArticle({ article }: { article: Article }) {
           </span>)}
         </nav>
         <header className="cd-article-header">
-          <span className="cd-eyebrow">
-            {home ? "A LITTLE GUIDANCE. A LOT OF POSSIBILITY." : page.group}
-          </span>
-          <h1>
-            {page.title}
-            {home && <span className="cd-title-dot">.</span>}
-          </h1>
-          <div className="cd-lead">
-            <DocumentationMarkdown
-              markdown={article.introduction || page.description}
-              source={page.source}
-            />
+          <div>
+            <span className="cd-eyebrow">
+              {home ? "A LITTLE GUIDANCE. A LOT OF POSSIBILITY." : page.group}
+            </span>
+            <h1>
+              {page.title}
+              {home && <span className="cd-title-dot">.</span>}
+            </h1>
+            <div className="cd-lead">
+              <DocumentationMarkdown
+                markdown={article.introduction || page.description}
+                source={page.source}
+              />
+            </div>
+            <div className="cd-article-meta">
+              {home ? (
+                <>
+                  <span className="cd-meta-pill">
+                    <span className="cd-status-dot" />
+                    Free & open source
+                  </span>
+                  <span>Made to be edited</span>
+                </>
+              ) : (
+                <>
+                  <span>
+                    <Icon name="clock" size={13} />
+                    {article.readingMinutes} min read
+                  </span>
+                  <span>Chorono handbook</span>
+                </>
+              )}
+            </div>
           </div>
-          <div className="cd-article-meta">
-            {home ? (
-              <>
-                <span className="cd-meta-pill">
-                  <span className="cd-status-dot" />
-                  Free & open source
-                </span>
-                <span>Made to be edited</span>
-              </>
-            ) : (
-              <>
-                <span>
-                  <Icon name="clock" size={13} />
-                  {article.readingMinutes} min read
-                </span>
-                <span>Chorono handbook</span>
-              </>
-            )}
-          </div>
+          {home && <div className="cd-handbook-cover">
+            <Image src="/docs/screenshots/first-animation-editor.jpg"
+              alt="An editable title animation open in the Chorono editor" width={1280} height={720}
+              sizes="(min-width: 1180px) 40vw, 94vw" priority />
+          </div>}
         </header>
         {hasGuideCards && <section id="in-this-section" className="cd-hub-guides">
           <h2>In this section</h2>

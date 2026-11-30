@@ -27,15 +27,15 @@ export function DocumentationShell({
   search: readonly DocumentationSearchEntry[];
 }) {
   const pathname = usePathname();
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const mobileMenu = useRef<HTMLDialogElement>(null);
   const latestRelease = documentationPages.find((page) => page.slug.startsWith("releases/") && page.availability !== "coming-soon")!;
   useEffect(() => {
     try {
-      if (localStorage.getItem("chorono-docs-theme") === "dark")
-        setTheme("dark");
+      const preference = localStorage.getItem("chorono-docs-theme");
+      if (preference === "light" || preference === "dark") setTheme(preference);
     } catch {
       /* Storage is optional. */
     }
@@ -67,7 +67,7 @@ export function DocumentationShell({
     }
   };
   return (
-    <div className="cd-site" data-theme={theme}>
+    <div className="cd-site cd-handbook" data-theme={theme}>
       <a className="cd-skip" href="#docs-main">
         Skip to content
       </a>

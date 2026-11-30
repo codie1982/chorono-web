@@ -19,5 +19,5 @@ export const metadata: Metadata = {
 /** Collection pages share the root site frame and reader tokens. They keep
  * their own collection navigation, without mounting the documentation sidebar. */
 export default function AnimationLibraryLayout({ children }: { children: React.ReactNode }) {
-  return <div className="cd-site al-site">{children}<LoadingMetrics /></div>;
+  return <div className="studio-page cd-site al-site" data-theme="dark">{children}<LoadingMetrics /></div>;
 }

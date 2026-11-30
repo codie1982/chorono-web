@@ -12,7 +12,7 @@ export default function BlogPage() {
   return <main className="editorial-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogStructuredData()).replace(/</g, '\\u003c') }} />
     <div className="editorial-hero">
-      <div className="mx-auto max-w-6xl px-6 pb-16 pt-10 md:pb-20">
+      <div className="journal-wrap journal-lead">
         <nav aria-label="Breadcrumb" className="editorial-summary mb-10 text-sm"><ol className="flex gap-3"><li><Link href="/" className="hover:text-white">Chorono</Link></li><li aria-hidden="true">/</li><li aria-current="page">Blog</li></ol></nav>
         <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] editorial-highlight">The Chorono notebook</p>
         <h1 className="editorial-title max-w-3xl">From a prompt to<br /><span className="editorial-highlight">editable motion.</span></h1>
@@ -20,14 +20,14 @@ export default function BlogPage() {
         <div className="mt-8 flex flex-wrap gap-3 text-xs text-[#f3d5ca]">{['Claude Code', 'Codex', 'MCP setup', 'Animation prompts'].map(label => <span key={label} className="editorial-tag">{label}</span>)}</div>
       </div>
     </div>
-    <section aria-label="Animation guides" className="mx-auto max-w-6xl px-6 py-12 md:py-16">
+    <section aria-label="Animation guides" className="journal-wrap journal-band">
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-semibold uppercase tracking-widest text-[var(--site-accent)]">Start here · {BLOG_POSTS.length} practical guides</p><p className="text-sm text-[var(--site-muted)]">By Chorono ekibi</p></div>
       <div className="blog-catalog">{BLOG_POSTS.map(post => <PostCard key={post.slug} post={post} />)}</div>
       <InstallEditorBanner placement="blog-index" />
     </section>
-    <section className="mx-auto max-w-6xl px-6 pb-14" aria-labelledby="architectural-guides">
+    <section className="journal-wrap journal-band journal-render-guides" aria-labelledby="architectural-guides">
       <h2 id="architectural-guides" className="mb-4 text-2xl font-bold tracking-tight">Architectural visualization and 3D walkthroughs</h2>
-      <ul className="divide-y divide-[#e7d8cf] border-y border-[var(--site-line)]">
+      <ul className="journal-guide-rows">
         {renderGuides.map(guide => <li key={guide.slug} className="py-3">
           <h3 className="text-[var(--site-accent)] [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center [&>a]:gap-2 [&>a]:font-semibold [&>a:hover]:underline">
             <GuideLink topic={guide.slug} href={renderGuidePath(guide)}>{guide.title}</GuideLink>

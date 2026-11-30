@@ -22,19 +22,19 @@
   -webkit-font-smoothing: antialiased;
 }
 .cd-site[data-theme='dark'] {
-  --cd-bg: var(--site-dark);
-  --cd-sidebar: var(--site-dark-deep);
-  --cd-fg: var(--site-shell-text);
-  --cd-muted: var(--site-shell-muted);
-  --cd-subtle: var(--site-shell-muted);
-  --cd-line: var(--site-shell-line);
-  --cd-hover: var(--site-raised);
-  --cd-accent: var(--site-copper);
-  --cd-accent-bg: var(--site-raised);
-  --cd-card: var(--site-raised);
-  --cd-code-bg: var(--site-dark-deep);
-  --cd-code-fg: #fff0e9;
-  --cd-ring: var(--site-copper);
+  --cd-bg: var(--studio-canvas);
+  --cd-sidebar: var(--studio-surface);
+  --cd-fg: var(--studio-text);
+  --cd-muted: var(--studio-muted);
+  --cd-subtle: var(--studio-subtle);
+  --cd-line: var(--studio-line);
+  --cd-hover: var(--studio-raised);
+  --cd-accent: var(--studio-pale);
+  --cd-accent-bg: var(--studio-raised);
+  --cd-card: var(--studio-surface);
+  --cd-code-bg: var(--studio-surface);
+  --cd-code-fg: var(--studio-text);
+  --cd-ring: var(--studio-pale);
   color-scheme: dark;
 }
 .cd-site * {

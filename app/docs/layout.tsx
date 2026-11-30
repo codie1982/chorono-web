@@ -5,6 +5,7 @@ import { LoadingMetrics } from "@/components/documentation/LoadingMetrics";
 import { contentPublicationMetadata } from "@/lib/site-index/publication";
 import "./docs.css";
 import "./navigation.css";
+import "./handbook.css";
 
 /** Local docs preview: public indexing is enabled only in the website release. */
 export const metadata: Metadata = {

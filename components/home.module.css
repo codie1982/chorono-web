@@ -1,15 +1,5 @@
 /* The production composition follows the canvas and spacing of new-home. */
 .page {
-  --studio-canvas: #081117;
-  --studio-surface: #101d25;
-  --studio-raised: #182832;
-  --studio-line: #2c3e49;
-  --studio-line-strong: #49616d;
-  --studio-text: #f4f6f4;
-  --studio-muted: #b2bfc6;
-  --studio-subtle: #a1b0b8;
-  --studio-accent: #ff8b40;
-  --studio-pale: #ffd3b4;
   --studio-space: clamp(56px, 8vw, 112px);
   --studio-scroll-offset: calc(var(--site-home-header-height) + 72px);
   background: var(--studio-canvas);

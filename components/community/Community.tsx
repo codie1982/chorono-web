@@ -37,7 +37,7 @@ export function CommunityBanner() {
   const pathname = usePathname()
   const open = useContext(OpenInvitation)
   if (pathname === '/') return null
-  return <aside className={styles.banner} aria-label="Chorono community">
+  return <aside className={styles.banner} data-site-community aria-label="Chorono community">
     <div className={styles.bannerInner}>
       <p className={styles.bannerPrompt}>
         <span className={styles.bannerStar} aria-hidden="true"><Star size={17} fill="currentColor" /></span>

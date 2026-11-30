@@ -63,8 +63,8 @@ export default function MotionGraphicsSoftware() {
       <EditorialScreenshot
         {...editorScreenshot}
         caption="The Build title layer is selected. Edit its Content field, then use the timeline below to inspect the entrance."
-        width={1864}
-        height={1119}
+        width={1600}
+        height={1000}
       />
       <TimingTable caption="Timing in the downloadable Brief to motion project" rows={[
         ['0.4–1.1 s', 'Brief card and its text enter together.', 'The first step is readable before the next arrives.'],

@@ -37,7 +37,7 @@ export function ProductModePage({ mode, cover = mode.image, children }: { mode: 
       </ol></nav>
       <header className="studio-product-hero">
         <div>
-          <p className="studio-product-kicker">In development</p>
+          <p className="studio-product-kicker">{'status' in mode ? mode.status : 'In development'}</p>
           <h1 className="studio-product-title">{mode.title}</h1>
           <p className="studio-product-summary">{mode.overview}</p>
           <Link href={mode.example.href} className="studio-action mt-6">{mode.example.label} <ArrowUpRight size={17} aria-hidden="true" /></Link>

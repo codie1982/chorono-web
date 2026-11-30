@@ -7,13 +7,12 @@ import { CommunityPanel } from './community/Community'
 import { BLOG_POSTS, blogPath, readingMinutes } from '@/lib/blog'
 import { ANIMATION_LIBRARY_PATH } from '@/lib/animation-library/routes'
 import { findShowcaseProject, showcaseProjectHref } from '@/lib/animation-library/showcase'
+import { modelWorkspaceCaptures, motionWorkspaceCapture } from '@/lib/editor-workspace-captures'
 import styles from './home.module.css'
 
 const workspaceSlides = [
-  { label: 'Motion workspace', src: '/hero/editor-captures/2d-workspace.jpg',
-    alt: 'Chorono 2D editor showing a selected layer, canvas, properties and timeline', caption: 'Editor development build' },
-  { label: 'Texture Mode', src: '/hero/editor-captures/texture-workspace.jpg',
-    alt: 'Chorono Texture Mode with brush controls, layer properties and a sprite timeline', caption: 'Editor development build · In development' },
+  motionWorkspaceCapture,
+  ...modelWorkspaceCaptures,
 ] satisfies readonly StudioSlide[]
 
 const renderSlides = [

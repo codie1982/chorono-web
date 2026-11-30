@@ -40,6 +40,7 @@ export const productModePages = {
   },
   game: {
     path: productModePaths.game, label: 'Game Engine',
+    status: 'Coming soon',
     title: '2D & 3D Game Engine Roadmap',
     seoTitle: 'Game Engine for 2D & 3D Games',
     description: 'Read the Chorono Game Mode development roadmap for scenes, behavior and playable builds. Try Valley Gate, a browser prototype with input and state feedback.',

@@ -48,7 +48,7 @@ export default function HomeStudioGallery({ id, label, slides, workspace = false
       </div>
       <figure id={`${id}-image`} role="tabpanel" aria-labelledby={`${id}-tab-${index}`} className={styles.galleryFrame}>
         <div className={workspace ? styles.workspaceImage : styles.renderImage}>
-          <Image src={slide.src} alt={slide.alt} fill sizes="(min-width: 1500px) 1440px, 94vw" />
+          <Image src={slide.src} alt={slide.alt} fill unoptimized={workspace} sizes="(min-width: 1500px) 1440px, 94vw" />
         </div>
         <figcaption className={styles.mediaCaption}>
           <span><strong>{slide.label}</strong><span> · {slide.caption}</span></span>

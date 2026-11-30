@@ -1,4 +1,5 @@
 export const renderPath = '/chorono-render'
+export const renderWalkthroughId = 'walkthrough'
 const renderGuideSlugs = ['architectural-visualization', '3d-architectural-walkthrough', 'pixel-streaming-hosting', 'real-estate-virtual-tour'] as const
 type RenderGuideSlug = (typeof renderGuideSlugs)[number]
 

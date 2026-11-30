@@ -29,7 +29,9 @@ export function SiteHeader() {
   const menu = useRef<HTMLDetailsElement>(null)
   useEffect(() => { if (menu.current) menu.current.open = false }, [pathname])
   const home = pathname === '/'
-  const studio = home || ['/blog', '/docs', '/animations'].some(route => pathname === route || pathname.startsWith(route + '/'))
+  const studio = home
+    || ['/blog', '/docs', '/animations'].some(route => pathname === route || pathname.startsWith(route + '/'))
+    || ['/getting-started', '/chorono-render', '/3d-rendering-software', '/game-engine'].includes(pathname)
   const navigation = (home ? [...studioLinks, ...links] : links).map(link => <Link key={link.href} href={link.href}
     aria-current={pathname === link.href ? 'page' : undefined}
     data-active={pathname === link.href || pathname.startsWith(link.href + '/') || undefined}

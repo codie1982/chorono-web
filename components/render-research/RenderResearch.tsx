@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { trackRenderResearch } from '@/lib/analytics'
-import { renderPath, renderTopic, type RenderTopic } from '@/lib/render-guides'
+import { renderPath, renderTopic, renderWalkthroughId, type RenderTopic } from '@/lib/render-guides'
 import styles from './render-research.module.css'
 
 const views = [
@@ -29,7 +29,8 @@ function topicFromLocation() {
 }
 
 export function PreviewLink({ topic }: { topic: RenderTopic }) {
-  const href = topic === 'overview' ? '#walkthrough' : renderPath + '?from=' + topic + '#walkthrough'
+  const anchor = '#' + renderWalkthroughId
+  const href = topic === 'overview' ? anchor : renderPath + '?from=' + topic + anchor
   return <Link className={styles.primary} href={href} onClick={() => trackRenderResearch('preview_open', topic)}>
     Try the walkthrough <ArrowDown size={17} aria-hidden="true" />
   </Link>
@@ -41,6 +42,7 @@ export function GuideLink({ topic, href, children }: { topic: RenderTopic; href:
   </Link>
 }
 
+/** Shows a selected rendered camera stop and records first-time visits to each view. */
 export function Walkthrough() {
   const [view, setView] = useState<(typeof views)[number]>(views[0])
   const [visited, setVisited] = useState<ReadonlySet<ViewId>>(() => new Set(['arrival']))
@@ -56,7 +58,7 @@ export function Walkthrough() {
     if (nextVisited.size === views.length) trackRenderResearch('preview_explored', topic)
   }
 
-  return <section className={styles.walkthrough} id="walkthrough" aria-labelledby="walkthrough-title" tabIndex={-1}>
+  return <section className={`${styles.walkthrough} studio-product-band`} id={renderWalkthroughId} aria-labelledby="walkthrough-title" tabIndex={-1}>
     <div className={styles.walkthroughHead}>
       <div>
         <h2 id="walkthrough-title">Walk through the courtyard pavilion</h2>
@@ -65,11 +67,14 @@ export function Walkthrough() {
       <span className={styles.statusLabel}>Rendered preview</span>
     </div>
     <div className={styles.viewButtons} role="group" aria-label="Camera views">
-      {views.map(item => <button type="button" key={item.id} aria-pressed={view.id === item.id} onClick={() => choose(item)}>{item.label}</button>)}
+      {views.map(item => <button type="button" key={item.id} aria-pressed={view.id === item.id} onClick={() => choose(item)}>
+        <Image src={item.image} alt="" width={336} height={224} sizes="(max-width: 768px) 29vw, 420px" />
+        <span>{item.label}</span>
+      </button>)}
     </div>
     <figure>
       <div className={styles.frame}>
-        <Image key={view.id} src={view.image} alt={view.alt} width={1008} height={672} sizes="(max-width: 768px) 100vw, 1050px" />
+        <Image key={view.id} src={view.image} alt={view.alt} width={1008} height={672} sizes="(max-width: 1440px) 91vw, 1320px" />
       </div>
       <figcaption className={styles.caption} aria-live="polite"><strong>{view.label}</strong><span>{view.caption}</span></figcaption>
     </figure>
@@ -87,7 +92,7 @@ export function PilotInterest() {
     trackRenderResearch('pilot_interest', topicFromLocation(), choice)
   }
 
-  return <section className={styles.interest} id="pilot" aria-labelledby="pilot-title">
+  return <section className={`${styles.interest} studio-product-band`} id="pilot" aria-labelledby="pilot-title">
     <div>
       <h2 id="pilot-title">Which project would you publish?</h2>
       <p>Chorono Cloud is in research. Your choice helps us decide what to try in a pilot.</p>

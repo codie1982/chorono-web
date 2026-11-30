@@ -1,0 +1,40 @@
+.game-demos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 28px);
+  margin-top: clamp(16px, 2.5vw, 28px);
+}
+.game-demo {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--studio-line);
+  border-radius: 4px;
+  background: var(--studio-surface);
+}
+.game-demo .studio-product-media { aspect-ratio: 3 / 2; }
+.game-demo-body {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto auto 1fr auto;
+  align-items: start;
+  gap: 8px;
+  padding: clamp(14px, 2vw, 24px);
+}
+.game-demo h3 { font-size: clamp(24px, 2.4vw, 34px); font-weight: 680; letter-spacing: -.035em; line-height: 1.12; }
+.game-demo-description { color: var(--studio-muted); line-height: 1.65; }
+.game-demo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--studio-pale);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.game-demo-link:hover { color: var(--studio-accent); }
+@media (max-width: 680px) {
+  .game-demos-grid { grid-template-columns: minmax(0, 1fr); }
+}

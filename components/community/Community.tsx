@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ArrowRight, Mail, Star, Vote } from 'lucide-react'
+import { trackAction } from '@/lib/analytics'
 import { watchExitIntent } from '@/lib/community-exit'
 import {
   claimCommunityExit, modes, readCommunityValue, roles, saveCommunityResponse, writeCommunityValue,
@@ -27,10 +28,18 @@ export function useInstallInvitation() {
   }
 }
 
-export function InstallEditorLink({ children, className }: { children: ReactNode; className: string }) {
+export function InstallEditorLink({ children, className, placement, showInvitation = true }: {
+  children: ReactNode
+  className?: string
+  placement?: string
+  showInvitation?: boolean
+}) {
   const invite = useInstallInvitation()
   const href = '/getting-started'
-  return <Link href={href} className={className} aria-haspopup="dialog" onClick={event => invite(event, href)}>{children}</Link>
+  return <Link href={href} className={className} aria-haspopup={showInvitation ? 'dialog' : undefined} onClick={event => {
+    if (placement) trackAction('editorSetup', placement)
+    if (showInvitation) invite(event, href)
+  }}>{children}</Link>
 }
 
 export function CommunityBanner() {

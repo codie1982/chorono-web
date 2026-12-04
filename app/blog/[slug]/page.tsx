@@ -17,7 +17,7 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
   return blogPostMetadata(post)
 }
 
-function Block({ block }: { block: ContentBlock }) {
+function Block({ block, installPlacement }: { block: ContentBlock; installPlacement: string }) {
   if (block.type === 'animation-example' && (block.exampleId === 'heart-like' || block.exampleId === 'hamburger-menu')) return <InteractiveAnimationExample exampleId={block.exampleId} />
   if (block.type === 'animation-example') return <AnimationExample exampleId={block.exampleId} />
   if (block.type === 'text') return <p>{block.text}</p>
@@ -42,7 +42,12 @@ function Block({ block }: { block: ContentBlock }) {
   )
   if (block.type === 'code' || block.type === 'prompt') return <div className="my-6 min-w-0"><div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--site-accent)]">{block.label}</div><pre className={block.type === 'prompt' ? 'prompt-block' : ''}><code>{block.text}</code></pre></div>
   if (block.type === 'list') return <ul className="mb-5 list-disc space-y-2 pl-6 leading-8 text-[var(--site-muted)]">{block.items.map(item => <li key={item}>{item}</li>)}</ul>
-  if (block.type === 'links') return <ul className="mb-5 flex flex-col gap-3 text-sm leading-7">{block.items.map(item => <li key={item.href}><Link href={item.href}>{item.label} <span aria-hidden="true">↗</span></Link></li>)}</ul>
+  if (block.type === 'links') return <ul className="mb-5 flex flex-col gap-3 text-sm leading-7">{block.items.map(item => {
+    const label = <>{item.label} <span aria-hidden="true">↗</span></>
+    return <li key={item.href}>{item.href === '/getting-started'
+      ? <InstallEditorLink placement={installPlacement} showInvitation={false}>{label}</InstallEditorLink>
+      : <Link href={item.href}>{label}</Link>}</li>
+  })}</ul>
   return null
 }
 
@@ -52,6 +57,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
   if (!post) notFound()
   const firstExample = post.sections.findIndex(section => section.blocks.some(block => block.type === 'animation-example'))
   const bannerSection = post.sections[firstExample < 0 ? 0 : firstExample]?.id
+  const installPlacement = `blog-${post.slug}`
   return <main className="editorial-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogStructuredData(post)).replace(/</g, '\\u003c') }} />
     <div className="journal-wrap journal-article">
@@ -71,12 +77,12 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       <div className="journal-reading">
         <aside className="journal-side hidden lg:block">
           <nav aria-label="In this article" className="blog-toc"><p className="mb-5 text-xs font-semibold uppercase tracking-widest text-[var(--site-accent)]">In this guide</p><ol className="text-sm leading-6 text-[var(--site-muted)]">{post.sections.map(section => <li key={section.id}><a href={`#${section.id}`} className="hover:text-[var(--site-accent)]">{section.heading}</a></li>)}</ol></nav>
-          <InstallEditorLink className="mt-7 block rounded-xl bg-[var(--site-soft)] p-5 text-sm font-semibold leading-6 text-[var(--site-accent)]">New to Chorono?<br />Install the editor <span aria-hidden="true">→</span></InstallEditorLink>
+          <InstallEditorLink placement={`${installPlacement}-sidebar`} className="mt-7 block rounded-xl bg-[var(--site-soft)] p-5 text-sm font-semibold leading-6 text-[var(--site-accent)]">New to Chorono?<br />Install the editor <span aria-hidden="true">→</span></InstallEditorLink>
         </aside>
         <article className="guide min-w-0">
           <nav aria-label="In this article" className="blog-toc mb-10 lg:hidden"><p className="!mb-3 text-xs font-semibold uppercase tracking-widest">In this guide</p><ol className="text-sm leading-6">{post.sections.map(section => <li key={section.id}><a href={`#${section.id}`}>{section.heading}</a></li>)}</ol></nav>
           <img src={post.image} alt={post.imageAlt} width={post.imageWidth ?? 1200} height={post.imageHeight ?? 675} className="editorial-cover journal-article-cover" />
-          <div className="space-y-12">{post.sections.map(section => <section key={section.id} id={section.id} className="scroll-mt-6"><h2>{section.heading}</h2>{section.blocks.map((block, index) => <Block key={index} block={block} />)}{section.id === bannerSection && <InstallEditorBanner placement={`blog-${post.slug}`} />}</section>)}</div>
+          <div className="space-y-12">{post.sections.map(section => <section key={section.id} id={section.id} className="scroll-mt-6"><h2>{section.heading}</h2>{section.blocks.map((block, index) => <Block key={index} block={block} installPlacement={`${installPlacement}-inline`} />)}{section.id === bannerSection && <InstallEditorBanner placement={installPlacement} />}</section>)}</div>
         </article>
       </div>
       <div className="journal-related-wrap"><RelatedPosts current={post} /></div>

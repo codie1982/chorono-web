@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
 import AnimationExample from './AnimationExample'
 import { ProductModeNavigation } from './ProductModeNavigation'
 import { InstallEditorLink } from '@/components/community/Community'
@@ -9,10 +10,9 @@ import { GUIDE_AUTHOR, REPOSITORY_URL } from '@/lib/site'
 import { productModePaths } from '@/lib/product-mode-pages'
 
 /** Shows an editable animation alongside its published workflow and section navigation. */
-export default function UseCaseLayout({ path, children, heroDemoLink, exampleContent, cover }: {
+export default function UseCaseLayout({ path, children, exampleContent, cover }: {
   path: UseCasePath
   children: React.ReactNode
-  heroDemoLink?: boolean
   exampleContent?: React.ReactNode
   cover?: { src: string; alt: string }
 }) {
@@ -34,12 +34,12 @@ export default function UseCaseLayout({ path, children, heroDemoLink, exampleCon
           <p className="studio-product-summary">{page.intro}</p>
           <p className="mt-4 max-w-[55ch] text-sm leading-7 text-[var(--site-muted)]">The local Chorono editor is free to download, run and modify under the MIT license. Access to Claude Code or Codex is managed separately by those providers.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            {heroDemoLink
-              ? <Link href="#example" className="studio-action">Explore the editable demo</Link>
-              : <InstallEditorLink className="studio-action">Install the free editor</InstallEditorLink>}
-            {heroDemoLink
-              ? <InstallEditorLink className="studio-action studio-action-secondary">Install the free editor</InstallEditorLink>
-              : <a href={REPOSITORY_URL} className="studio-action studio-action-secondary">View source on GitHub <span aria-hidden="true" className="ml-2">↗</span></a>}
+            {isProductPage ? <InstallEditorLink className="studio-action" placement={`product-hero-${path.slice(1)}`}>
+              Install the free studio <ArrowUpRight size={17} aria-hidden="true" />
+            </InstallEditorLink> : <>
+              <InstallEditorLink className="studio-action">Install the free editor</InstallEditorLink>
+              <a href={REPOSITORY_URL} className="studio-action studio-action-secondary">View source on GitHub <span aria-hidden="true" className="ml-2">↗</span></a>
+            </>}
           </div>
         </div>
         <div className="studio-product-cover studio-product-media">

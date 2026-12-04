@@ -48,7 +48,7 @@ export function SiteHeader() {
       <div className="site-header-actions">
         <GitHubStarButton />
         {home && <Link className="site-install" href="/getting-started" aria-label="Install the free editor"
-          onClick={() => trackAction('editorSetup', 'hero')}>
+          onClick={() => trackAction('editorSetup', 'header')}>
           <span>Install the free editor</span><span>Free editor</span><ArrowUpRight size={15} aria-hidden="true" />
         </Link>}
         <details ref={menu} className="site-mobile-navigation" onKeyDown={event => {

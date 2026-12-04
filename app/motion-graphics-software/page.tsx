@@ -15,7 +15,7 @@ const editorScreenshot = {
 }
 
 export default function MotionGraphicsSoftware() {
-  return <UseCaseLayout path="/motion-graphics-software" heroDemoLink cover={editorScreenshot} exampleContent={<>
+  return <UseCaseLayout path="/motion-graphics-software" cover={editorScreenshot} exampleContent={<>
     <p>Play an eight-second process graphic built from 18 editable layers. Select <strong>Second card enters</strong> to see the stagger or <strong>Complete process</strong> to inspect the final layout.</p>
     <AnimationExample exampleId={exampleId} />
     <p><Link href="#build-and-revise">Try a first edit</Link> or <Link href="#source-and-playback">choose the file you need</Link>.</p>

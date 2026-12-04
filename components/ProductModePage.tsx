@@ -6,6 +6,7 @@ import { productModePages, productModePaths, type ProductModePageData } from '@/
 import { pageMetadata, SITE_URL } from '@/lib/site'
 import { renderPath } from '@/lib/render-guides'
 import { ProductModeNavigation } from './ProductModeNavigation'
+import { InstallEditorLink } from './community/Community'
 
 export function productModeMetadata(mode: ProductModePageData) {
   return {
@@ -20,6 +21,7 @@ type ProductCover = { src: string; alt: string; caption: string; unoptimized?: b
 /** Renders a product roadmap with its published navigation and optional demos after the lead. */
 export function ProductModePage({ mode, cover = mode.image, children }: { mode: ProductModePageData; cover?: ProductCover; children?: ReactNode }) {
   const examples = [
+    mode.example,
     mode.collection,
     ...(mode.path === productModePaths.render ? [{ href: renderPath, label: 'Explore architectural visualization and 3D walkthroughs' }] : []),
     { href: '/docs/export/images', label: 'Export frames from the 2D editor' },
@@ -40,7 +42,9 @@ export function ProductModePage({ mode, cover = mode.image, children }: { mode: 
           <p className="studio-product-kicker">{'status' in mode ? mode.status : 'In development'}</p>
           <h1 className="studio-product-title">{mode.title}</h1>
           <p className="studio-product-summary">{mode.overview}</p>
-          <Link href={mode.example.href} className="studio-action mt-6">{mode.example.label} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <InstallEditorLink className="studio-action mt-6" placement={`product-hero-${mode.path.slice(1)}`}>
+            Install the free studio <ArrowUpRight size={17} aria-hidden="true" />
+          </InstallEditorLink>
         </div>
         <figure className="studio-product-cover">
           <div className="studio-product-media"><Image src={cover.src} alt={cover.alt} fill priority unoptimized={cover.unoptimized} sizes="(max-width: 800px) 93vw, (max-width: 1440px) 52vw, 720px" /></div>

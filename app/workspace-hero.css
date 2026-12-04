@@ -80,8 +80,8 @@
 .ch-native-hero__message-title { margin:15px 0; color:var(--ch-text); font-size:clamp(34px, 4vw, 58px); font-weight:650; line-height:1.04; letter-spacing:-.055em; }
 .ch-native-hero__message-copy { margin:0 0 20px; max-width:34ch; color:#e2e9eb; font-size:15px; line-height:1.55; }
 .ch-native-hero__message .ch-button { text-shadow:none; }
-.ch-native-hero__message[data-active=true][data-visible=true] .ch-button { pointer-events:auto; }
-.ch-native-hero__message .ch-button:focus-visible { outline-offset:-3px; }
+.ch-native-hero__message[data-active=true][data-visible=true] a { pointer-events:auto; }
+.ch-native-hero__message a:focus-visible { outline-offset:-3px; }
 .ch-native-hero__error { font-size:12px; color:var(--ch-text-secondary); }
 .ch-hero-artwork .ch-carousel-controls button:disabled { opacity:.4; cursor:wait; }
 @media(min-width:901px) and (max-width:1100px) {
@@ -107,8 +107,9 @@
  .ch-native-hero__poster { object-position:38% center; }
  .ch-native-hero__stage:not([data-status="ready"])::after { content:""; position:absolute; inset:0; background:linear-gradient(#101c27 30%,transparent 65%); z-index:0; pointer-events:none; }
 }
-.ch-hero-heading__actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; pointer-events:auto; }
-.ch-hero-heading__actions .ch-text-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
+.ch-hero-heading__actions, .ch-native-hero__message-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; }
+.ch-hero-heading__actions { pointer-events:auto; }
+.ch-home .ch-text-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
 .ch-carousel-controls { display:flex; align-items:center; gap:4px; }
 .ch-carousel-controls button { display:grid; place-items:center; min-height:44px; border:1px solid #49616d; border-radius:5px; }
 .ch-carousel-controls span { min-width:38px; text-align:center; font-size:12px; }

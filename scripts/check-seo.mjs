@@ -3,9 +3,13 @@ import assert from 'node:assert/strict'
 const origin = (process.argv[2] ?? 'http://127.0.0.1:3000').replace(/\/$/, '')
 const canonicalOrigin = 'https://www.chorono.com'
 const countdownId = 'new-year-countdown-2027'
-const blogSlugs = [countdownId, 'free-2d-animation-software', 'ai-animation-generator-manual-editing', 'codex-animation-preserve-manual-edits', 'make-animations-with-claude', 'make-animations-with-codex', 'animation-prompts-for-claude-and-codex', 'progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation']
+const santaSlug = 'santa-claus-animation'
+const santaExampleId = 'santa-sleigh-moon-crossing'
+const holidayExamples = { [countdownId]: countdownId, [santaSlug]: santaExampleId }
+const blogSlugs = [santaSlug, countdownId, 'free-2d-animation-software', 'ai-animation-generator-manual-editing', 'codex-animation-preserve-manual-edits', 'make-animations-with-claude', 'make-animations-with-codex', 'animation-prompts-for-claude-and-codex', 'progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation']
 const blogImages = {
   [countdownId]: { src: `/examples/${countdownId}.png`, sizes: '1200x675' },
+  [santaSlug]: { src: `/examples/${santaExampleId}.png`, sizes: '1200x675' },
   'free-2d-animation-software': { src: '/examples/first-animation.png', sizes: '1280x720' },
   'ai-animation-generator-manual-editing': { src: '/examples/first-animation.png', sizes: '1280x720' },
   'codex-animation-preserve-manual-edits': { src: '/examples/codex-loading-loop.png', sizes: '1024x768' },
@@ -196,10 +200,11 @@ for (const path of pages) {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1]
     assert.deepEqual(article.articleSection, articleSectionHeadings(main, path), `${path}: structured data matches article headings`)
     if (isPost) {
-      if (path === `/blog/${countdownId}`) {
+      const holidayExample = holidayExamples[path.slice('/blog/'.length)]
+      if (holidayExample) {
         assert.match(article.datePublished, /^2026-12-05T\d{2}:\d{2}:\d{2}Z$/)
-        assert.deepEqual(article.hasPart, [{ '@id': `${canonicalOrigin}/examples/${countdownId}#work` }])
-        assert.ok(html.includes(`download="${countdownId}.chorono.json"`), 'Countdown guide offers the editable project')
+        assert.deepEqual(article.hasPart, [{ '@id': `${canonicalOrigin}/examples/${holidayExample}#work` }])
+        assert.ok(html.includes(`download="${holidayExample}.chorono.json"`), `${path}: guide offers the editable project`)
       } else {
         assert.match(article.datePublished, blogImages[path.slice('/blog/'.length)] ? /^2026-11-19T\d{2}:\d{2}:\d{2}Z$/ : ['/blog/progress-bar-and-success-animation', '/blog/heart-like-and-hamburger-menu-animation'].includes(path) ? /^2026-11-08T\d{2}:\d{2}:\d{2}Z$/ : /^2026-11-04T\d{2}:\d{2}:\d{2}Z$/)
       }
@@ -332,7 +337,7 @@ for (const url of [...publishedRenderPaths.map(path => new URL(path, canonicalOr
 }
 console.log('PASS robots.txt and sitemap.xml: public pages only, correct origin and content types')
 
-for (const expected of [{ id: countdownId, duration: 12800, layers: 123, tracks: 238 }, { id: 'ideas-in-motion', duration: 6000, layers: 7, tracks: 9 }, ...Object.values(useCases), { id: 'progress-bar', duration: 6000, layers: 5, tracks: 3 }, { id: 'success-confirmation', duration: 4000, layers: 5, tracks: 6 }, { id: 'codex-loading-loop', duration: 4000, layers: 4, tracks: 3, width: 1024, height: 768 }]) {
+for (const expected of [{ id: santaExampleId, duration: 8000, layers: 251, tracks: 71 }, { id: countdownId, duration: 12800, layers: 123, tracks: 238 }, { id: 'ideas-in-motion', duration: 6000, layers: 7, tracks: 9 }, ...Object.values(useCases), { id: 'progress-bar', duration: 6000, layers: 5, tracks: 3 }, { id: 'success-confirmation', duration: 4000, layers: 5, tracks: 6 }, { id: 'codex-loading-loop', duration: 4000, layers: 4, tracks: 3, width: 1024, height: 768 }]) {
 const projectResponse = await fetchChecked(`/examples/${expected.id}.chorono.json`, /application\/json/)
 const project = await projectResponse.json()
 const exported = await (await fetchChecked(`/examples/${expected.id}.runtime.json`, /application\/json/)).json()
@@ -364,6 +369,17 @@ if (expected.id === countdownId) {
     assert.deepEqual(keys.slice(-2).map(key => [key.timeMs, key.value]), [[second * 1000, 1], [(second + 1) * 1000, 0]])
   }
   assert.equal(opacity('Finale / Editable year').find(key => key.value > 0).timeMs, 10000)
+}
+if (expected.id === santaExampleId) {
+  assert.equal(project.composition.frameRate, 30)
+  assert.equal(project.timelines[0].loop, false)
+  const team = project.layers.find(layer => layer.name === 'Santa sleigh')
+  const travel = project.timelines[0].tracks.find(track => track.target === `layers.${team.id}.transform.x`).keyframes
+  assert.ok(travel[0].value <= -350 && travel.at(-1).value > project.composition.width, 'The sleigh starts and ends off canvas')
+  assert.ok(travel.every((key, index) => index === 0 || key.value > travel[index - 1].value), 'The sleigh follows a continuous left-to-right flight')
+  assert.equal(project.layers.find(layer => layer.name === 'Reindeer / Flight pose').parentId, team.id)
+  const roofIndex = project.layers.findIndex(layer => layer.name === 'Foreground / Tall chalet / Solid gable')
+  assert.ok(roofIndex > project.layers.indexOf(team), 'The chalet gable renders in front of the sleigh')
 }
 if (expected.id === 'progress-bar') {
   const fill = project.layers.find(layer => layer.name === 'Progress fill')

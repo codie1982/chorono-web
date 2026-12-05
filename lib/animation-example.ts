@@ -11,8 +11,16 @@ export const INTERACTIVE_EXAMPLES_PUBLISHED = '2026-11-08T13:10:00Z'
 
 export const NEW_YEAR_COUNTDOWN_PUBLISHED = '2026-12-05T10:17:46Z'
 export const SANTA_CLAUS_PUBLISHED = '2026-12-05T10:52:02Z'
+export const CHRISTMAS_IDEAS_PUBLISHED = '2026-12-05T11:29:48Z'
 
 export const ANIMATION_EXAMPLES = {
+  'christmas-tree-lighting': {
+    title: 'Christmas Tree Lighting', durationMs: 7200, posterTimeMs: 5500, layers: 270, tracks: 141, bytes: 1161435,
+    width: 1200, height: 675, loop: false, dateModified: CHRISTMAS_IDEAS_PUBLISHED,
+    alt: 'A glowing Christmas tree with three strings of pastel lights and a gold star, beside presents and a snowy arched window.',
+    description: 'An editable Christmas tree animation with three strings of lights turning on from the lower branches to the top, followed by the gold star.',
+    cues: [{ timeMs: 0, label: 'Unlit tree' }, { timeMs: 1680, label: 'Lower lights' }, { timeMs: 2890, label: 'Middle lights' }, { timeMs: 3970, label: 'Upper lights' }, { timeMs: 5500, label: 'Gold star and full tree' }],
+  },
   'santa-sleigh-moon-crossing': {
     title: 'Santa’s Sleigh Over the Rooftops', durationMs: 8000, posterTimeMs: 4170, layers: 274, tracks: 130, bytes: 1086350,
     width: 1200, height: 675, loop: false, dateModified: SANTA_CLAUS_PUBLISHED,

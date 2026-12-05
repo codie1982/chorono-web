@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { editorialSiteEntities, GUIDE_AUTHOR, pageMetadata, SITE_URL } from './site'
-import { ANIMATION_EXAMPLES, animationExampleEntities, INTERACTIVE_EXAMPLES_PUBLISHED, NEW_YEAR_COUNTDOWN_PUBLISHED, SANTA_CLAUS_PUBLISHED, UI_EXAMPLES_PUBLISHED, EXAMPLE_MODIFIED, type AnimationExampleId } from './animation-example'
+import { ANIMATION_EXAMPLES, animationExampleEntities, CHRISTMAS_IDEAS_PUBLISHED, INTERACTIVE_EXAMPLES_PUBLISHED, NEW_YEAR_COUNTDOWN_PUBLISHED, SANTA_CLAUS_PUBLISHED, UI_EXAMPLES_PUBLISHED, EXAMPLE_MODIFIED, type AnimationExampleId } from './animation-example'
 
 export type ContentBlock =
   | { type: 'text'; text: string }
@@ -43,6 +43,58 @@ export const BLOG_TITLE = 'Animation with Claude & Codex | Chorono Blog'
 export const BLOG_DESCRIPTION = 'Learn to make editable 2D animations with Claude Code and Codex. Follow local setup guides, connect Chorono through MCP and try practical animation prompts.'
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: 'christmas-animation-ideas',
+    title: '5 Christmas Animation Ideas for Cards and Videos | Chorono',
+    headline: '5 Christmas Animation Ideas for Cards, Videos, and Holiday Displays',
+    description: 'Play an editable Christmas tree animation, download the Chorono project, and try four more ideas for Christmas cards, snow loops, greetings, and short videos.',
+    category: 'Christmas animation',
+    published: CHRISTMAS_IDEAS_PUBLISHED,
+    image: '/examples/christmas-tree-lighting.png',
+    imageAlt: ANIMATION_EXAMPLES['christmas-tree-lighting'].alt,
+    intro: 'Give your Christmas animation one movement the viewer can follow. Light a tree branch by branch, let snow drift past a window, or open an envelope to reveal a greeting. The tree below is a 7.2-second Chorono scene you can play and download. The other four ideas use the same text, shape, and keyframe tools.',
+    quickStart: {
+      details: [
+        { label: 'Tree demo', text: '7.2 seconds · 1200 × 675 · 30 fps' },
+        { label: 'Lighting order', text: 'Lower, middle, and upper strings, then the star' },
+        { label: 'Editable project', text: 'Each bulb, glow, and timing key can be adjusted' },
+      ],
+      links: [{ label: 'Play the tree demo and get the project', href: '#tree-demo' }, { label: 'See the five ideas', href: '#christmas-tree-animation' }],
+    },
+    sections: [
+      { id: 'tree-demo', heading: 'Play the Christmas tree lighting and download the project', blocks: [
+        { type: 'animation-example', exampleId: 'christmas-tree-lighting' },
+        text('Play from the start to see the three strings switch on one bulb at a time. Use the marked moments to compare the unlit tree, the branch lights, and the finished star. Download the project beneath the player, open it in Chorono, and select the tree-lights-bottom-to-top timeline.'),
+      ] },
+      { id: 'christmas-tree-animation', heading: '1. Animate a Christmas tree lighting up', blocks: [
+        text('Build the tree from three overlapping bough shapes. Run a separate string across each tier. In the demo, every bulb has a dim base shape, a bright core, and a larger soft halo. Key the core and halo opacity together and leave the bulb in place. That makes the light feel as if it is switching on inside the glass.'),
+        list('At 0.76 seconds, start the lower string. Stagger each bulb by roughly 0.13 seconds so the viewer can follow the light from left to right.', 'At 2.05 seconds, start the middle string. Start the upper string at 3.33 seconds.', 'At 4.54 seconds, bring in the gold star and its halo. Leave the tree lit through the end of the 7.2-second clip.'),
+        text('To change the rhythm, retime the Lit bulb, Glow, and Filament tracks for that bulb together. Use the unlit and fully lit preview moments to check the contrast. If the glow covers the wiring or nearby bulbs, lower its opacity or resize it before changing the core.'),
+        links({ label: 'Read the keyframe animation guide', href: '/keyframe-animation' }, { label: 'Open and save an editable Chorono project', href: '/docs/editor/projects' }),
+      ] },
+      { id: 'snow-loop', heading: '2. Loop snowfall outside a warm window', blocks: [
+        text('Use two sets of flakes behind a still window frame. Keep the small, distant flakes slow and faint. Let fewer, larger flakes move across the foreground at a slightly different angle. Leave the area behind your message sparse enough for the words to stay legible.'),
+        text('For a seamless loop, stack two copies of the same flake pattern a fixed distance apart. Move both copies by exactly that distance over one cycle. Compare the first and last views of the window and check that there is no sudden gap where the pattern repeats.'),
+      ] },
+      { id: 'animated-christmas-card', heading: '3. Make an animated Christmas card with a paper fold', blocks: [
+        text('Build the envelope back, the card, and the front flap on separate layers. Group the card with its greeting so they move together. Open the flap, then bring the card up from behind the front of the envelope. Hold the finished card long enough to read the entire message.'),
+        text('Choose a square canvas for a standalone card or a vertical canvas for Stories. Leave room above and below the design so interface controls do not cover the greeting. Save one copy as the master before you personalize names or messages.'),
+        links({ label: 'Animate editable text in Chorono', href: '/text-animation' }),
+      ] },
+      { id: 'merry-christmas-animation', heading: '4. Create a Merry Christmas animation with moving type', blocks: [
+        text('Set “Merry” and “Christmas” on separate text layers. Reveal the first word through a mask, bring the second in with a slightly larger movement, then hold both words. You can time the greeting to another event in the scene, such as a star lighting up or Santa leaving the frame.'),
+        links({ label: 'See the greeting at the end of the flying Santa animation', href: '/blog/santa-claus-animation#sleigh-demo' }, { label: 'Explore the kinetic typography example', href: '/kinetic-typography' }),
+      ] },
+      { id: 'christmas-gift-tag', heading: '5. Turn a gift tag into a short Christmas video', blocks: [
+        text('Draw a ribbon and hang a tag from it. Put the tag’s rotation anchor where the string meets the tag. Give it a short swing with one small overshoot before it settles, then bring in the sender’s name. A four- or five-second clip gives that movement room to read.'),
+        text('Keep the sender’s name and the tag on separate editable layers. You can reuse the same motion for several recipients and adjust only the copy and colors.'),
+      ] },
+      { id: 'export-holiday-animation', heading: 'Choose a format for the finished animation', blocks: [
+        text('Keep the editable Chorono scene as the master. For a website with a compatible player, export runtime JSON and check the page on a phone. For a Christmas video, export a numbered image sequence and assemble it in your video editor at the same frame rate. If you need a Christmas GIF, convert a copy and check that the text and soft glows still read after conversion.'),
+        links({ label: 'Export a numbered image sequence', href: '/docs/export/images#image-sequences' }, { label: 'Make an editable New Year countdown', href: '/blog/new-year-countdown-2027' }),
+      ] },
+    ],
+  },
   {
     slug: 'santa-claus-animation',
     title: 'Santa Claus Animation: Make a Flying Sleigh | Chorono',

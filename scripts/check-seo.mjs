@@ -337,7 +337,7 @@ for (const url of [...publishedRenderPaths.map(path => new URL(path, canonicalOr
 }
 console.log('PASS robots.txt and sitemap.xml: public pages only, correct origin and content types')
 
-for (const expected of [{ id: santaExampleId, duration: 8000, layers: 251, tracks: 71 }, { id: countdownId, duration: 12800, layers: 123, tracks: 238 }, { id: 'ideas-in-motion', duration: 6000, layers: 7, tracks: 9 }, ...Object.values(useCases), { id: 'progress-bar', duration: 6000, layers: 5, tracks: 3 }, { id: 'success-confirmation', duration: 4000, layers: 5, tracks: 6 }, { id: 'codex-loading-loop', duration: 4000, layers: 4, tracks: 3, width: 1024, height: 768 }]) {
+for (const expected of [{ id: santaExampleId, duration: 8000, layers: 274, tracks: 130 }, { id: countdownId, duration: 12800, layers: 123, tracks: 238 }, { id: 'ideas-in-motion', duration: 6000, layers: 7, tracks: 9 }, ...Object.values(useCases), { id: 'progress-bar', duration: 6000, layers: 5, tracks: 3 }, { id: 'success-confirmation', duration: 4000, layers: 5, tracks: 6 }, { id: 'codex-loading-loop', duration: 4000, layers: 4, tracks: 3, width: 1024, height: 768 }]) {
 const projectResponse = await fetchChecked(`/examples/${expected.id}.chorono.json`, /application\/json/)
 const project = await projectResponse.json()
 const exported = await (await fetchChecked(`/examples/${expected.id}.runtime.json`, /application\/json/)).json()
@@ -380,6 +380,13 @@ if (expected.id === santaExampleId) {
   assert.equal(project.layers.find(layer => layer.name === 'Reindeer / Flight pose').parentId, team.id)
   const roofIndex = project.layers.findIndex(layer => layer.name === 'Foreground / Tall chalet / Solid gable')
   assert.ok(roofIndex > project.layers.indexOf(team), 'The chalet gable renders in front of the sleigh')
+  const greeting = project.layers.filter(layer => ['Greeting / Merry', 'Greeting / Christmas'].includes(layer.name))
+  assert.deepEqual(greeting.map(layer => layer.text.value), ['Merry', 'Christmas'])
+  for (const line of greeting) {
+    const fade = project.timelines[0].tracks.find(track => track.target === `layers.${line.id}.opacity`).keyframes
+    assert.ok(project.layers.indexOf(line) < project.layers.indexOf(team), 'The greeting sits behind the sleigh')
+    assert.ok(fade.at(-2).timeMs > 4170 && fade.at(-1).value === 1, 'The greeting appears after the moon crossing')
+  }
 }
 if (expected.id === 'progress-bar') {
   const fill = project.layers.find(layer => layer.name === 'Progress fill')

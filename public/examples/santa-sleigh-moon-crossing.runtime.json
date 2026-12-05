@@ -6309,6 +6309,1464 @@
         }
       },
       {
+        "id": "path_454",
+        "name": "Sleigh trail / Glint 1",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": -30,
+          "y": 377,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#FFE3AA"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -5,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 5,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": -4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_455",
+        "name": "Sleigh trail / Glint 2",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 22,
+          "y": 372,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#DC9F66"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -5,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 5,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": -4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_456",
+        "name": "Sleigh trail / Glint 3",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 55,
+          "y": 350,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#DC9F66"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -8,
+              "pointType": "corner"
+            },
+            {
+              "x": 2,
+              "y": -1.76,
+              "pointType": "corner"
+            },
+            {
+              "x": 7.04,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 2,
+              "y": 1.76,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 8,
+              "pointType": "corner"
+            },
+            {
+              "x": -2,
+              "y": 1.76,
+              "pointType": "corner"
+            },
+            {
+              "x": -7.04,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -2,
+              "y": -1.76,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_457",
+        "name": "Sleigh trail / Glint 4",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 91,
+          "y": 340,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#FFE3AA"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -4,
+              "pointType": "corner"
+            },
+            {
+              "x": 1,
+              "y": -0.88,
+              "pointType": "corner"
+            },
+            {
+              "x": 3.52,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1,
+              "y": 0.88,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 4,
+              "pointType": "corner"
+            },
+            {
+              "x": -1,
+              "y": 0.88,
+              "pointType": "corner"
+            },
+            {
+              "x": -3.52,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1,
+              "y": -0.88,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_458",
+        "name": "Sleigh trail / Glint 5",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 123,
+          "y": 322,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#DC9F66"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -8,
+              "pointType": "corner"
+            },
+            {
+              "x": 2,
+              "y": -1.76,
+              "pointType": "corner"
+            },
+            {
+              "x": 7.04,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 2,
+              "y": 1.76,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 8,
+              "pointType": "corner"
+            },
+            {
+              "x": -2,
+              "y": 1.76,
+              "pointType": "corner"
+            },
+            {
+              "x": -7.04,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -2,
+              "y": -1.76,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_459",
+        "name": "Sleigh trail / Glint 6",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 166,
+          "y": 308,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#DC9F66"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -5,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 5,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": -4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_460",
+        "name": "Sleigh trail / Glint 7",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 213,
+          "y": 294,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#FFE3AA"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -7,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.75,
+              "y": -1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": 6.16,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.75,
+              "y": 1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 7,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.75,
+              "y": 1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": -6.16,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.75,
+              "y": -1.54,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_461",
+        "name": "Sleigh trail / Glint 8",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 275,
+          "y": 280,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#DC9F66"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -5,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 5,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": -4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_462",
+        "name": "Sleigh trail / Glint 9",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 340,
+          "y": 268,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#DC9F66"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -9,
+              "pointType": "corner"
+            },
+            {
+              "x": 2.25,
+              "y": -1.98,
+              "pointType": "corner"
+            },
+            {
+              "x": 7.92,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 2.25,
+              "y": 1.98,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 9,
+              "pointType": "corner"
+            },
+            {
+              "x": -2.25,
+              "y": 1.98,
+              "pointType": "corner"
+            },
+            {
+              "x": -7.92,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -2.25,
+              "y": -1.98,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_463",
+        "name": "Sleigh trail / Glint 10",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 390,
+          "y": 277,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#FFE3AA"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -5,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 5,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": -4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_464",
+        "name": "Sleigh trail / Glint 11",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 452,
+          "y": 280,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#DC9F66"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -7,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.75,
+              "y": -1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": 6.16,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.75,
+              "y": 1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 7,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.75,
+              "y": 1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": -6.16,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.75,
+              "y": -1.54,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_465",
+        "name": "Sleigh trail / Glint 12",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 532,
+          "y": 277,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#DC9F66"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -4,
+              "pointType": "corner"
+            },
+            {
+              "x": 1,
+              "y": -0.88,
+              "pointType": "corner"
+            },
+            {
+              "x": 3.52,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1,
+              "y": 0.88,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 4,
+              "pointType": "corner"
+            },
+            {
+              "x": -1,
+              "y": 0.88,
+              "pointType": "corner"
+            },
+            {
+              "x": -3.52,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1,
+              "y": -0.88,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_466",
+        "name": "Sleigh trail / Glint 13",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 610,
+          "y": 285,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#FFE3AA"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -6,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.5,
+              "y": -1.32,
+              "pointType": "corner"
+            },
+            {
+              "x": 5.28,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.5,
+              "y": 1.32,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 6,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.5,
+              "y": 1.32,
+              "pointType": "corner"
+            },
+            {
+              "x": -5.28,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.5,
+              "y": -1.32,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_467",
+        "name": "Sleigh trail / Glint 14",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 676,
+          "y": 301,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#DC9F66"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -7,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.75,
+              "y": -1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": 6.16,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.75,
+              "y": 1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 7,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.75,
+              "y": 1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": -6.16,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.75,
+              "y": -1.54,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_468",
+        "name": "Sleigh trail / Glint 15",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 754,
+          "y": 314,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#DC9F66"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -5,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 5,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": -4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_469",
+        "name": "Sleigh trail / Glint 16",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 844,
+          "y": 345,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#FFE3AA"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -7,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.75,
+              "y": -1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": 6.16,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.75,
+              "y": 1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 7,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.75,
+              "y": 1.54,
+              "pointType": "corner"
+            },
+            {
+              "x": -6.16,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.75,
+              "y": -1.54,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_470",
+        "name": "Sleigh trail / Glint 17",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 913,
+          "y": 370,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#DC9F66"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -5,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 5,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": 1.1,
+              "pointType": "corner"
+            },
+            {
+              "x": -4.4,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.25,
+              "y": -1.1,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "text_471",
+        "name": "Greeting / Merry",
+        "type": "text",
+        "transform": {
+          "x": 610,
+          "y": 171,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 46.5,
+          "anchorY": 14.5
+        },
+        "opacity": 0,
+        "size": {
+          "width": 310,
+          "height": 64
+        },
+        "text": {
+          "value": "Merry",
+          "fontSize": 49,
+          "color": "#4A323B",
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "textAlign": "center"
+        }
+      },
+      {
+        "id": "text_472",
+        "name": "Greeting / Christmas",
+        "type": "text",
+        "transform": {
+          "x": 610,
+          "y": 223,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 46.5,
+          "anchorY": 14.5
+        },
+        "opacity": 0,
+        "size": {
+          "width": 310,
+          "height": 64
+        },
+        "text": {
+          "value": "Christmas",
+          "fontSize": 50,
+          "color": "#4A323B",
+          "fontFamily": "Georgia, serif",
+          "fontWeight": "700",
+          "textAlign": "center"
+        }
+      },
+      {
+        "id": "path_473",
+        "name": "Greeting / Gold star",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 610,
+          "y": 148,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#B67B50"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -9,
+              "pointType": "corner"
+            },
+            {
+              "x": 2.25,
+              "y": -1.98,
+              "pointType": "corner"
+            },
+            {
+              "x": 7.92,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 2.25,
+              "y": 1.98,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 9,
+              "pointType": "corner"
+            },
+            {
+              "x": -2.25,
+              "y": 1.98,
+              "pointType": "corner"
+            },
+            {
+              "x": -7.92,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -2.25,
+              "y": -1.98,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_474",
+        "name": "Greeting / Left ornament",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 542,
+          "y": 292,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#B67B50"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -5.5,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.375,
+              "y": -1.21,
+              "pointType": "corner"
+            },
+            {
+              "x": 4.84,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.375,
+              "y": 1.21,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 5.5,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.375,
+              "y": 1.21,
+              "pointType": "corner"
+            },
+            {
+              "x": -4.84,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.375,
+              "y": -1.21,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_475",
+        "name": "Greeting / Right ornament",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 678,
+          "y": 292,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "fill": {
+            "type": "solid",
+            "color": "#B67B50"
+          }
+        },
+        "path": {
+          "closed": true,
+          "anchors": [
+            {
+              "x": 0,
+              "y": -5.5,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.375,
+              "y": -1.21,
+              "pointType": "corner"
+            },
+            {
+              "x": 4.84,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": 1.375,
+              "y": 1.21,
+              "pointType": "corner"
+            },
+            {
+              "x": 0,
+              "y": 5.5,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.375,
+              "y": 1.21,
+              "pointType": "corner"
+            },
+            {
+              "x": -4.84,
+              "y": 0,
+              "pointType": "corner"
+            },
+            {
+              "x": -1.375,
+              "y": -1.21,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
+        "id": "path_476",
+        "name": "Greeting / Copper flourish",
+        "type": "path",
+        "pathRole": "visual",
+        "transform": {
+          "x": 0,
+          "y": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotationDeg": 0,
+          "anchorX": 0,
+          "anchorY": 0
+        },
+        "opacity": 0,
+        "style": {
+          "stroke": {
+            "color": "#B67B50",
+            "width": 1.9,
+            "lineCap": "round",
+            "lineJoin": "round"
+          }
+        },
+        "path": {
+          "closed": false,
+          "anchors": [
+            {
+              "x": 553,
+              "y": 293,
+              "pointType": "corner"
+            },
+            {
+              "x": 575,
+              "y": 296,
+              "pointType": "corner"
+            },
+            {
+              "x": 598,
+              "y": 297,
+              "pointType": "corner"
+            },
+            {
+              "x": 610,
+              "y": 296,
+              "pointType": "corner"
+            },
+            {
+              "x": 622,
+              "y": 297,
+              "pointType": "corner"
+            },
+            {
+              "x": 645,
+              "y": 296,
+              "pointType": "corner"
+            },
+            {
+              "x": 667,
+              "y": 293,
+              "pointType": "corner"
+            }
+          ]
+        }
+      },
+      {
         "id": "group_4_l2ls",
         "name": "Santa sleigh",
         "type": "group",
@@ -12257,6 +13715,1565 @@
                 }
               }
             ]
+          },
+          {
+            "target": "layers.path_454.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214073_905",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214075_906",
+                "timeMs": 1650,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214076_907",
+                "timeMs": 1795,
+                "value": 0.91,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214076_908",
+                "timeMs": 2140,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_454.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214077_909",
+                "timeMs": 1650,
+                "value": 377,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214078_910",
+                "timeMs": 2140,
+                "value": 364,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_454.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214078_911",
+                "timeMs": 1650,
+                "value": -30,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214079_912",
+                "timeMs": 2140,
+                "value": -51,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_455.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214082_913",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214082_914",
+                "timeMs": 1940,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214082_915",
+                "timeMs": 2085,
+                "value": 0.72,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214083_916",
+                "timeMs": 2506,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_455.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214083_917",
+                "timeMs": 1940,
+                "value": 372,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214083_918",
+                "timeMs": 2506,
+                "value": 359,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_455.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214084_919",
+                "timeMs": 1940,
+                "value": 22,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214084_920",
+                "timeMs": 2506,
+                "value": 1,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_456.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214087_921",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214087_922",
+                "timeMs": 2150,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214087_923",
+                "timeMs": 2295,
+                "value": 0.72,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214088_924",
+                "timeMs": 2792,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_456.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214088_925",
+                "timeMs": 2150,
+                "value": 350,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214089_926",
+                "timeMs": 2792,
+                "value": 337,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_456.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214089_927",
+                "timeMs": 2150,
+                "value": 55,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214089_928",
+                "timeMs": 2792,
+                "value": 34,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_457.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214092_929",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214092_930",
+                "timeMs": 2310,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214092_931",
+                "timeMs": 2455,
+                "value": 0.91,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214093_932",
+                "timeMs": 3028,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_457.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214094_933",
+                "timeMs": 2310,
+                "value": 340,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214096_934",
+                "timeMs": 3028,
+                "value": 327,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_457.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214097_935",
+                "timeMs": 2310,
+                "value": 91,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214098_936",
+                "timeMs": 3028,
+                "value": 70,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_458.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214103_937",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214104_938",
+                "timeMs": 2580,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214106_939",
+                "timeMs": 2725,
+                "value": 0.72,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214107_940",
+                "timeMs": 3070,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_458.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214108_941",
+                "timeMs": 2580,
+                "value": 322,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214110_942",
+                "timeMs": 3070,
+                "value": 309,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_458.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214111_943",
+                "timeMs": 2580,
+                "value": 123,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214113_944",
+                "timeMs": 3070,
+                "value": 102,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_459.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214115_945",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214116_946",
+                "timeMs": 2780,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214116_947",
+                "timeMs": 2925,
+                "value": 0.72,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214116_948",
+                "timeMs": 3346,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_459.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214117_949",
+                "timeMs": 2780,
+                "value": 308,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214117_950",
+                "timeMs": 3346,
+                "value": 295,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_459.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214118_951",
+                "timeMs": 2780,
+                "value": 166,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214118_952",
+                "timeMs": 3346,
+                "value": 145,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_460.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214120_953",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214121_954",
+                "timeMs": 3110,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214121_955",
+                "timeMs": 3255,
+                "value": 0.91,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214122_956",
+                "timeMs": 3752,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_460.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214122_957",
+                "timeMs": 3110,
+                "value": 294,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214123_958",
+                "timeMs": 3752,
+                "value": 281,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_460.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214123_959",
+                "timeMs": 3110,
+                "value": 213,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214123_960",
+                "timeMs": 3752,
+                "value": 192,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_461.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214126_961",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214126_962",
+                "timeMs": 3360,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214126_963",
+                "timeMs": 3505,
+                "value": 0.72,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214127_964",
+                "timeMs": 4078,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_461.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214127_965",
+                "timeMs": 3360,
+                "value": 280,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214127_966",
+                "timeMs": 4078,
+                "value": 267,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_461.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214128_967",
+                "timeMs": 3360,
+                "value": 275,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214128_968",
+                "timeMs": 4078,
+                "value": 254,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_462.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214130_969",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214130_970",
+                "timeMs": 3670,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214131_971",
+                "timeMs": 3815,
+                "value": 0.72,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214131_972",
+                "timeMs": 4160,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_462.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214132_973",
+                "timeMs": 3670,
+                "value": 268,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214132_974",
+                "timeMs": 4160,
+                "value": 255,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_462.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214132_975",
+                "timeMs": 3670,
+                "value": 340,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214133_976",
+                "timeMs": 4160,
+                "value": 319,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_463.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214135_977",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214135_978",
+                "timeMs": 3890,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214135_979",
+                "timeMs": 4035,
+                "value": 0.91,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214136_980",
+                "timeMs": 4456,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_463.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214136_981",
+                "timeMs": 3890,
+                "value": 277,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214136_982",
+                "timeMs": 4456,
+                "value": 264,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_463.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214137_983",
+                "timeMs": 3890,
+                "value": 390,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214137_984",
+                "timeMs": 4456,
+                "value": 369,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_464.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214139_985",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214139_986",
+                "timeMs": 4160,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214140_987",
+                "timeMs": 4305,
+                "value": 0.72,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214141_988",
+                "timeMs": 4802,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_464.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214141_989",
+                "timeMs": 4160,
+                "value": 280,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214142_990",
+                "timeMs": 4802,
+                "value": 267,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_464.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214142_991",
+                "timeMs": 4160,
+                "value": 452,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214142_992",
+                "timeMs": 4802,
+                "value": 431,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_465.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214147_993",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214147_994",
+                "timeMs": 4490,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214148_995",
+                "timeMs": 4635,
+                "value": 0.72,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214148_996",
+                "timeMs": 5208,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_465.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214149_997",
+                "timeMs": 4490,
+                "value": 277,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214150_998",
+                "timeMs": 5208,
+                "value": 264,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_465.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214150_999",
+                "timeMs": 4490,
+                "value": 532,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214150_1000",
+                "timeMs": 5208,
+                "value": 511,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_466.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214153_1001",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214153_1002",
+                "timeMs": 4780,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214153_1003",
+                "timeMs": 4925,
+                "value": 0.91,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214154_1004",
+                "timeMs": 5270,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_466.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214154_1005",
+                "timeMs": 4780,
+                "value": 285,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214154_1006",
+                "timeMs": 5270,
+                "value": 272,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_466.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214155_1007",
+                "timeMs": 4780,
+                "value": 610,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214156_1008",
+                "timeMs": 5270,
+                "value": 589,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_467.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214158_1009",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214159_1010",
+                "timeMs": 5100,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214159_1011",
+                "timeMs": 5245,
+                "value": 0.72,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214159_1012",
+                "timeMs": 5666,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_467.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214160_1013",
+                "timeMs": 5100,
+                "value": 301,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214160_1014",
+                "timeMs": 5666,
+                "value": 288,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_467.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214161_1015",
+                "timeMs": 5100,
+                "value": 676,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214161_1016",
+                "timeMs": 5666,
+                "value": 655,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_468.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214163_1017",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214164_1018",
+                "timeMs": 5410,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214164_1019",
+                "timeMs": 5555,
+                "value": 0.72,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214164_1020",
+                "timeMs": 6052,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_468.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214165_1021",
+                "timeMs": 5410,
+                "value": 314,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214165_1022",
+                "timeMs": 6052,
+                "value": 301,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_468.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214165_1023",
+                "timeMs": 5410,
+                "value": 754,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214165_1024",
+                "timeMs": 6052,
+                "value": 733,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_469.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214168_1025",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214168_1026",
+                "timeMs": 5790,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214168_1027",
+                "timeMs": 5935,
+                "value": 0.91,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214169_1028",
+                "timeMs": 6508,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_469.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214169_1029",
+                "timeMs": 5790,
+                "value": 345,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214169_1030",
+                "timeMs": 6508,
+                "value": 332,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_469.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214169_1031",
+                "timeMs": 5790,
+                "value": 844,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214170_1032",
+                "timeMs": 6508,
+                "value": 823,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_470.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214172_1033",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214172_1034",
+                "timeMs": 6030,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214173_1035",
+                "timeMs": 6175,
+                "value": 0.72,
+                "easing": {
+                  "type": "easeIn"
+                }
+              },
+              {
+                "id": "kf_1796468214173_1036",
+                "timeMs": 6520,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_470.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214173_1037",
+                "timeMs": 6030,
+                "value": 370,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214174_1038",
+                "timeMs": 6520,
+                "value": 357,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_470.transform.x",
+            "keyframes": [
+              {
+                "id": "kf_1796468214174_1039",
+                "timeMs": 6030,
+                "value": 913,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214174_1040",
+                "timeMs": 6520,
+                "value": 892,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.text_471.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214183_1041",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214183_1042",
+                "timeMs": 5760,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214183_1043",
+                "timeMs": 6600,
+                "value": 1,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.text_472.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214184_1044",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214184_1045",
+                "timeMs": 5850,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214185_1046",
+                "timeMs": 6740,
+                "value": 1,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.text_471.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214185_1047",
+                "timeMs": 5760,
+                "value": 171,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214186_1048",
+                "timeMs": 6600,
+                "value": 163,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.text_472.transform.y",
+            "keyframes": [
+              {
+                "id": "kf_1796468214186_1049",
+                "timeMs": 5850,
+                "value": 223,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214186_1050",
+                "timeMs": 6740,
+                "value": 215,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_473.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214188_1051",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214189_1052",
+                "timeMs": 5860,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214189_1053",
+                "timeMs": 6610,
+                "value": 0.9,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_474.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214191_1054",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214192_1055",
+                "timeMs": 6070,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214192_1056",
+                "timeMs": 6800,
+                "value": 0.88,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_475.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214194_1057",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214194_1058",
+                "timeMs": 6070,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214195_1059",
+                "timeMs": 6800,
+                "value": 0.88,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
+          },
+          {
+            "target": "layers.path_476.opacity",
+            "keyframes": [
+              {
+                "id": "kf_1796468214197_1060",
+                "timeMs": 0,
+                "value": 0,
+                "easing": {
+                  "type": "hold"
+                }
+              },
+              {
+                "id": "kf_1796468214198_1061",
+                "timeMs": 6070,
+                "value": 0,
+                "easing": {
+                  "type": "easeOut"
+                }
+              },
+              {
+                "id": "kf_1796468214198_1062",
+                "timeMs": 6800,
+                "value": 0.75,
+                "easing": {
+                  "type": "linear"
+                }
+              }
+            ]
           }
         ],
         "layerIds": [
@@ -12298,7 +15315,30 @@
           "ellipse_442",
           "ellipse_443",
           "ellipse_444",
-          "ellipse_445"
+          "ellipse_445",
+          "path_454",
+          "path_455",
+          "path_456",
+          "path_457",
+          "path_458",
+          "path_459",
+          "path_460",
+          "path_461",
+          "path_462",
+          "path_463",
+          "path_464",
+          "path_465",
+          "path_466",
+          "path_467",
+          "path_468",
+          "path_469",
+          "path_470",
+          "text_471",
+          "text_472",
+          "path_473",
+          "path_474",
+          "path_475",
+          "path_476"
         ]
       }
     ],

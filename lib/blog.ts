@@ -52,7 +52,7 @@ export const BLOG_POSTS: BlogPost[] = [
     published: SANTA_CLAUS_PUBLISHED,
     image: '/examples/santa-sleigh-moon-crossing.png',
     imageAlt: ANIMATION_EXAMPLES['santa-sleigh-moon-crossing'].alt,
-    intro: 'Make a Santa Claus animation that crosses a winter skyline in one shot. The sleigh rises in front of a full moon, then dips behind a snowy rooftop as it leaves the frame. Play the scene and download the editable Chorono project to change the flight, colors, or village.',
+    intro: 'Make a Santa Claus animation that crosses a winter skyline in one shot. The sleigh leaves a trail of gold sparkles, then dips behind a snowy rooftop as “Merry Christmas” appears on the moon. Play the scene and download the editable Chorono project to change the flight or personalize the greeting.',
     quickStart: {
       details: [
         { label: 'Clip', text: '8 seconds · 1200 × 675 · 30 fps' },
@@ -64,7 +64,7 @@ export const BLOG_POSTS: BlogPost[] = [
     sections: [
       { id: 'sleigh-demo', heading: 'Play the flying sleigh and download the Chorono project', blocks: [
         { type: 'animation-example', exampleId: 'santa-sleigh-moon-crossing' },
-        text('Use the marked moments to compare the climb, the moon crossing, and the rooftop exit. Download the project below the player and choose Menu → Open Scene JSON in Chorono. Open the sleigh-over-the-rooftops timeline to inspect the same shot frame by frame.'),
+        text('Use the marked moments to compare the moon crossing, rooftop exit, and final greeting. Download the project below the player and choose Menu → Open Scene JSON in Chorono. Open the sleigh-over-the-rooftops timeline to inspect the same shot frame by frame.'),
       ] },
       { id: 'build-the-sleigh', heading: 'Build Santa and the sleigh from editable shapes', blocks: [
         text('Start with a 16:9 canvas at 30 fps. Give the sleigh a long body and leave a visible gap above its runner. Use a tapered hat, cream beard, and gift sack to make Santa readable at the scale of the shot. On the reindeer, keep the antlers and two pairs of legs distinct from the body.'),
@@ -81,8 +81,12 @@ export const BLOG_POSTS: BlogPost[] = [
         text('Place the moon and distant hills behind Santa sleigh. Put the Foreground / Tall chalet layers above it. The chalet’s solid gable covers the runner during the exit, so Santa appears to dip behind the house. Check the layer order around 6.7 seconds, when the runner starts to meet the roof.'),
         text('The snow uses slow diagonal movement on small shape layers. Keep the brightest flakes sparse around the center of the frame so they do not hide the hat and antlers. Warm window lights repeat the colors of the moon and sleigh trim across the lower part of the shot.'),
       ] },
+      { id: 'christmas-greeting', heading: 'Add a sparkle trail and reveal Merry Christmas', blocks: [
+        text('Look for the Sleigh trail / Glint layers. Each point of light brightens briefly, drifts up and left, then fades. Stagger the keys along the flight so the glints appear just after the sleigh passes. Keep them small near the moon so the runners and antlers stay readable.'),
+        text('The Greeting / Merry and Greeting / Christmas text layers are behind the sleigh. They rise and fade in after the moon crossing. Scrub to 7.5 seconds to see the full card. Edit the two lines or change their colors, then check that the message still fits inside the bright disk.'),
+      ] },
       { id: 'christmas-video', heading: 'Make your own Christmas video from the scene', blocks: [
-        text('Save an editable copy before changing the flight. For a brand or greeting version, add your text near the ground or after the sleigh has left. Scrub the moon crossing and rooftop exit again after changing the canvas size or moving the village.'),
+        text('Save an editable copy before changing the flight or greeting. Scrub the moon crossing, rooftop exit, and final card again after changing the canvas size or moving the village.'),
         text('When you need a video file, export a PNG image sequence at 30 fps, extract the ZIP, and assemble the numbered frames at 30 fps in your video editor. Keep the Chorono project so you can adjust the route or colors later.'),
         links({ label: 'Read the image-sequence export guide', href: '/docs/export/images#image-sequences' }, { label: 'Make a New Year countdown video', href: '/blog/new-year-countdown-2027' }),
       ] },

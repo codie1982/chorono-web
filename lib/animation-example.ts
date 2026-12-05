@@ -14,11 +14,11 @@ export const SANTA_CLAUS_PUBLISHED = '2026-12-05T10:52:02Z'
 
 export const ANIMATION_EXAMPLES = {
   'santa-sleigh-moon-crossing': {
-    title: 'Santa’s Sleigh Over the Rooftops', durationMs: 8000, posterTimeMs: 4170, layers: 251, tracks: 71, bytes: 766213,
+    title: 'Santa’s Sleigh Over the Rooftops', durationMs: 8000, posterTimeMs: 4170, layers: 274, tracks: 130, bytes: 1086350,
     width: 1200, height: 675, loop: false, dateModified: SANTA_CLAUS_PUBLISHED,
     alt: 'Santa and a reindeer cross a golden full moon above a snowy village at night.',
-    description: 'An editable eight-second Christmas animation with Santa, a flying reindeer, a moon crossing, and a snowy rooftop exit.',
-    cues: [{ timeMs: 0, label: 'Snowy village' }, { timeMs: 2380, label: 'Sleigh entrance' }, { timeMs: 4170, label: 'Moon crossing' }, { timeMs: 6740, label: 'Rooftop exit' }],
+    description: 'An editable eight-second Christmas animation with a flying sleigh, a gold sparkle trail, and a Merry Christmas greeting over a snowy village.',
+    cues: [{ timeMs: 2380, label: 'Sleigh entrance' }, { timeMs: 4170, label: 'Moon crossing' }, { timeMs: 6740, label: 'Rooftop exit' }, { timeMs: 7500, label: 'Christmas greeting' }],
   },
   'new-year-countdown-2027': {
     title: 'New Year Countdown 2027', durationMs: 12800, posterTimeMs: 10540, layers: 123, tracks: 238, bytes: 1340106,

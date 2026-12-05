@@ -10,11 +10,19 @@ export const UI_EXAMPLES_PUBLISHED = '2026-11-08T12:54:22Z'
 export const INTERACTIVE_EXAMPLES_PUBLISHED = '2026-11-08T13:10:00Z'
 
 export const NEW_YEAR_COUNTDOWN_PUBLISHED = '2026-12-05T10:17:46Z'
+export const SANTA_CLAUS_PUBLISHED = '2026-12-05T10:52:02Z'
 
 export const ANIMATION_EXAMPLES = {
+  'santa-sleigh-moon-crossing': {
+    title: 'Santa’s Sleigh Over the Rooftops', durationMs: 8000, posterTimeMs: 4170, layers: 274, tracks: 130, bytes: 1086350,
+    width: 1200, height: 675, loop: false, dateModified: SANTA_CLAUS_PUBLISHED,
+    alt: 'Santa and a reindeer cross a golden full moon above a snowy village at night.',
+    description: 'An editable eight-second Christmas animation with a flying sleigh, a gold sparkle trail, and a Merry Christmas greeting over a snowy village.',
+    cues: [{ timeMs: 2380, label: 'Sleigh entrance' }, { timeMs: 4170, label: 'Moon crossing' }, { timeMs: 6740, label: 'Rooftop exit' }, { timeMs: 7500, label: 'Christmas greeting' }],
+  },
   'new-year-countdown-2027': {
     title: 'New Year Countdown 2027', durationMs: 12800, posterTimeMs: 10540, layers: 123, tracks: 238, bytes: 1340106,
-    width: 1200, height: 675, loop: false,
+    width: 1200, height: 675, loop: false, dateModified: NEW_YEAR_COUNTDOWN_PUBLISHED,
     alt: 'Happy New Year 2027 in cream lettering with copper confetti against a dark background.',
     description: 'An editable ten-second countdown with a clock dial, one digit per second, and a 2027 confetti reveal at midnight.',
     cues: [{ timeMs: 0, label: 'Ten seconds left' }, { timeMs: 5000, label: 'Five seconds left' }, { timeMs: 10000, label: '2027 reveal' }, { timeMs: 10540, label: 'Confetti burst' }],
@@ -92,7 +100,7 @@ export function animationExampleEntities(SITE_URL: string, id: AnimationExampleI
     {
       '@type': 'CreativeWork', '@id': `${SITE_URL}/examples/${id}#work`, name: `${example.title} — editable Chorono animation`,
       description: example.description,
-      author: { '@id': `${SITE_URL}/#team` }, ...id === 'first-animation' ? {} : { dateModified: id === 'new-year-countdown-2027' ? NEW_YEAR_COUNTDOWN_PUBLISHED : id === 'heart-like' || id === 'hamburger-menu' ? INTERACTIVE_EXAMPLES_PUBLISHED : id === 'progress-bar' || id === 'success-confirmation' ? UI_EXAMPLES_PUBLISHED : id === 'codex-loading-loop' ? CODEX_EXAMPLE_MODIFIED : id === 'ideas-in-motion' ? EXAMPLE_MODIFIED : USE_CASE_PUBLISHED },
+      author: { '@id': `${SITE_URL}/#team` }, ...id === 'first-animation' ? {} : { dateModified: 'dateModified' in example ? example.dateModified : id === 'heart-like' || id === 'hamburger-menu' ? INTERACTIVE_EXAMPLES_PUBLISHED : id === 'progress-bar' || id === 'success-confirmation' ? UI_EXAMPLES_PUBLISHED : id === 'codex-loading-loop' ? CODEX_EXAMPLE_MODIFIED : id === 'ideas-in-motion' ? EXAMPLE_MODIFIED : USE_CASE_PUBLISHED },
       thumbnailUrl: `${SITE_URL}/examples/${id}.png`,
       isAccessibleForFree: true, encoding: { '@id': `${file}#download` }, inLanguage: 'en',
     },

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { editorialSiteEntities, GUIDE_AUTHOR, pageMetadata, SITE_URL } from './site'
-import { ANIMATION_EXAMPLES, animationExampleEntities, INTERACTIVE_EXAMPLES_PUBLISHED, NEW_YEAR_COUNTDOWN_PUBLISHED, UI_EXAMPLES_PUBLISHED, EXAMPLE_MODIFIED, type AnimationExampleId } from './animation-example'
+import { ANIMATION_EXAMPLES, animationExampleEntities, INTERACTIVE_EXAMPLES_PUBLISHED, NEW_YEAR_COUNTDOWN_PUBLISHED, SANTA_CLAUS_PUBLISHED, UI_EXAMPLES_PUBLISHED, EXAMPLE_MODIFIED, type AnimationExampleId } from './animation-example'
 
 export type ContentBlock =
   | { type: 'text'; text: string }
@@ -43,6 +43,55 @@ export const BLOG_TITLE = 'Animation with Claude & Codex | Chorono Blog'
 export const BLOG_DESCRIPTION = 'Learn to make editable 2D animations with Claude Code and Codex. Follow local setup guides, connect Chorono through MCP and try practical animation prompts.'
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: 'santa-claus-animation',
+    title: 'Santa Claus Animation: Make a Flying Sleigh | Chorono',
+    headline: 'How to Make a Santa Claus Animation with a Flying Sleigh',
+    description: 'Play an eight-second Santa Claus animation, download the editable Chorono project, and animate a flying sleigh across the moon and over snowy rooftops.',
+    category: 'Christmas animation',
+    published: SANTA_CLAUS_PUBLISHED,
+    image: '/examples/santa-sleigh-moon-crossing.png',
+    imageAlt: ANIMATION_EXAMPLES['santa-sleigh-moon-crossing'].alt,
+    intro: 'Make a Santa Claus animation that crosses a winter skyline in one shot. The sleigh leaves a trail of gold sparkles, then dips behind a snowy rooftop as “Merry Christmas” appears on the moon. Play the scene and download the editable Chorono project to change the flight or personalize the greeting.',
+    quickStart: {
+      details: [
+        { label: 'Clip', text: '8 seconds · 1200 × 675 · 30 fps' },
+        { label: 'Key moment', text: 'Santa crosses the moon at 4.17 seconds' },
+        { label: 'Editable project', text: 'Sleigh, reindeer, skyline, and snow on separate layers' },
+      ],
+      links: [{ label: 'Play the animation and get the project', href: '#sleigh-demo' }, { label: 'Animate the sleigh', href: '#flight-keyframes' }],
+    },
+    sections: [
+      { id: 'sleigh-demo', heading: 'Play the flying sleigh and download the Chorono project', blocks: [
+        { type: 'animation-example', exampleId: 'santa-sleigh-moon-crossing' },
+        text('Use the marked moments to compare the moon crossing, rooftop exit, and final greeting. Download the project below the player and choose Menu → Open Scene JSON in Chorono. Open the sleigh-over-the-rooftops timeline to inspect the same shot frame by frame.'),
+      ] },
+      { id: 'build-the-sleigh', heading: 'Build Santa and the sleigh from editable shapes', blocks: [
+        text('Start with a 16:9 canvas at 30 fps. Give the sleigh a long body and leave a visible gap above its runner. Use a tapered hat, cream beard, and gift sack to make Santa readable at the scale of the shot. On the reindeer, keep the antlers and two pairs of legs distinct from the body.'),
+        text('The example keeps Santa, the sleigh, and the reins inside the Santa sleigh group. The reindeer sits in its own child group, Reindeer / Flight pose. Move the parent to animate the whole team. Edit the reindeer group’s local Y keys to adjust its small rise and fall during the flight.'),
+        links({ label: 'Open and save Chorono project files', href: '/docs/editor/projects' }),
+      ] },
+      { id: 'flight-keyframes', heading: 'Animate the sleigh across the moon', blocks: [
+        text('The eight-second clip uses X and Y position keys on the Santa sleigh group, with separate rotation keys for the climb and descent. Keep the center of the group near the middle of the moon around four seconds. That is where the light background makes the shape of the runners, hat, and antlers easiest to read.'),
+        list('Opening. Start the entire group off the left edge. Leave the moon and village visible before the team arrives.', '2.38 seconds. The team is climbing and the sleigh points a few degrees upward.', '4.17 seconds. The team crosses the moon. Keep the turn small so the reindeer and sleigh stay readable.', '6.74 seconds. The sleigh is dipping behind the large foreground chalet. By 8.00 seconds, the whole group has left the frame.'),
+        text('Keep X moving forward through the middle of the shot. Adjust Y separately to shape the climb and descent. For a drawn route, add a motion path, enable Follow Path in the Motion settings, and animate Progress. Leave automatic orientation off when you want to set the tilt by hand.'),
+        links({ label: 'Work with animation keyframes', href: '/keyframe-animation' }, { label: 'Move a layer along a path', href: '/docs/editor/properties/motion' }),
+      ] },
+      { id: 'snow-and-rooftops', heading: 'Use rooftops and snow to give the flight depth', blocks: [
+        text('Place the moon and distant hills behind Santa sleigh. Put the Foreground / Tall chalet layers above it. The chalet’s solid gable covers the runner during the exit, so Santa appears to dip behind the house. Check the layer order around 6.7 seconds, when the runner starts to meet the roof.'),
+        text('The snow uses slow diagonal movement on small shape layers. Keep the brightest flakes sparse around the center of the frame so they do not hide the hat and antlers. Warm window lights repeat the colors of the moon and sleigh trim across the lower part of the shot.'),
+      ] },
+      { id: 'christmas-greeting', heading: 'Add a sparkle trail and reveal Merry Christmas', blocks: [
+        text('Look for the Sleigh trail / Glint layers. Each point of light brightens briefly, drifts up and left, then fades. Stagger the keys along the flight so the glints appear just after the sleigh passes. Keep them small near the moon so the runners and antlers stay readable.'),
+        text('The Greeting / Merry and Greeting / Christmas text layers are behind the sleigh. They rise and fade in after the moon crossing. Scrub to 7.5 seconds to see the full card. Edit the two lines or change their colors, then check that the message still fits inside the bright disk.'),
+      ] },
+      { id: 'christmas-video', heading: 'Make your own Christmas video from the scene', blocks: [
+        text('Save an editable copy before changing the flight or greeting. Scrub the moon crossing, rooftop exit, and final card again after changing the canvas size or moving the village.'),
+        text('When you need a video file, export a PNG image sequence at 30 fps, extract the ZIP, and assemble the numbered frames at 30 fps in your video editor. Keep the Chorono project so you can adjust the route or colors later.'),
+        links({ label: 'Read the image-sequence export guide', href: '/docs/export/images#image-sequences' }, { label: 'Make a New Year countdown video', href: '/blog/new-year-countdown-2027' }),
+      ] },
+    ],
+  },
   {
     slug: 'new-year-countdown-2027',
     title: 'New Year Countdown 2027 Video Template | Chorono',

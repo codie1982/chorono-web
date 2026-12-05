@@ -7,12 +7,15 @@ const santaSlug = 'santa-claus-animation'
 const santaExampleId = 'santa-sleigh-moon-crossing'
 const christmasIdeasSlug = 'christmas-animation-ideas'
 const christmasTreeId = 'christmas-tree-lighting'
-const holidayExamples = { [countdownId]: countdownId, [santaSlug]: santaExampleId, [christmasIdeasSlug]: christmasTreeId }
-const blogSlugs = [christmasIdeasSlug, santaSlug, countdownId, 'free-2d-animation-software', 'ai-animation-generator-manual-editing', 'codex-animation-preserve-manual-edits', 'make-animations-with-claude', 'make-animations-with-codex', 'animation-prompts-for-claude-and-codex', 'progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation']
+const newYearCardSlug = 'animated-new-year-card'
+const newYearCardId = 'animated-new-year-card-2027'
+const holidayExamples = { [countdownId]: countdownId, [santaSlug]: santaExampleId, [christmasIdeasSlug]: christmasTreeId, [newYearCardSlug]: newYearCardId }
+const blogSlugs = [newYearCardSlug, christmasIdeasSlug, santaSlug, countdownId, 'free-2d-animation-software', 'ai-animation-generator-manual-editing', 'codex-animation-preserve-manual-edits', 'make-animations-with-claude', 'make-animations-with-codex', 'animation-prompts-for-claude-and-codex', 'progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation']
 const blogImages = {
   [countdownId]: { src: `/examples/${countdownId}.png`, sizes: '1200x675' },
   [santaSlug]: { src: `/examples/${santaExampleId}.png`, sizes: '1200x675' },
   [christmasIdeasSlug]: { src: `/examples/${christmasTreeId}.png`, sizes: '1200x675' },
+  [newYearCardSlug]: { src: `/examples/${newYearCardId}.png`, sizes: '1200x675' },
   'free-2d-animation-software': { src: '/examples/first-animation.png', sizes: '1280x720' },
   'ai-animation-generator-manual-editing': { src: '/examples/first-animation.png', sizes: '1280x720' },
   'codex-animation-preserve-manual-edits': { src: '/examples/codex-loading-loop.png', sizes: '1024x768' },
@@ -340,7 +343,7 @@ for (const url of [...publishedRenderPaths.map(path => new URL(path, canonicalOr
 }
 console.log('PASS robots.txt and sitemap.xml: public pages only, correct origin and content types')
 
-for (const expected of [{ id: christmasTreeId, duration: 7200, layers: 270, tracks: 141 }, { id: santaExampleId, duration: 8000, layers: 274, tracks: 130 }, { id: countdownId, duration: 12800, layers: 123, tracks: 238 }, { id: 'ideas-in-motion', duration: 6000, layers: 7, tracks: 9 }, ...Object.values(useCases), { id: 'progress-bar', duration: 6000, layers: 5, tracks: 3 }, { id: 'success-confirmation', duration: 4000, layers: 5, tracks: 6 }, { id: 'codex-loading-loop', duration: 4000, layers: 4, tracks: 3, width: 1024, height: 768 }]) {
+for (const expected of [{ id: newYearCardId, duration: 7200, layers: 102, tracks: 98 }, { id: christmasTreeId, duration: 7200, layers: 270, tracks: 141 }, { id: santaExampleId, duration: 8000, layers: 274, tracks: 130 }, { id: countdownId, duration: 12800, layers: 123, tracks: 238 }, { id: 'ideas-in-motion', duration: 6000, layers: 7, tracks: 9 }, ...Object.values(useCases), { id: 'progress-bar', duration: 6000, layers: 5, tracks: 3 }, { id: 'success-confirmation', duration: 4000, layers: 5, tracks: 6 }, { id: 'codex-loading-loop', duration: 4000, layers: 4, tracks: 3, width: 1024, height: 768 }]) {
 const projectResponse = await fetchChecked(`/examples/${expected.id}.chorono.json`, /application\/json/)
 const project = await projectResponse.json()
 const exported = await (await fetchChecked(`/examples/${expected.id}.runtime.json`, /application\/json/)).json()
@@ -410,6 +413,19 @@ if (expected.id === christmasTreeId) {
   const star = project.layers.find(layer => layer.name === 'Star / Lit gold face')
   assert.equal(opacityKeys(star.id)[1].timeMs, 4540)
   assert.ok(opacityKeys(star.id)[1].timeMs > lastLit, 'The star turns on after the final bulb')
+}
+if (expected.id === newYearCardId) {
+  assert.equal(project.timelines[0].loop, false)
+  const [open, card, pocket, closed] = ['Envelope / Open flap', 'Card / Editable greeting', 'Envelope / Foreground pocket', 'Envelope / Closed flap and wax seal'].map(name => project.layers.find(layer => layer.name === name))
+  const order = [open, card, pocket, closed].map(layer => project.layers.indexOf(layer))
+  assert.ok(order[0] < order[1] && order[1] < order[2] && order[2] < order[3], 'The pocket covers the rising card and the flaps stay on their proper sides')
+  const keys = (layer, path) => project.timelines[0].tracks.find(track => track.target === `layers.${layer.id}.${path}`).keyframes
+  assert.deepEqual(keys(closed, 'opacity').map(key => [key.timeMs, key.value]), [[0, 1], [1360, 0]])
+  assert.deepEqual(keys(open, 'opacity').map(key => [key.timeMs, key.value]), [[0, 0], [1360, 1]])
+  const lift = keys(card, 'transform.y')
+  assert.ok(lift[1].timeMs > 1360 && lift.at(-1).value < lift[0].value, 'The card rises after the flap starts to open')
+  const message = project.layers.filter(layer => layer.parentId === card.id && layer.type === 'text')
+  assert.deepEqual(message.map(layer => layer.text.value), ['Happy New Year', '2027'])
 }
 if (expected.id === 'progress-bar') {
   const fill = project.layers.find(layer => layer.name === 'Progress fill')

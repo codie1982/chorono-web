@@ -5,11 +5,14 @@ const canonicalOrigin = 'https://www.chorono.com'
 const countdownId = 'new-year-countdown-2027'
 const santaSlug = 'santa-claus-animation'
 const santaExampleId = 'santa-sleigh-moon-crossing'
-const holidayExamples = { [countdownId]: countdownId, [santaSlug]: santaExampleId }
-const blogSlugs = [santaSlug, countdownId, 'free-2d-animation-software', 'ai-animation-generator-manual-editing', 'codex-animation-preserve-manual-edits', 'make-animations-with-claude', 'make-animations-with-codex', 'animation-prompts-for-claude-and-codex', 'progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation']
+const christmasIdeasSlug = 'christmas-animation-ideas'
+const christmasTreeId = 'christmas-tree-lighting'
+const holidayExamples = { [countdownId]: countdownId, [santaSlug]: santaExampleId, [christmasIdeasSlug]: christmasTreeId }
+const blogSlugs = [christmasIdeasSlug, santaSlug, countdownId, 'free-2d-animation-software', 'ai-animation-generator-manual-editing', 'codex-animation-preserve-manual-edits', 'make-animations-with-claude', 'make-animations-with-codex', 'animation-prompts-for-claude-and-codex', 'progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation']
 const blogImages = {
   [countdownId]: { src: `/examples/${countdownId}.png`, sizes: '1200x675' },
   [santaSlug]: { src: `/examples/${santaExampleId}.png`, sizes: '1200x675' },
+  [christmasIdeasSlug]: { src: `/examples/${christmasTreeId}.png`, sizes: '1200x675' },
   'free-2d-animation-software': { src: '/examples/first-animation.png', sizes: '1280x720' },
   'ai-animation-generator-manual-editing': { src: '/examples/first-animation.png', sizes: '1280x720' },
   'codex-animation-preserve-manual-edits': { src: '/examples/codex-loading-loop.png', sizes: '1024x768' },
@@ -337,7 +340,7 @@ for (const url of [...publishedRenderPaths.map(path => new URL(path, canonicalOr
 }
 console.log('PASS robots.txt and sitemap.xml: public pages only, correct origin and content types')
 
-for (const expected of [{ id: santaExampleId, duration: 8000, layers: 274, tracks: 130 }, { id: countdownId, duration: 12800, layers: 123, tracks: 238 }, { id: 'ideas-in-motion', duration: 6000, layers: 7, tracks: 9 }, ...Object.values(useCases), { id: 'progress-bar', duration: 6000, layers: 5, tracks: 3 }, { id: 'success-confirmation', duration: 4000, layers: 5, tracks: 6 }, { id: 'codex-loading-loop', duration: 4000, layers: 4, tracks: 3, width: 1024, height: 768 }]) {
+for (const expected of [{ id: christmasTreeId, duration: 7200, layers: 270, tracks: 141 }, { id: santaExampleId, duration: 8000, layers: 274, tracks: 130 }, { id: countdownId, duration: 12800, layers: 123, tracks: 238 }, { id: 'ideas-in-motion', duration: 6000, layers: 7, tracks: 9 }, ...Object.values(useCases), { id: 'progress-bar', duration: 6000, layers: 5, tracks: 3 }, { id: 'success-confirmation', duration: 4000, layers: 5, tracks: 6 }, { id: 'codex-loading-loop', duration: 4000, layers: 4, tracks: 3, width: 1024, height: 768 }]) {
 const projectResponse = await fetchChecked(`/examples/${expected.id}.chorono.json`, /application\/json/)
 const project = await projectResponse.json()
 const exported = await (await fetchChecked(`/examples/${expected.id}.runtime.json`, /application\/json/)).json()
@@ -387,6 +390,26 @@ if (expected.id === santaExampleId) {
     assert.ok(project.layers.indexOf(line) < project.layers.indexOf(team), 'The greeting sits behind the sleigh')
     assert.ok(fade.at(-2).timeMs > 4170 && fade.at(-1).value === 1, 'The greeting appears after the moon crossing')
   }
+}
+if (expected.id === christmasTreeId) {
+  assert.equal(project.composition.frameRate, 30)
+  assert.equal(project.timelines[0].loop, false)
+  const opacityKeys = id => project.timelines[0].tracks.find(track => track.target === `layers.${id}.opacity`).keyframes
+  let lastLit = 0
+  for (const [row, bulbs, start] of [['Lower', 9, 760], ['Middle', 8, 2050], ['Upper', 6, 3330]]) {
+    const lights = project.layers.filter(layer => layer.name.startsWith(`${row} light `) && layer.name.endsWith(' / Lit bulb'))
+    assert.equal(lights.length, bulbs)
+    const switches = lights.map(layer => opacityKeys(layer.id))
+    assert.equal(switches[0][1].timeMs, start)
+    for (const keys of switches) {
+      assert.deepEqual(keys.map(key => key.value), [0, 0, 1])
+      assert.ok(keys[1].timeMs > lastLit, 'Each bulb switches on after the previous bulb')
+      lastLit = keys[1].timeMs
+    }
+  }
+  const star = project.layers.find(layer => layer.name === 'Star / Lit gold face')
+  assert.equal(opacityKeys(star.id)[1].timeMs, 4540)
+  assert.ok(opacityKeys(star.id)[1].timeMs > lastLit, 'The star turns on after the final bulb')
 }
 if (expected.id === 'progress-bar') {
   const fill = project.layers.find(layer => layer.name === 'Progress fill')

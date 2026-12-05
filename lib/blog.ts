@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { editorialSiteEntities, GUIDE_AUTHOR, pageMetadata, SITE_URL } from './site'
-import { animationExampleEntities, INTERACTIVE_EXAMPLES_PUBLISHED, UI_EXAMPLES_PUBLISHED, EXAMPLE_MODIFIED, type AnimationExampleId } from './animation-example'
+import { ANIMATION_EXAMPLES, animationExampleEntities, INTERACTIVE_EXAMPLES_PUBLISHED, NEW_YEAR_COUNTDOWN_PUBLISHED, UI_EXAMPLES_PUBLISHED, EXAMPLE_MODIFIED, type AnimationExampleId } from './animation-example'
 
 export type ContentBlock =
   | { type: 'text'; text: string }
@@ -43,6 +43,51 @@ export const BLOG_TITLE = 'Animation with Claude & Codex | Chorono Blog'
 export const BLOG_DESCRIPTION = 'Learn to make editable 2D animations with Claude Code and Codex. Follow local setup guides, connect Chorono through MCP and try practical animation prompts.'
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: 'new-year-countdown-2027',
+    title: 'New Year Countdown 2027 Video Template | Chorono',
+    headline: 'How to Make a New Year Countdown Video for 2027',
+    description: 'Play a 10-second New Year countdown to 2027, download the editable Chorono template, and customize the clock, greeting, and confetti for your party or stream.',
+    category: 'Seasonal animation',
+    published: NEW_YEAR_COUNTDOWN_PUBLISHED,
+    image: '/examples/new-year-countdown-2027.png',
+    imageAlt: ANIMATION_EXAMPLES['new-year-countdown-2027'].alt,
+    intro: 'Make a New Year countdown video that goes from 10 to 1, then reveals “Happy New Year 2027” with a burst of confetti. Play the example below and download the editable Chorono project to customize it for a New Year’s Eve party, livestream, or event screen.',
+    quickStart: {
+      details: [
+        { label: 'Countdown', text: 'One digit per second from 10 to 1' },
+        { label: 'Midnight cue', text: 'The 2027 reveal starts at 10.00 seconds' },
+        { label: 'Project', text: '1200 × 675 · 30 fps · 12.8 seconds total' },
+      ],
+      links: [{ label: 'Play the countdown and get the project', href: '#countdown-demo' }, { label: 'Customize the template', href: '#edit-template' }],
+    },
+    sections: [
+      { id: 'countdown-demo', heading: 'Play the 2027 countdown and download the template', blocks: [
+        { type: 'animation-example', exampleId: 'new-year-countdown-2027' },
+        text('Press Play to watch the full countdown. The timeline marks the first digit, the halfway point, the 2027 reveal, and the confetti burst. Use the download beneath the player to open the same scene in Chorono.'),
+      ] },
+      { id: 'build-countdown', heading: 'Set the timing for a 10-second countdown', blocks: [
+        text('Start with a 16:9 canvas at 30 fps. Put each digit on a separate text layer and keep the numerals aligned around the same center point. Give each layer two opacity keys and use Hold easing so one digit disappears on the same frame the next one appears.'),
+        list('At 0.00 seconds, show 10. At 1.00 seconds, replace it with 9. Continue at one-second intervals until 1 appears at 9.00 seconds.', 'At 10.00 seconds, hide 1 and reveal 2027. Start the confetti at that cue and let the final greeting settle through the end of the 12.8-second clip.', 'Preview at 9.97 and 10.00 seconds. You should see 1 on the last countdown frame and 2027 on the next frame.'),
+        text('A short easing curve on scale gives each digit a little movement while the opacity keys preserve the exact timing. The ten copper bars along the bottom turn off one per second. They help viewers follow the countdown even when they look away from the center.'),
+        links({ label: 'Learn how keyframes and easing work', href: '/keyframe-animation' }),
+      ] },
+      { id: 'edit-template', heading: 'Customize the year, greeting, and confetti', blocks: [
+        text('In Chorono, choose Menu → Open Scene JSON and select the downloaded file. Pick the midnight-countdown timeline. Scrub to 10.54 seconds so the greeting, year, and confetti are visible while you edit.'),
+        list('Change the copy in Finale / Editable greeting and Finale / Editable year. Update Header / Event date if you reuse the project next year.', 'Match your event colors by editing the background, clock ticks, and copper accents. Check the last digit and the final year from a distance if the video will play on a stage screen.', 'The Confetti / Piece layers are editable shapes. Move the two clusters farther from the lettering or remove a few pieces if your greeting needs more space. Save your edited scene as a new JSON copy.'),
+        links({ label: 'Save and reopen an editable Chorono project', href: '/docs/editor/projects' }),
+      ] },
+      { id: 'agent-prompt', heading: 'Adapt the countdown with Codex or Claude Code', blocks: [
+        prompt('Copy and adapt this prompt', 'Use the chorono skill in my connected editor. Read the open midnight-countdown scene and revision. Change Finale / Editable greeting to “Happy New Year from our team” and use our brand color for the copper accents. Keep digits 10 to 1 on one-second steps, the 10.00-second 2027 reveal, and the confetti around the greeting. Check the first frame, the last digit, the reveal, and the final hold. Validate and save a separately named portable Chorono project.'),
+        links({ label: 'Connect Codex or Claude Code to Chorono', href: '/agent-skills' }),
+      ] },
+      { id: 'export-video', heading: 'Export the countdown video for midnight', blocks: [
+        text('For a video file, export a PNG image sequence from Chorono at 30 fps and 1× resolution. Extract the ZIP, import the numbered frames as a 30 fps sequence into your video editor, and export an MP4. Play the rendered video through once to check that the last digit and the year reveal land on consecutive frames.'),
+        text('For a party screen or stream, cue the rendered clip ten seconds before midnight and rehearse playback on the device you will use. The animation follows its own timeline. Start it at the right time for your event.'),
+        links({ label: 'Read the Chorono image-sequence export guide', href: '/docs/export/images#image-sequences' }),
+      ] },
+    ],
+  },
   {
     slug: 'free-2d-animation-software',
     title: 'Free 2D Animation Software: Choose by Workflow | Chorono',

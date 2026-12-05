@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { editorialSiteEntities, GUIDE_AUTHOR, pageMetadata, SITE_URL } from './site'
-import { ANIMATION_EXAMPLES, animationExampleEntities, CHRISTMAS_IDEAS_PUBLISHED, INTERACTIVE_EXAMPLES_PUBLISHED, NEW_YEAR_COUNTDOWN_PUBLISHED, SANTA_CLAUS_PUBLISHED, UI_EXAMPLES_PUBLISHED, EXAMPLE_MODIFIED, type AnimationExampleId } from './animation-example'
+import { ANIMATION_EXAMPLES, animationExampleEntities, CHRISTMAS_IDEAS_PUBLISHED, INTERACTIVE_EXAMPLES_PUBLISHED, NEW_YEAR_CARD_PUBLISHED, NEW_YEAR_COUNTDOWN_PUBLISHED, SANTA_CLAUS_PUBLISHED, UI_EXAMPLES_PUBLISHED, EXAMPLE_MODIFIED, type AnimationExampleId } from './animation-example'
 
 export type ContentBlock =
   | { type: 'text'; text: string }
@@ -43,6 +43,52 @@ export const BLOG_TITLE = 'Animation with Claude & Codex | Chorono Blog'
 export const BLOG_DESCRIPTION = 'Learn to make editable 2D animations with Claude Code and Codex. Follow local setup guides, connect Chorono through MCP and try practical animation prompts.'
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: 'animated-new-year-card',
+    title: 'How to Make an Animated New Year Card for 2027 | Chorono',
+    headline: 'How to Make an Animated New Year Card for 2027',
+    description: 'Play a Happy New Year 2027 card animation, download the editable Chorono project, and learn to open the envelope and personalize the greeting.',
+    category: 'New Year animation',
+    published: NEW_YEAR_CARD_PUBLISHED,
+    image: '/examples/animated-new-year-card-2027.png',
+    imageAlt: ANIMATION_EXAMPLES['animated-new-year-card-2027'].alt,
+    intro: 'Make an animated New Year card with a copper envelope and an ivory greeting that rises into view. A wax seal marks the closed pose. After the flap opens, “Happy New Year 2027” slides out and confetti drifts past the paper. Play the scene below and download the editable Chorono project to make the card your own.',
+    quickStart: {
+      details: [
+        { label: 'Animation', text: '7.2 seconds · 1200 × 675 · 30 fps' },
+        { label: 'Reveal', text: 'The envelope opens before the greeting rises' },
+        { label: 'Editable project', text: 'Change the greeting, year, paper, and timing' },
+      ],
+      links: [{ label: 'Play the card and get the project', href: '#card-demo' }, { label: 'Build the paper fold', href: '#animate-envelope' }],
+    },
+    sections: [
+      { id: 'card-demo', heading: 'Play the animated New Year card and download the project', blocks: [
+        { type: 'animation-example', exampleId: 'animated-new-year-card-2027' },
+        text('Play the full scene or use the marked moments to inspect the sealed envelope, open flap, rising card, and finished greeting. Download the Chorono project beneath the player, open it in the editor, and select the envelope-opens-card-rises timeline.'),
+      ] },
+      { id: 'build-envelope', heading: 'Stack the envelope and card layers', blocks: [
+        text('Start with the envelope back and its lining. Place the open flap behind the card group and the foreground pocket above it. The pocket covers the bottom of the card as it rises. Put the closed flap and wax seal above the pocket so the sealed pose reads clearly at the start.'),
+        text('Keep the card stock, frame, greeting, and year inside the Card / Editable greeting group. Moving this group carries every piece of the printed card in one motion. Give the pale stock enough contrast against the envelope to make its edges easy to see as the card comes out.'),
+        links({ label: 'Open and save a Chorono project', href: '/docs/editor/projects' }),
+      ] },
+      { id: 'animate-envelope', heading: 'Animate the opening on a fixed hinge', blocks: [
+        text('Set the anchor for each flap on the horizontal edge where the paper folds. Animate vertical scale so the closed flap compresses toward that edge. At its thinnest pose, switch visibility to the open flap behind the card and expand it upward around the same hinge.'),
+        list('0.00–0.74 seconds. Hold the sealed envelope so the folds and wax seal register.', '0.74–2.05 seconds. Fold the closed flap up and switch to the open pose at 1.36 seconds.', '1.84–3.65 seconds. Raise the card as the flap finishes opening. Let it tilt slightly on the way up and settle back to level.', '3.65–7.20 seconds. Hold the finished greeting while the confetti disperses at the sides.'),
+        text('Scrub the hinge at 1.36 seconds and check that the envelope mouth stays put. Then check the card around 2.50 seconds. The leading edge should be visible while the foreground pocket still hides the lower part of the paper.'),
+        links({ label: 'Set and edit animation keyframes', href: '/keyframe-animation' }),
+      ] },
+      { id: 'personalize-greeting', heading: 'Personalize the Happy New Year greeting', blocks: [
+        text('Edit Card / Happy New Year for the headline and Card / Year 2027 for the year. The same envelope can carry a family greeting, a studio sign-off, or a short message to customers. Save a copy before changing the text.'),
+        text('Check the final pose at the size people will see it, especially if you add a logo, translate the greeting, or use the card in a vertical layout. Leave the paper still long enough to read. Keep the confetti outside the text area.'),
+        links({ label: 'Make and edit a text animation', href: '/text-animation' }),
+      ] },
+      { id: 'export-new-year-card', heading: 'Export the animated greeting as a video or GIF', blocks: [
+        text('For a video, export a numbered image sequence at 30 fps and bring the frames into your video editor at the same rate. Render the resulting video and check the reading hold before sharing.'),
+        text('For a New Year GIF, convert a short copy in your preferred encoder and check the darker paper colors and small details after conversion. Keep the editable Chorono file as the master so you can change the greeting and year later.'),
+        links({ label: 'Export a numbered image sequence', href: '/docs/export/images#image-sequences' }, { label: 'Make a New Year countdown for 2027', href: '/blog/new-year-countdown-2027' }),
+      ] },
+    ],
+  },
   {
     slug: 'christmas-animation-ideas',
     title: '5 Christmas Animation Ideas for Cards and Videos | Chorono',

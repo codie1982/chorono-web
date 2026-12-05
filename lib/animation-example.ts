@@ -12,8 +12,16 @@ export const INTERACTIVE_EXAMPLES_PUBLISHED = '2026-11-08T13:10:00Z'
 export const NEW_YEAR_COUNTDOWN_PUBLISHED = '2026-12-05T10:17:46Z'
 export const SANTA_CLAUS_PUBLISHED = '2026-12-05T10:52:02Z'
 export const CHRISTMAS_IDEAS_PUBLISHED = '2026-12-05T11:29:48Z'
+export const NEW_YEAR_CARD_PUBLISHED = '2026-12-05T11:54:36Z'
 
 export const ANIMATION_EXAMPLES = {
+  'animated-new-year-card-2027': {
+    title: 'Happy New Year 2027 Card', durationMs: 7200, posterTimeMs: 3890, layers: 102, tracks: 98, bytes: 691299,
+    width: 1200, height: 675, loop: false, dateModified: NEW_YEAR_CARD_PUBLISHED,
+    alt: 'An ivory Happy New Year 2027 card rises from a copper-colored envelope with confetti against a plum background.',
+    description: 'An editable New Year greeting with a hinged paper flap, an ivory card that slides out of its envelope, and a soft confetti burst.',
+    cues: [{ timeMs: 0, label: 'Sealed envelope' }, { timeMs: 1770, label: 'Flap opens' }, { timeMs: 2500, label: 'Card rises' }, { timeMs: 3890, label: 'Happy New Year 2027' }],
+  },
   'christmas-tree-lighting': {
     title: 'Christmas Tree Lighting', durationMs: 7200, posterTimeMs: 5500, layers: 270, tracks: 141, bytes: 1161435,
     width: 1200, height: 675, loop: false, dateModified: CHRISTMAS_IDEAS_PUBLISHED,

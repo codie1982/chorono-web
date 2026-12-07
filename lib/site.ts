@@ -59,7 +59,7 @@ export const SITE_PAGES = {
     image: '/guides/getting-started.png',
     imageAlt: 'Chorono setup workflow: install the editor, connect MCP, then create and save an animation.',
     sections: ['1. Install the editor', '2. Start and connect', '3. Ask your agent to animate', 'Keep and reopen your work'],
-    dependencies: 'Node.js 20 or later, npm, Git, a modern browser and a separately installed agent client.',
+    dependencies: 'Chorono Editor for macOS, Windows or Ubuntu, plus a supported agent client for MCP.',
   },
   '/agent-skills': {
     title: 'Animation Skills for Claude Code & Codex | Chorono',

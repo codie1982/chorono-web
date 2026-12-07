@@ -98,7 +98,7 @@ for (const path of pages) {
       assert.ok(!html.replace(products, '').includes(`href="${target}"`), `The homepage Hero owns the link to ${target}`)
     }
     const header = html.match(/<header\b[^>]*data-site-header[^>]*>(.*?)<\/header>/s)?.[1] ?? ''
-    assert.ok(/<a\b(?=[^>]*aria-label="Install the free editor")(?=[^>]*href="\/getting-started")/.test(header), 'Editor install link stays in the homepage header')
+    assert.ok(/<a\b(?=[^>]*aria-label="Install the free editor")(?=[^>]*href="\/desktop")/.test(header), 'Editor install link stays in the homepage header')
     assert.ok(/<a\b(?=[^>]*id="runtime")(?=[^>]*href="\/docs\/runtime")/.test(html), 'Existing runtime fragment resolves to the footer docs link')
     assert.ok(!/<(?:pre|code)\b/.test(main), 'The homepage contains no code samples')
     let previousSection = -1
@@ -309,7 +309,7 @@ for (const [path, title] of Object.entries(productModeTitles)) {
   assert.deepEqual(modeLinks.map(link => link.href).sort(), Object.keys(productModeTitles).sort(), `${path}: all four product links`)
   assert.deepEqual(modeLinks.filter(link => link['aria-current'] === 'page').map(link => link.href), [path], `${path}: current product link`)
 }
-const existingUrls = [...pages, ...Object.keys(productModeTitles), ...publishedRenderPaths].map(path => new URL(path, canonicalOrigin).href)
+const existingUrls = [...pages, '/desktop', ...Object.keys(productModeTitles), ...publishedRenderPaths].map(path => new URL(path, canonicalOrigin).href)
 assert.ok(existingUrls.every(url => publicUrls.includes(url)), 'Existing public URL coverage must survive the feature release')
 const addedUrls = publicUrls.filter(url => !existingUrls.includes(url))
 const featureReleased = sitemapFiles.some(file => file.pathname === '/sitemap-docs-start.xml')

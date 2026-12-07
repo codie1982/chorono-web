@@ -167,7 +167,7 @@ export default function ChoronoLandingPage() {
       <section className={styles.final} aria-labelledby="final-title">
         <div className={styles.wrap}>
           <h2 id="final-title" className={styles.display}>Make the first move.</h2>
-          <Link className={styles.finalAction} href="/getting-started">Get Chorono <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <Link className={styles.finalAction} href="/desktop">Get Chorono <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>
       </section>
     </main>

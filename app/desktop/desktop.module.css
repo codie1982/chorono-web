@@ -13,7 +13,7 @@
 }
 
 .version, .note, .package small {
-  color: var(--ch-muted, #c2b1a5);
+  color: var(--site-muted);
 }
 
 .version { margin-top: .8rem; }
@@ -30,9 +30,9 @@
   align-items: center;
   gap: .65rem;
   padding: .85rem 1.15rem;
-  border-radius: .45rem;
-  background: var(--ch-accent, #e28665);
-  color: var(--ch-canvas-deep, #181615);
+  border-radius: var(--site-radius);
+  background: var(--site-accent);
+  color: var(--site-on-highlight);
   font-weight: 700;
 }
 
@@ -52,11 +52,11 @@
   gap: .75rem;
   padding: 1rem 1.15rem;
   min-height: 78px;
-  border: 1px solid var(--ch-line, #51423a);
-  border-radius: .45rem;
+  border: 1px solid var(--site-line);
+  border-radius: var(--site-radius);
 }
 
-.package:hover { border-color: var(--ch-accent, #e28665); }
+.package:hover { border-color: var(--site-accent); }
 .package small { display: block; margin-top: .2rem; }
 .package svg { flex-shrink: 0; }
 .note { margin: 1.6rem 0 0; max-width: 66ch; }

@@ -9,7 +9,7 @@ export const metadata = pageMetadata('Download Chorono Editor', 'Download the Ch
 export default function DesktopPage() {
   return <main className={styles.page}>
     <h1>Download Chorono Editor</h1>
-    <p className={styles.version}>Version {DESKTOP_VERSION}</p>
+    <p className={styles.version}>Version {DESKTOP_VERSION} · Early Access</p>
     <DesktopDownloads />
     <p className={styles.note}>On macOS, open the Apple menu and choose About This Mac to see your chip or processor. macOS may ask you to approve the first launch in System Settings under Privacy &amp; Security.</p>
     <div className={styles.links}>

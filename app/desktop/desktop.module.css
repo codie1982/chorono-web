@@ -56,7 +56,7 @@
   border-radius: var(--site-radius);
 }
 
-.package:hover { border-color: var(--site-accent); }
+a.package:hover { border-color: var(--site-accent); }
 .package small { display: block; margin-top: .2rem; }
 .package svg { flex-shrink: 0; }
 .note { margin: 1.6rem 0 0; max-width: 66ch; }

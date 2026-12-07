@@ -9,6 +9,7 @@ export const DESKTOP_PACKAGES = [
 ] as const
 
 type DesktopPackage = typeof DESKTOP_PACKAGES[number]
+export type DesktopPackageId = DesktopPackage['id']
 export const packageUrl = (item: DesktopPackage) => release + '/Chorono-Editor-' + DESKTOP_VERSION + '-' + item.suffix
 export const checksumUrl = release + '/SHA256SUMS.txt'
 

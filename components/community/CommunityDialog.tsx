@@ -1,11 +1,9 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
+import { useCallback, useRef, useState, type FormEvent } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { Button, Dialog, IconButton, Theme } from '@radix-ui/themes'
-import { ArrowLeft, ArrowRight, X } from 'lucide-react'
+import { ArrowLeft, X } from 'lucide-react'
 import '@radix-ui/themes/styles.css'
 import { CommunityRequestError, modes, roles, subscribeToCommunityUpdates, type CommunityInvitation, type CommunityMode, type CommunityRole } from '@/lib/community'
 import styles from './community.module.css'
@@ -31,16 +29,13 @@ export function CommunityDialog({
   invitation, isOpen, survey, role, mode, savedVote, pending, error,
   onOpenChange, onReturnFocus, onSurveyChange, onRoleChange, onModeChange, onVote,
 }: Props) {
-  const router = useRouter()
   const title = useRef<HTMLHeadingElement>(null)
   const subscriptionAttempt = useRef(0)
   const [email, setEmail] = useState('')
   const [subscription, setSubscription] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [subscriptionError, setSubscriptionError] = useState<{ message: string; invalidEmail: boolean }>()
-  const [countdown, setCountdown] = useState<number | null>(null)
   const hasVoted = Boolean(mode && mode === savedVote)
-  const installHref = invitation.kind === 'install' ? invitation.href : null
-  const busy = Boolean(pending) || subscription === 'saving' || countdown !== null
+  const busy = Boolean(pending) || subscription === 'saving'
 
   const changeOpen = useCallback((open: boolean) => {
     if (!open) {
@@ -48,23 +43,9 @@ export function CommunityDialog({
       setEmail('')
       setSubscription('idle')
       setSubscriptionError(undefined)
-      setCountdown(null)
     }
     onOpenChange(open)
   }, [onOpenChange])
-
-  useEffect(() => {
-    if (!isOpen || !installHref || countdown === null) return
-    const timer = window.setTimeout(() => {
-      if (countdown > 1) {
-        setCountdown(countdown - 1)
-      } else {
-        changeOpen(false)
-        router.push(installHref)
-      }
-    }, 1000)
-    return () => window.clearTimeout(timer)
-  }, [changeOpen, countdown, installHref, isOpen, router])
 
   async function subscribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -76,7 +57,6 @@ export function CommunityDialog({
       await subscribeToCommunityUpdates(email, invitation.kind, role)
       if (attempt !== subscriptionAttempt.current) return
       setSubscription('saved')
-      if (installHref) setCountdown(3)
     } catch (error) {
       if (attempt !== subscriptionAttempt.current) return
       const status = error instanceof CommunityRequestError ? error.status : undefined
@@ -85,12 +65,6 @@ export function CommunityDialog({
         ? { message: 'Use an email address that can receive mail.', invalidEmail: true }
         : { message: 'Sign-up is temporarily unavailable. Please try again.', invalidEmail: false })
     }
-  }
-
-  function continueToInstallation(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
-    if (countdown === null && subscription !== 'saving') setCountdown(3)
   }
 
   function switchView(showSurvey: boolean) {
@@ -169,17 +143,6 @@ export function CommunityDialog({
               onClick={() => switchView(!survey)}>
               {survey ? <><ArrowLeft size={15} aria-hidden="true" /> Back</> : 'Vote for a feature'}
             </Button>
-            {installHref &&
-              <Button asChild size="3" variant={survey ? 'outline' : 'solid'} className={styles.install}>
-                <Link href={installHref} onClick={continueToInstallation}
-                  aria-disabled={countdown !== null || subscription === 'saving'}>
-                  <span aria-live="polite" aria-atomic="true">
-                    {countdown === null ? 'Continue to installation' : `Opening installation in ${countdown}s`}
-                  </span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </Button>
-            }
             {invitation.kind === 'exit' && <Dialog.Close>
               <Button type="button" color="gray" variant="soft">Keep browsing</Button>
             </Dialog.Close>}

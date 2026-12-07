@@ -20,7 +20,6 @@ function setup(gtag) {
     if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx }
     if (name === 'next/link') return { default: 'a' }
     if (name === '@/lib/analytics') return analyticsContext.exports
-    if (name === '@/components/community/Community') return { useInstallInvitation: () => () => false }
     throw Error(`Unexpected dependency: ${name}`)
   } }
   vm.runInNewContext(actionCode, actionContext)
@@ -32,8 +31,8 @@ test('blog and docs install buttons emit the homepage event with distinct placem
   const { action, analytics } = setup((...args) => calls.push(args))
   analytics.trackAction('editorSetup', 'hero')
   for (const placement of ['blog-index', 'blog-make-animations-with-codex', 'docs-index', 'docs-editor/keyframes']) {
-    const link = action({ href: '/getting-started', children: 'Install the free editor', placement, primary: true })
-    assert.equal(link.props.href, '/getting-started')
+    const link = action({ href: '/desktop', children: 'Install the free editor', placement, primary: true })
+    assert.equal(link.props.href, '/desktop')
     link.props.onClick()
     assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1))), ['event', 'editor_setup_click', { cta_location: placement }])
   }
@@ -44,7 +43,7 @@ test('blog and docs install buttons emit the homepage event with distinct placem
 test('an install click does not send a second navigation event and suppresses rapid repeats', () => {
   const calls = []
   const { action } = setup((...args) => calls.push(args))
-  const link = action({ href: '/getting-started', children: 'Install', placement: 'docs-test' })
+  const link = action({ href: '/desktop', children: 'Install', placement: 'docs-test' })
   link.props.onClick(); link.props.onClick()
   assert.equal(calls.length, 1)
   assert.equal(calls[0][1], 'editor_setup_click')
@@ -52,11 +51,11 @@ test('an install click does not send a second navigation event and suppresses ra
 
 test('reading a banner emits nothing and an unavailable analytics tag never blocks the link', () => {
   const calls = []
-  setup((...args) => calls.push(args)).action({ href: '/getting-started', children: 'Install', placement: 'docs-idle' })
+  setup((...args) => calls.push(args)).action({ href: '/desktop', children: 'Install', placement: 'docs-idle' })
   assert.equal(calls.length, 0)
   for (const tag of [undefined, () => { throw Error('blocked') }]) {
-    const link = setup(tag).action({ href: '/getting-started', children: 'Install', placement: 'docs-failure' })
+    const link = setup(tag).action({ href: '/desktop', children: 'Install', placement: 'docs-failure' })
     assert.doesNotThrow(() => link.props.onClick())
-    assert.equal(link.props.href, '/getting-started')
+    assert.equal(link.props.href, '/desktop')
   }
 })

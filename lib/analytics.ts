@@ -1,9 +1,11 @@
+import type { DesktopPackageId } from './desktop-downloads'
 import type { RenderTopic } from './render-guides'
 
-/** Explicit homepage interactions. None confirms a GitHub star or installation. */
+/** Names of explicit website interactions reported to GA4. */
 export const events = {
   githubStar: 'github_star_click',
   editorSetup: 'editor_setup_click',
+  editorDownload: 'editor_download_click',
   agentSkills: 'agent_skills_click',
   animationExamples: 'animation_examples_click',
   androidSdk: 'android_sdk_click',
@@ -47,8 +49,22 @@ function trackInteraction(eventName: string, params: Record<string, string | num
 }
 
 /** Records activation at the named placement, suppressing identical repeats within two seconds. */
-export function trackAction(action: Exclude<keyof typeof events, 'codeCopy'>, location: string) {
+export function trackAction(action: Exclude<keyof typeof events, 'codeCopy' | 'editorDownload'>, location: string) {
   trackInteraction(events[action], { cta_location: location }, location)
+}
+
+export type DownloadPlacement = 'recommended' | 'package_list'
+
+/** Record the selected desktop installer on the public site. A rapid repeat
+ * for the same version, target and placement is counted as one click. */
+export function trackEditorDownload(target: DesktopPackageId, version: string, url: string, placement: DownloadPlacement) {
+  if (typeof window === 'undefined' || !['www.chorono.com', 'chorono.com'].includes(window.location?.hostname)) return
+  trackInteraction(events.editorDownload, {
+    download_target: target,
+    editor_version: version,
+    link_url: url.split(/[?#]/)[0],
+    cta_location: placement,
+  }, JSON.stringify([target, version, placement]))
 }
 
 /** Records successful clipboard writes, at most once per snippet every two seconds. */

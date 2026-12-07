@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -18,27 +18,13 @@ const OpenInvitation = createContext<(invitation: CommunityInvitation) => boolea
 const roleKey = 'chorono:community-role'
 const modeKey = 'chorono:community-vote'
 
-export function useInstallInvitation() {
-  const open = useContext(OpenInvitation)
-  return (event: MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false
-    if (!open({ kind: 'install', href })) return false
-    event.preventDefault()
-    return true
-  }
-}
-
-export function InstallEditorLink({ children, className, placement, showInvitation = true }: {
+export function InstallEditorLink({ children, className, placement }: {
   children: ReactNode
   className?: string
   placement?: string
-  showInvitation?: boolean
 }) {
-  const invite = useInstallInvitation()
-  const href = '/getting-started'
-  return <Link href={href} className={className} aria-haspopup={showInvitation ? 'dialog' : undefined} onClick={event => {
+  return <Link href="/desktop" className={className} onClick={() => {
     if (placement) trackAction('editorSetup', placement)
-    if (showInvitation) invite(event, href)
   }}>{children}</Link>
 }
 

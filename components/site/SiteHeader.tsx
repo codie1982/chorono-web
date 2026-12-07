@@ -7,18 +7,16 @@ import { Menu, ChevronDown, ArrowUpRight } from 'lucide-react'
 import { trackAction } from '@/lib/analytics'
 import { GitHubStarButton } from './GitHubStarButton'
 
-const links = [
-  { href: '/getting-started', label: 'Getting started' },
+const homeLinks = [
   { href: '/animations', label: 'Animations' },
-  { href: '/agent-skills', label: 'Agent Skills' },
   { href: '/docs', label: 'Docs' },
-  { href: '/blog', label: 'Blog' },
 ] as const
 
-const studioLinks = [
-  { href: '#showcase', label: 'Workspaces' },
-  { href: '#renders', label: 'Renders' },
-  { href: '#films', label: 'Films' },
+const links = [
+  { href: '/desktop', label: 'Download' },
+  ...homeLinks,
+  { href: '/agent-skills', label: 'Agent Skills' },
+  { href: '/blog', label: 'Blog' },
 ] as const
 
 /** Shared brand and route-aware navigation. The native mobile disclosure is
@@ -29,7 +27,7 @@ export function SiteHeader() {
   const menu = useRef<HTMLDetailsElement>(null)
   useEffect(() => { if (menu.current) menu.current.open = false }, [pathname])
   const home = pathname === '/'
-  const navigation = (home ? [...studioLinks, ...links] : links).map(link => <Link key={link.href} href={link.href}
+  const navigation = (home ? homeLinks : links).map(link => <Link key={link.href} href={link.href}
     aria-current={pathname === link.href ? 'page' : undefined}
     data-active={pathname === link.href || pathname.startsWith(link.href + '/') || undefined}
   >{link.label}</Link>)

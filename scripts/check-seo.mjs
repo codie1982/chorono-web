@@ -66,8 +66,17 @@ function checkSiteShell(html, path) {
   assert.equal([...html.matchAll(/<header\b[^>]*data-site-header\b/g)].length, 1, `${path}: one shared header`)
   assert.equal([...html.matchAll(/<main\b/g)].length, 1, `${path}: one main landmark`)
   const navigation = html.match(/<nav\b[^>]*aria-label="Main navigation"[^>]*>(.*?)<\/nav>/s)?.[1] ?? ''
-  for (const [target, label] of [['/animations', 'Animations'], ['/agent-skills', 'Agent Skills'], ['/docs', 'Docs']]) {
+  const primaryLinks = [['/animations', 'Animations'], ['/docs', 'Docs']]
+  const expectedLinks = path === '/' ? primaryLinks : [...primaryLinks, ['/desktop', 'Download'], ['/agent-skills', 'Agent Skills']]
+  for (const [target, label] of expectedLinks) {
     assert.ok(new RegExp(`<a\\b[^>]*href="${target}"[^>]*>${label}</a>`).test(navigation), `${path}: missing ${label} in the main navigation`)
+  }
+  if (path === '/') {
+    const mobileNavigation = html.match(/<nav\b[^>]*aria-label="Mobile navigation"[^>]*>(.*?)<\/nav>/s)?.[1] ?? ''
+    for (const menu of [navigation, mobileNavigation]) {
+      const targets = [...menu.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, href]) => href)
+      assert.deepEqual(targets, primaryLinks.map(([href]) => href), 'Homepage menu contains only the primary links')
+    }
   }
   const footers = [...html.matchAll(/<footer\b[^>]*data-site-footer\b[^>]*>(.*?)<\/footer>/gs)]
   assert.equal(footers.length, 1, `${path}: one shared footer`)
@@ -80,7 +89,7 @@ for (const path of pages) {
   checkSiteShell(html, path)
   if (path === '/') {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? ''
-    for (const target of ['/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
+    for (const target of ['/desktop', '/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
     const products = main.match(/<section\b[^>]*id="product-modes"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
     const headingText = markup => decode(markup.replace(/<[^>]+>/g, '')).trim()
     assert.equal(headingText(main.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? ''), '2D animation software')

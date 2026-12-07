@@ -91,7 +91,7 @@ export default function InteractiveAnimationExample({ exampleId }: { exampleId: 
       <img src={`${base}.png`} alt="" width={1200} height={675} className="absolute inset-0 h-full w-full" />
       <canvas ref={canvas} width={1200} height={675} aria-hidden="true" className={`absolute inset-0 h-full w-full ${status === 'ready' ? '' : 'invisible'}`} />
     </button>
-    {menu && <nav id={`${id}-menu`} aria-label="Example navigation" hidden={!active} className="border-t border-[#e7d8cf] px-5 py-3"><a href="/getting-started" className="inline-flex min-h-[44px] items-center pr-6">Get started</a><a href="/blog" className="inline-flex min-h-[44px] items-center">Explore guides</a></nav>}
+    {menu && <nav id={`${id}-menu`} aria-label="Example navigation" hidden={!active} className="border-t border-[#e7d8cf] px-5 py-3"><a href="/desktop" className="inline-flex min-h-[44px] items-center pr-6">Download Chorono</a><a href="/blog" className="inline-flex min-h-[44px] items-center">Explore guides</a></nav>}
     <div className="border-t border-[#e7d8cf] px-5 py-4 text-sm leading-6 text-[#6d5a52]">
       <p role="status">{status === 'error' ? 'Preview unavailable. Download the project to open it in Chorono.' : working ? 'Updating…' : menu ? active ? 'Menu open. Press Escape to close.' : 'Menu closed. Click the canvas or press Enter or Space.' : active ? 'Liked. Click again to unlike.' : 'Not liked. Click the canvas or press Enter or Space.'}</p>
       <a href={`${base}.chorono.json`} download={`${exampleId}.chorono.json`} onClick={() => trackExampleAction(exampleId, 'download')} className="inline-flex min-h-[44px] items-center font-semibold">Download editable Chorono project · {Math.ceil(example.bytes / 1024)} KB JSON</a>

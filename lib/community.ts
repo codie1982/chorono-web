@@ -14,7 +14,7 @@ export const modes = [
 
 export type CommunityRole = typeof roles[number]['id']
 export type CommunityMode = typeof modes[number]['id']
-export type CommunityInvitation = { kind: 'follow' | 'exit' | 'vote' } | { kind: 'install'; href: string }
+export type CommunityInvitation = { kind: 'follow' | 'exit' | 'vote' }
 type SubscriptionSource = Exclude<CommunityInvitation['kind'], 'vote'>
 
 /** Reports a failed community request without exposing the response body or submitted data. */

@@ -270,7 +270,7 @@ export const BLOG_POSTS: BlogPost[] = [
         { type: 'animation-example', exampleId: 'first-animation' },
         text('Select Editable headline in Layers and change the Content field. Select Motion dot 1 to change its fill. Scrub the timeline to check the entrance, then use Save Scene JSON and reopen your copy to confirm the changes.'),
         screenshot('/docs/screenshots/first-animation-editor.jpg', 'The Make it yours starter project in Chorono with Editable headline selected, its Content field open and the timeline visible.', 'Select Editable headline to change the words, then scrub the timeline to review the motion.', 1280, 720),
-        links({ label: 'Install Chorono locally', href: '/getting-started' }, { label: 'Follow the first animation tutorial', href: '/docs/first-animation' }),
+        links({ label: 'Download Chorono Editor', href: '/desktop' }, { label: 'Follow the first animation tutorial', href: '/docs/first-animation' }),
       ] },
       { id: 'choose-by-workflow', heading: 'Start with the animation you need to make', blocks: [
         text('Ask what must remain editable and how you will deliver the result. A hand-drawn cartoon needs drawing and frame controls. A title or process graphic needs text, shapes and timing. A video clip needs a tested video export path. A free license alone does not answer those questions.'),
@@ -300,7 +300,7 @@ export const BLOG_POSTS: BlogPost[] = [
         text('Play Make it yours, a four-second scene with eight named layers, 13 animation tracks and 51 keyframes. The title and three circles are native editor objects. Download the portable project, then open it in a separate local Chorono editor tab with Open Scene JSON.'),
         { type: 'animation-example', exampleId: 'first-animation' },
         text('The preview shows the actual animation. The downloadable project keeps the text, color and motion values available to change. Chorono runs locally in your browser after installation; Claude Code or Codex is a separate agent client connected through MCP. This workflow creates editable 2D animation, not generated video footage.'),
-        links({ label: 'Install the editor and open your first project', href: '/getting-started' }, { label: 'See the first-animation tutorial', href: '/docs/first-animation' }),
+        links({ label: 'Download Chorono Editor', href: '/desktop' }, { label: 'See the first-animation tutorial', href: '/docs/first-animation' }),
       ] },
       { id: 'edit-by-hand', heading: 'Edit the AI-generated animation by hand', blocks: [
         text('Select Editable headline in Layers and change its Content field to your own short phrase. Select Motion dot 1 and choose a new fill color. In the timeline, move the playhead to inspect how the dots travel; change one keyframe only after you have checked the starting and final states.'),

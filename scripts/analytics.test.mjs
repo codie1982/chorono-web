@@ -30,6 +30,21 @@ test('each explicit activation emits one event with placement and no completion 
   }
 })
 
+test('desktop installer clicks report the target, version, public URL and placement once', () => {
+  const calls = []
+  const gtag = (...args) => calls.push(args)
+  const analytics = load({ location: { hostname: 'www.chorono.com' }, gtag })
+  const url = 'https://cdn.chorono.com/releases/0.6.0/Chorono-Editor-0.6.0-windows-x64.zip'
+  analytics.trackEditorDownload('windows-x64', '0.6.0', url + '?session=private', 'recommended')
+  analytics.trackEditorDownload('windows-x64', '0.6.0', url, 'recommended')
+  analytics.trackEditorDownload('windows-x64', '0.6.0', url, 'package_list')
+  load({ location: { hostname: 'localhost' }, gtag }).trackEditorDownload('windows-x64', '0.6.0', url, 'recommended')
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), ['recommended', 'package_list'].map(placement => [
+    'event', 'editor_download_click',
+    { download_target: 'windows-x64', editor_version: '0.6.0', link_url: url, cta_location: placement },
+  ]))
+})
+
 test('copy event contains only the snippet label', () => {
   const calls = []
   load({ gtag: (...args) => calls.push(args) }).trackCodeCopy('player.js')
@@ -37,10 +52,11 @@ test('copy event contains only the snippet label', () => {
 })
 
 test('SSR, missing tag and failed transport cannot break user actions', () => {
-  for (const window of [undefined, {}, { gtag: null }, { gtag: () => { throw Error('blocked') } }]) {
+  for (const window of [undefined, {}, { gtag: null }, { location: { hostname: 'www.chorono.com' }, gtag: () => { throw Error('blocked') } }]) {
     const analytics = load(window)
     assert.doesNotThrow(() => analytics.trackAction('githubStar', 'header'))
     assert.doesNotThrow(() => analytics.trackCodeCopy('terminal'))
+    assert.doesNotThrow(() => analytics.trackEditorDownload('ubuntu-x64', '0.6.0', '/installer.deb', 'package_list'))
     assert.doesNotThrow(() => analytics.trackAnimationEvent({name:'animation_engagement_10s',params:{engagement_seconds:10}}))
   }
 })

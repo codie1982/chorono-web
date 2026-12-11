@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, ChevronRight } from 'lucide-react'
 import {
@@ -55,7 +56,8 @@ export function SkillCatalogPreview() {
   </div>
 }
 
-export function SkillExampleDetail({ example, surface = 'public', lead }: {
+export function SkillExampleDetail({ example, surface = 'public', lead, publishedMedia }: {
+  publishedMedia?: ReactNode
   example: SkillExample
   surface?: SkillCatalogSurface
   lead?: { title?: string; description?: string }
@@ -68,6 +70,7 @@ export function SkillExampleDetail({ example, surface = 'public', lead }: {
     {surface === 'public' && <CatalogSchema example={example} />}
     <Breadcrumbs example={example} surface={surface} />
     <Lead eyebrow={editorial ? example.title : example.category} title={lead?.title ?? editorial?.topic ?? example.title} text={lead?.description ?? editorial?.description ?? example.description} install />
+    {publishedMedia}
     {interactive === 'coastal-radar' && <CoastalRadarDemo poster={media.poster} posterAlt={example.posterAlt} />}
     {interactive === 'hero-panels' && <HeroPanelDemo poster={media.poster} posterAlt={example.posterAlt} />}
     <SkillExamplePlayback key={example.slug} example={example} />

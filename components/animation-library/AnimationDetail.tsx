@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { LoadedAnimation } from "@/lib/animation-library/loader";
 import {
   animationEntries,
@@ -18,7 +19,7 @@ import { VideoPreview } from './VideoPreview';
 import { animationVideoStructuredData } from '@/lib/animation-library/seo';
 
 /** Present one distinct asset with verified stats and a complete download/edit handoff. */
-export function AnimationDetail({ animation, relatedSlugs }: { animation: LoadedAnimation; relatedSlugs?: readonly string[] }) {
+export function AnimationDetail({ animation, relatedSlugs, publishedMedia }: { animation: LoadedAnimation; relatedSlugs?: readonly string[]; publishedMedia?: ReactNode }) {
   const { entry, stats, downloads, prompt } = animation;
   const guide = findDocumentationPage(entry.guideSlug)!;
   const related = animationEntries.filter((item) => item.slug !== entry.slug && (!relatedSlugs || relatedSlugs.includes(item.slug)));
@@ -55,6 +56,7 @@ export function AnimationDetail({ animation, relatedSlugs }: { animation: Loaded
           </div>
           <Link className="al-button al-install" href="/docs/installation">Install Chorono</Link>
         </header>
+        {publishedMedia}
         <div className="al-preview-layout">
           <div className="al-preview-media">
             {entry.preview.kind === 'example' ? <ScenePreview

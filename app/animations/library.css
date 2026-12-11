@@ -277,3 +277,27 @@
   .al-project-actions .al-specs,
   .al-project-actions .al-extra-downloads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.al-published-media {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  margin: 0 0 2rem;
+  width: 100%;
+}
+.al-published-media h2 {
+  color: var(--cd-text, inherit);
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+.al-published-media video,
+.al-published-media iframe {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--cd-line, #262b3d);
+  border-radius: 1rem;
+  background: #0b0e17;
+}
+.al-published-media video { max-height: 70vh; }
+.al-published-media iframe { min-height: 200px; aspect-ratio: 16 / 9; }
+.al-published-media-links { display: flex; flex-wrap: wrap; gap: 0.75rem; }

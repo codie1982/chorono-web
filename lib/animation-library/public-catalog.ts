@@ -6,11 +6,13 @@ export type CatalogCollection = {
   slug: string; name: string; title: string; description: string; cover: Cover
   upcoming: string; order: number; resource: boolean; count: number; indexable: boolean
 }
+type AnimationAsset = { id: string; size: number; url: string }
 export type CatalogSample = {
   collection: string; slug: string; title: string; description: string; cover: Cover
   order: number; format: string; secondaryCollections: string[]; path: string
   kind: 'sample' | 'native' | 'skill' | 'study' | 'film' | 'storyboard' | 'video' | 'concept'
   family?: string; durationSeconds?: number
+  media?: { json?: AnimationAsset; video?: AnimationAsset }; youtubeId?: string
 }
 export type CatalogPage = { items: CatalogSample[]; total: number; page: number; pageSize: number }
 

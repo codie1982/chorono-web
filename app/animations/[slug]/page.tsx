@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { AnimationMedia } from '@/components/animation-library/AnimationMedia'
 import { AnimationDetail } from '@/components/animation-library/AnimationDetail'
 import { animationEntries, findAnimation } from '@/lib/animation-library/catalog'
 import { loadAnimation } from '@/lib/animation-library/loader'
@@ -38,7 +39,7 @@ export default async function AnimationCollectionPage({ params, searchParams }: 
     ])
     if (!animation) notFound()
     return <AnimationDetail animation={{ ...animation, entry: { ...animation.entry, title: sample.title, description: sample.description } }}
-      relatedSlugs={related.flatMap(item => item ? [item.slug] : [])} />
+      relatedSlugs={related.flatMap(item => item ? [item.slug] : [])} publishedMedia={<AnimationMedia sample={sample} />} />
   }
   const collections = await getCatalogCollections()
   const collection = collections.find(item => item.slug === params.slug)

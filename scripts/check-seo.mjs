@@ -90,6 +90,7 @@ for (const path of pages) {
   if (path === '/') {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? ''
     for (const target of ['/desktop', '/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
+    assert.ok(main.includes('href="/blog/make-animations-with-codex"'), 'Homepage links to the Codex guide')
     const products = main.match(/<section\b[^>]*id="product-modes"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
     const headingText = markup => decode(markup.replace(/<[^>]+>/g, '')).trim()
     assert.equal(headingText(main.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? ''), '2D and 3D animation on your desktop.')
@@ -262,6 +263,12 @@ for (const path of pages) {
       assert.equal(project.contentUrl, `${canonicalOrigin}/examples/${exampleId}.chorono.json`)
       assert.ok(html.includes(`href="/examples/${exampleId}.chorono.json"`) && html.includes(`download="${exampleId}.chorono.json"`), 'Editable project must be downloadable without JavaScript')
       assert.ok(html.includes(`src="/examples/${exampleId}.png"`) && html.includes('aria-label="Play animation"'), 'Example must have a visible poster and explicit playback control')
+      if (path === '/blog/make-animations-with-codex') {
+        const lead = main.match(/<header\b[^>]*journal-article-lead[^>]*>(.*?)<\/header>/s)?.[1] ?? ''
+        assert.ok(lead.includes('aria-label="Play animation"') && lead.includes(`download="${exampleId}.chorono.json"`), 'Codex example and download must be available in the article lead')
+        assert.equal([...main.matchAll(/id="animation-example"/g)].length, 1, 'Codex example preserves one fragment target')
+        assert.equal([...main.matchAll(/download="codex-loading-loop\.chorono\.json"/g)].length, 1, 'Codex project download is rendered once')
+      }
       assert.ok(!schema['@graph'].some(item => item['@type'] === 'VideoObject'), 'Canvas playback must not claim a video file')
       if (useCases[path]) {
         assert.ok(Number.isFinite(Date.parse(article.datePublished)), 'Example article needs a valid publication time')

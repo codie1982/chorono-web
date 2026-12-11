@@ -51,6 +51,7 @@ const workflow = [
 const guides = [
   { href: '/docs', title: 'Editor handbook', detail: 'Learn the workspace, layers, timeline and export options.' },
   { href: '/agent-skills', title: 'Agent Skills', detail: 'Connect Claude or Codex and keep the generated scene editable.' },
+  { href: '/blog/make-animations-with-codex', title: 'Animate with Codex', detail: 'Play a loading loop and download its editable project.' },
   { href: '/keyframe-animation', title: 'Keyframe animation', detail: 'Inspect the position, opacity and timing of an editable title.' },
   { href: '/animation-easing', title: 'Animation easing', detail: 'Compare the feel of four easing curves on the same movement.' },
 ]

@@ -1,4 +1,5 @@
 import { serializeSitemap } from "@/lib/site-index/sitemap";
+import { getCatalogSitemapPaths } from '@/lib/animation-library/public-catalog'
 import { getPublishedPosts } from '@/lib/blog-data'
 import { publicContentOrigin } from "@/lib/site-index/publication";
 export const dynamic = "force-dynamic";
@@ -8,7 +9,8 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const topic = url.searchParams.get("topic") ?? "sitemap.xml";
   const posts = topic === "sitemap-blog.xml" ? await getPublishedPosts().catch(() => []) : [];
-  const xml = serializeSitemap(url.origin, topic, true, true, posts);
+  const paths = topic === "sitemap-animations.xml" ? await getCatalogSitemapPaths(true).catch(() => []) : undefined;
+  const xml = serializeSitemap(url.origin, topic, true, true, posts, paths);
   return xml
     ? new Response(xml, {
         headers: {

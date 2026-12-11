@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { animationEntries, animationHref } from "./catalog";
 import { loadAnimation } from "./loader";
 import { findDocumentationPage } from "@/lib/documentation/manifest";
@@ -6,6 +6,10 @@ import { GET } from "@/app/animations/[slug]/download/route";
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { ChronoPlayer } from '@chorono/runtime'
+
+vi.mock('./public-catalog', () => ({
+  getStandaloneSample: async (slug: string) => ['three-dot-loading', 'interactive-motion-crew', 'one-bar-every-beat'].includes(slug) ? { slug } : null,
+}))
 
 describe("reviewed animation library contract", () => {
   it("derives native stats and valid editing handoffs from the unchanged scene sources", async () => {
@@ -50,6 +54,8 @@ describe("reviewed animation library contract", () => {
       'attachment; filename="three-dot-loading.chorono.json"',
     );
     expect(await loadAnimation("../../package.json")).toBeNull();
+    const withdrawn = await GET(new Request('http://localhost/animations/editable-title-card/download'), { params: { slug: 'editable-title-card' } });
+    expect(withdrawn.status).toBe(404);
     expect(
       (
         await GET(new Request("http://localhost"), {

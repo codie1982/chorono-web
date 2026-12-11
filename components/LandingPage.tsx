@@ -9,7 +9,7 @@ import { CommunityPanel } from './community/Community'
 import { blogPath, readingMinutes } from '@/lib/blog'
 import { getPublishedPosts } from '@/lib/blog-data'
 import { ANIMATION_LIBRARY_PATH } from '@/lib/animation-library/routes'
-import { findShowcaseProject, showcaseProjectHref } from '@/lib/animation-library/showcase'
+import { getCatalogSample } from '@/lib/animation-library/public-catalog'
 import { modelWorkspaceCaptures, motionWorkspaceCapture } from '@/lib/editor-workspace-captures'
 import styles from './home.module.css'
 
@@ -36,12 +36,12 @@ const films = [
     title: 'Render studies', detail: '10 s · Render concept montage' },
 ]
 
-const featuredProjects = [
-  findShowcaseProject('style-animations', 'small-wins'),
-  findShowcaseProject('interactive-web', 'coastal-radar'),
-  findShowcaseProject('games', 'valley-gate'),
-  findShowcaseProject('freeform', 'optical-glass'),
-].filter(project => project !== undefined)
+const featuredSamples = [
+  ['style-animations', 'small-wins'],
+  ['interactive-web', 'coastal-radar'],
+  ['games', 'valley-gate'],
+  ['freeform', 'optical-glass'],
+] as const
 
 const workflow = [
   { title: 'Build the scene', detail: 'Start with text, shapes, paths, media and named layers.' },
@@ -59,7 +59,11 @@ const guides = [
 ]
 
 export default async function ChoronoLandingPage() {
-  const [posts, downloads] = await Promise.all([getPublishedPosts().catch(() => []), getDesktopDownloads()])
+  const [posts, downloads, featured] = await Promise.all([
+    getPublishedPosts().catch(() => []), getDesktopDownloads(),
+    Promise.all(featuredSamples.map(([collection, slug]) => getCatalogSample(collection, slug).catch(() => null))),
+  ])
+  const featuredProjects = featured.flatMap(project => project ? [project] : [])
   const [leadPost, ...latestPosts] = posts.slice(0, 3)
   const release = downloads.find(item => item.id === 'windows-x64')
   return (
@@ -109,9 +113,9 @@ export default async function ChoronoLandingPage() {
         </div>
         <div className={styles.projects}>
           {featuredProjects.map(project => (
-            <Link key={project.slug} href={showcaseProjectHref(project)} className={styles.project}>
+            <Link key={project.path} href={project.path} className={styles.project}>
               <div className={styles.projectCover}>
-                <Image src={project.cover.src} alt={project.cover.alt} fill sizes="(min-width: 940px) 25vw, (min-width: 580px) 50vw, 94vw" />
+                <Image src={project.cover.src} unoptimized={project.cover.src.startsWith('https://')} alt={project.cover.alt} fill sizes="(min-width: 940px) 25vw, (min-width: 580px) 50vw, 94vw" />
               </div>
               <p className={styles.format}>{project.format}</p>
               <h3>{project.title} <ArrowUpRight size={17} aria-hidden="true" /></h3>

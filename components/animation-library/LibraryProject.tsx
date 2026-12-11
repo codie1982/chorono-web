@@ -52,7 +52,7 @@ function FilmPreview({ film }: { film: ShowcaseFilm }) {
   </figure>
 }
 
-export function LibraryProject({ project }: { project: Extract<ShowcaseProject, { kind: 'study' | 'video' | 'film' | 'storyboard' | 'concept' }> }) {
+export function LibraryProject({ project, lead }: { project: Extract<ShowcaseProject, { kind: 'study' | 'video' | 'film' | 'storyboard' | 'concept' }>; lead?: { title?: string; description?: string; format?: string } }) {
   const editorial = project.kind === 'film' ? exampleEditorial[project.slug] : undefined
   const crumbs = libraryProjectCrumbs(project)
   const back = showcaseCollectionHref(project.category)
@@ -60,8 +60,8 @@ export function LibraryProject({ project }: { project: Extract<ShowcaseProject, 
     <LibrarySchema items={crumbs} />
     <LibraryBreadcrumb items={crumbs} />
     <header className="al-gallery-lead">
-      <div className="al-format-row"><p className="cd-eyebrow">{editorial ? project.title : project.format}</p>{(project.kind === 'concept' || project.kind === 'storyboard') && <ComingSoon />}</div>
-      <h1>{editorial?.topic ?? project.title}</h1><p>{editorial?.description ?? project.description}</p>
+      <div className="al-format-row"><p className="cd-eyebrow">{editorial ? project.title : lead?.format ?? project.format}</p>{(project.kind === 'concept' || project.kind === 'storyboard') && <ComingSoon />}</div>
+      <h1>{lead?.title ?? editorial?.topic ?? project.title}</h1><p>{lead?.description ?? editorial?.description ?? project.description}</p>
       <Link className="al-button al-install" href="/docs/installation">Install Chorono</Link>
     </header>
     {project.kind === 'film' && <>
@@ -80,7 +80,7 @@ export function LibraryProject({ project }: { project: Extract<ShowcaseProject, 
     </div>}
     {project.kind === 'concept' && <div className="al-study-layout">
       <figure className="al-study-figure">
-        <Image src={project.cover.src} alt={project.cover.alt} width={1536} height={1024} priority sizes="(max-width: 760px) 90vw, 750px" />
+        <Image src={project.cover.src} unoptimized={project.cover.src.startsWith('https://')} alt={project.cover.alt} width={1536} height={1024} priority sizes="(max-width: 760px) 90vw, 750px" />
         <figcaption><span>Concept image</span><a href={project.cover.src}>View full-size image <ArrowUpRight size={15} aria-hidden="true" /></a></figcaption>
       </figure>
       <aside className="al-study-notes">

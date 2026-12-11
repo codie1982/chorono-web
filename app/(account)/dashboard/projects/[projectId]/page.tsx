@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft, ChevronRight, UploadCloud, Download, File, Folder, FolderOpen, Image, Pencil, Search, X } from 'lucide-react'
+import { HubAssetDownload } from '@/components/hub/HubAssetDownload'
 import { FavoriteButton, FolderActions, HubForm } from '@/components/hub/hub-mutations'
 import {
-  assetHref, filename, fileSize, folderName, modeLabels, parentFolder, projectHref,
+  assetHref, assetLimit, filename, fileSize, folderName, modeLabels, parentFolder, projectHref,
   type HubFolder, type HubProjectDetail,
 } from '@/lib/hub'
 import { readHub } from '@/lib/hub-server'
@@ -133,14 +134,14 @@ export default async function ProjectPage({ params, searchParams }: {
           <h2 id="hub-file-title">{filename(selectedAsset.path)}</h2>
           <Link className="hub-button hub-icon-button" href={projectHref(project.id, active)} aria-label="Close file details"><X size={19} /></Link>
         </div>
-        {selectedAsset.imageType
+        {selectedAsset.imageType && selectedAsset.size <= assetLimit
           // This resource requires the browser's Hub session and must not go through Next.js image optimization.
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={assetHref(project.id, selectedAsset.id, true)} alt={filename(selectedAsset.path)} />
           : <div className="hub-unavailable-preview"><File size={42} strokeWidth={1.25} /></div>}
         <dl><dt>Location</dt><dd>{selectedAsset.path}</dd><dt>Size</dt><dd>{fileSize(selectedAsset.size)}</dd>
           <dt>Added</dt><dd><time dateTime={selectedAsset.createdAt}>{new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(selectedAsset.createdAt))}</time></dd></dl>
-        <a href={assetHref(project.id, selectedAsset.id)} className="hub-button hub-primary"><Download size={17} />Download file</a>
+        <HubAssetDownload project={project.id} asset={selectedAsset} />
         <details key={selectedAsset.path} className="hub-folder-edit">
           <summary className="hub-button"><Pencil size={16} />Rename or move</summary>
           <HubForm key={selectedAsset.id + selectedAsset.path} kind="move" project={project} path={selectedAsset.path} folders={project.folders} />

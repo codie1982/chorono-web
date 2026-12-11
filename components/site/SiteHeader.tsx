@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Menu, ChevronDown, ArrowUpRight } from 'lucide-react'
 import { trackInstallClick } from '@/lib/analytics'
 import { DOWNLOAD_PATH, WINDOWS_INSTALL_PATH } from '@/lib/site'
@@ -27,11 +27,23 @@ export function SiteHeader() {
   const pathname = usePathname()
   const menu = useRef<HTMLDetailsElement>(null)
   useEffect(() => { if (menu.current) menu.current.open = false }, [pathname])
+  const [signedIn, setSignedIn] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/auth/session', { signal: controller.signal })
+      .then(response => response.json())
+      .then(result => setSignedIn(result.signedIn === true))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [pathname])
   const home = pathname === '/'
   const navigation = (home ? homeLinks : links).map(link => <Link key={link.href} href={link.href}
     aria-current={pathname === link.href ? 'page' : undefined}
     data-active={pathname === link.href || pathname.startsWith(link.href + '/') || undefined}
   >{link.label}</Link>)
+  const accountLinks = signedIn
+    ? <Link href="/dashboard" aria-current={pathname === '/dashboard' ? 'page' : undefined}>Dashboard</Link>
+    : <><a href="/sign-in">Sign in</a><a href="/register">Create account</a></>
   return <header className="site-header" data-site-header data-home={home || undefined}>
     <div className="site-header-inner">
       <Link className="site-brand" href="/" aria-label="Chorono home">
@@ -43,7 +55,7 @@ export function SiteHeader() {
           <span>CHORONO<small>ANIMATOR</small></span>
         </>}
       </Link>
-      <nav className="site-desktop-nav" aria-label="Main navigation">{navigation}</nav>
+      <nav className="site-desktop-nav" aria-label="Main navigation">{navigation}{accountLinks}</nav>
       <div className="site-header-actions">
         <GitHubStarButton />
         {home && <Link className="site-install" href={WINDOWS_INSTALL_PATH} aria-label="Install the free editor"
@@ -57,7 +69,7 @@ export function SiteHeader() {
           }
         }}>
           <summary aria-label="Menu"><Menu size={18} aria-hidden="true" /><span>Menu</span><ChevronDown size={14} aria-hidden="true" /></summary>
-          <nav aria-label="Mobile navigation" onClick={() => { if (menu.current) menu.current.open = false }}>{navigation}</nav>
+          <nav aria-label="Mobile navigation" onClick={() => { if (menu.current) menu.current.open = false }}>{navigation}{accountLinks}</nav>
         </details>
       </div>
     </div>

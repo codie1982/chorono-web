@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import { Menu, ChevronDown, ArrowUpRight } from 'lucide-react'
-import { trackAction } from '@/lib/analytics'
+import { trackInstallClick } from '@/lib/analytics'
+import { DOWNLOAD_PATH, WINDOWS_INSTALL_PATH } from '@/lib/site'
 import { GitHubStarButton } from './GitHubStarButton'
 
 const homeLinks = [
@@ -13,7 +14,7 @@ const homeLinks = [
 ] as const
 
 const links = [
-  { href: '/desktop', label: 'Download' },
+  { href: DOWNLOAD_PATH, label: 'Download' },
   ...homeLinks,
   { href: '/agent-skills', label: 'Agent Skills' },
   { href: '/blog', label: 'Blog' },
@@ -45,8 +46,8 @@ export function SiteHeader() {
       <nav className="site-desktop-nav" aria-label="Main navigation">{navigation}</nav>
       <div className="site-header-actions">
         <GitHubStarButton />
-        {home && <Link className="site-install" href="/desktop" aria-label="Install the free editor"
-          onClick={() => trackAction('editorSetup', 'header')}>
+        {home && <Link className="site-install" href={WINDOWS_INSTALL_PATH} aria-label="Install the free editor"
+          onClick={() => trackInstallClick('header', WINDOWS_INSTALL_PATH)}>
           <span>Install the free editor</span><span>Free editor</span><ArrowUpRight size={15} aria-hidden="true" />
         </Link>}
         <details ref={menu} className="site-mobile-navigation" onKeyDown={event => {

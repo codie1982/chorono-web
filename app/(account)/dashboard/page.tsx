@@ -36,7 +36,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Search
     return '/dashboard' + (query ? '?' + query : '')
   }
   const state = await readHub<HubProjectList>('projects?' + new URLSearchParams({ page: String(page), favorite: favorite ? '1' : '0' }))
-  if (state.status === 'signed-out') redirect('/sign-in')
+  if (state.status === 'signed-out') redirect('/login')
   if (state.status !== 'ready') return <section className="hub-error-panel" role="status">
     <h1>Projects are temporarily unavailable</h1><Link href="/dashboard" className="hub-button">Try again</Link>
   </section>

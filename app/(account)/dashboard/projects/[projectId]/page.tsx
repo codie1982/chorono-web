@@ -35,7 +35,7 @@ export default async function ProjectPage({ params, searchParams }: {
 }) {
   if (!/^[a-f0-9-]{36}$/i.test(params.projectId)) notFound()
   const state = await readHub<HubProjectDetail>('projects/' + params.projectId)
-  if (state.status === 'signed-out') redirect('/sign-in')
+  if (state.status === 'signed-out') redirect('/login')
   if (state.status === 'missing') notFound()
   if (state.status !== 'ready') return <section className="hub-error-panel" role="status">
     <h1>Project is temporarily unavailable</h1><Link href="/dashboard" className="hub-button">Back to projects</Link>

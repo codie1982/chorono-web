@@ -11,7 +11,7 @@ export const metadata = { title: 'Chorono Hub', robots: { index: false, follow: 
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const account = await readWebAccount()
-  if (account.kind === 'signed-out') redirect('/sign-in')
+  if (account.kind === 'signed-out') redirect('/login')
   if (account.kind !== 'signed-in') return <section className="account-panel">
     <h1>Chorono Hub</h1>
     <p role="status">Account services are temporarily unavailable.</p>

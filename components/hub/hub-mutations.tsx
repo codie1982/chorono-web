@@ -3,10 +3,9 @@
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { Plus, Star, Upload } from 'lucide-react'
-import { assetLimit, filename, folderName, modeLabels, parentFolder, projectHref, type HubFolder, type HubProject } from '@/lib/hub'
+import { assetLimit, filename, folderName, parentFolder, projectHref, type HubFolder, type HubProject } from '@/lib/hub'
 
-type Settings = { kind: 'create' }
-  | { kind: 'edit'; project: HubProject }
+type Settings = { kind: 'edit'; project: HubProject }
   | { kind: 'folder' | 'upload'; project: HubProject; folder: string }
   | { kind: 'move'; project: HubProject; path: string; folders: HubFolder[] }
 
@@ -16,8 +15,8 @@ export function HubForm(props: Settings) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const { kind } = props
-  const isProject = kind === 'create' || kind === 'edit'
-  const text = kind === 'create' ? 'Create project' : kind === 'edit' ? 'Save project' : kind === 'folder'
+  const isProject = kind === 'edit'
+  const text = kind === 'edit' ? 'Save project' : kind === 'folder'
     ? 'Create folder' : kind === 'upload' ? 'Upload file' : 'Save location'
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -26,9 +25,9 @@ export function HubForm(props: Settings) {
     const form = event.currentTarget
     const fields = new FormData(form)
     const name = String(fields.get('name') ?? '')
-    const project = props.kind === 'create' ? null : props.project
-    const revision = project?.revision
-    let href = '/api/hub/projects' + (project ? '/' + project.id : '')
+    const { project } = props
+    const { revision } = project
+    let href = '/api/hub/projects/' + project.id
     let method = 'POST'
     let contentType = 'application/json'
     let body: BodyInit
@@ -48,13 +47,9 @@ export function HubForm(props: Settings) {
       href += '/items'
       method = 'PATCH'
       body = JSON.stringify({ revision, name, path: props.path, parent: fields.get('parent') })
-    } else if (props.kind === 'edit') {
+    } else {
       method = 'PATCH'
       body = JSON.stringify({ revision, name, description: fields.get('description') })
-    } else {
-      const modes = fields.getAll('modes')
-      if (!modes.length) return setError('Choose at least one workspace.')
-      body = JSON.stringify({ name, modes, description: fields.get('description') })
     }
 
     setPending(true)
@@ -68,10 +63,6 @@ export function HubForm(props: Settings) {
       if (!response.ok) {
         setError(result?.message ?? (response.status === 413 ? 'The file is too large.' : 'This change could not be saved.'))
         if (response.status === 409) router.refresh()
-        return
-      }
-      if (props.kind === 'create') {
-        router.push(projectHref(result.data.id))
         return
       }
       setNotice(props.kind === 'upload' ? 'File uploaded.' : props.kind === 'folder' ? 'Folder created.' : 'Changes saved.')
@@ -100,12 +91,6 @@ export function HubForm(props: Settings) {
     {isProject && <label>Description <span className="hub-optional">Optional</span>
       <textarea name="description" rows={3} maxLength={500} defaultValue={props.kind === 'edit' ? props.project.description : ''} />
     </label>}
-    {props.kind === 'create' && <fieldset>
-      <legend>Workspaces</legend>
-      <div className="hub-mode-options">{Object.entries(modeLabels).map(([mode, label]) =>
-        <label key={mode}><input type="checkbox" name="modes" value={mode} defaultChecked={mode === '2d'} />{label}</label>,
-      )}</div>
-    </fieldset>}
     {props.kind === 'move' && <label>Destination folder
       <select name="parent" defaultValue={parentFolder(props.path)} required>
         {props.folders.filter(folder => folder.writable && folder.path !== props.path && !folder.path.startsWith(props.path + '/'))

@@ -7,7 +7,7 @@ type Context = { params: { resource: string[] } }
 const uuid = '[a-f0-9-]{36}'
 const rules = {
   GET: new RegExp('^projects/' + uuid + '/assets/' + uuid + '$', 'i'),
-  POST: new RegExp('^projects(?:/' + uuid + '/(?:folders|assets))?$', 'i'),
+  POST: new RegExp('^projects/' + uuid + '/(?:folders|assets)$', 'i'),
   PATCH: new RegExp('^projects/' + uuid + '(?:/items)?$', 'i'),
 }
 

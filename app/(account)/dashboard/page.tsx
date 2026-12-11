@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ArrowDownRight, ArrowRight, FolderOpen, Grid, LayoutList, Plus, Star } from 'lucide-react'
-import { FavoriteButton, HubForm } from '@/components/hub/hub-mutations'
+import { ArrowDownRight, ArrowRight, FolderOpen, Grid, LayoutList, Star } from 'lucide-react'
+import { FavoriteButton } from '@/components/hub/hub-mutations'
 import { fileSize, modeLabels, projectHref, type HubProjectList, type HubProject } from '@/lib/hub'
 import { readHub } from '@/lib/hub-server'
 
-type Search = { view?: string; layout?: string; page?: string; create?: string }
+type Search = { view?: string; layout?: string; page?: string }
 
 function ProjectTile({ project }: { project: HubProject }) {
   return <article className="hub-project-tile">
@@ -29,7 +29,6 @@ function ProjectTile({ project }: { project: HubProject }) {
 export default async function Dashboard({ searchParams }: { searchParams: Search }) {
   const favorite = searchParams.view === 'favorites'
   const list = searchParams.layout === 'list'
-  const create = searchParams.create === '1'
   const page = typeof searchParams.page === 'string' && /^[1-9]\d{0,3}$/.test(searchParams.page) ? Number(searchParams.page) : 1
   const url = (overrides: Record<string, string> = {}) => {
     const params = new URLSearchParams({ ...(favorite && { view: 'favorites' }), ...(list && { layout: 'list' }), ...overrides })
@@ -46,12 +45,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Search
     <header className="hub-heading">
       <div><h1>{favorite ? 'Favorites' : 'My projects'}</h1>
         <p>{favorite ? 'Keep your frequently used projects close.' : 'Organize your scenes, media, and project files in one place.'}</p></div>
-      {!create && (state.data.items.length > 0 || favorite || page > 1) && <Link className="hub-button hub-primary" href={url({ create: '1' })}><Plus size={18} />New project</Link>}
     </header>
-    {create && <section className="hub-create">
-      <div><h2>New project</h2><Link href={url()}>Cancel</Link></div>
-      <HubForm kind="create" />
-    </section>}
     {state.data.items.length > 0 ? <>
       <div className="hub-project-toolbar">
         <nav aria-label="Project filters"><Link href="/dashboard" aria-current={!favorite ? 'page' : undefined}>All projects</Link>
@@ -62,15 +56,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Search
         </nav>
       </div>
       <div className={'hub-tiles' + (list ? ' hub-tiles-list' : '')}>{state.data.items.map(project => <ProjectTile key={project.id} project={project} />)}</div>
-    </> : !create && <section className="hub-empty hub-project-empty">
+    </> : <section className="hub-empty hub-project-empty">
       <div>
         <span className="hub-empty-icon">{favorite ? <Star size={22} /> : <FolderOpen size={23} />}</span>
-        <h2>{favorite ? 'No favorites yet' : page > 1 ? 'No projects on this page' : 'A workspace for your first project'}</h2>
+        <h2>{favorite ? 'No favorites yet' : page > 1 ? 'No projects on this page' : 'No synced projects yet'}</h2>
         <p>{favorite ? 'Star a project to find it here whenever you need it.'
           : page > 1 ? 'Return to the project list to open a workspace.'
-          : 'Create a project, then add reference images, models, and other files to its folders.'}</p>
-        <Link href={favorite || page > 1 ? '/dashboard' : url({ create: '1' })} className="hub-button hub-primary">
-          {favorite || page > 1 ? 'Browse projects' : 'Create a project'} <ArrowRight size={17} />
+          : 'Projects appear here after they sync from Chorono Editor. Open a synced project to browse its folders or upload a file.'}</p>
+        <Link href={favorite || page > 1 ? '/dashboard' : '/desktop'} className="hub-button hub-primary">
+          {favorite || page > 1 ? 'Browse projects' : 'Get Chorono Editor'} <ArrowRight size={17} />
         </Link>
       </div>
       <div className="hub-empty-art" aria-hidden="true">

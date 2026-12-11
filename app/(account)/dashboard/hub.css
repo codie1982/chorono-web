@@ -155,13 +155,10 @@ body:has(.hub) :is(.site-header, .site-footer, [data-site-community]) { display:
 .hub-tiles-list .hub-tile-cover svg { width: 24px; height: 24px; }
 .hub-pagination { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 
-.hub-create, .hub-error-panel { max-width: 35rem; margin: 0 0 28px; padding: 20px; border: 1px solid var(--hub-edge); border-radius: 9px; background: var(--hub-panel); }
-.hub-create > div { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 12px; }
-.hub-create > div a { padding: 7px; color: var(--hub-muted); }
-.hub-create h2 { font-size: 1.25rem; }
+.hub-error-panel { max-width: 35rem; margin: 0 0 28px; padding: 20px; border: 1px solid var(--hub-edge); border-radius: 9px; background: var(--hub-panel); }
 .hub-error-panel h1 { margin-bottom: 12px; font-size: 1.5rem; }
 .hub-form { display: grid; gap: 12px; }
-.hub-form label, .hub-form legend { color: var(--hub-ink); font-size: .84rem; font-weight: 630; }
+.hub-form label { color: var(--hub-ink); font-size: .84rem; font-weight: 630; }
 .hub-form label { display: grid; gap: 5px; min-width: 0; }
 .hub-form label small, .hub-optional { color: var(--hub-muted); font-weight: 400; }
 .hub-form :is(input:not([type="checkbox"]), textarea, select), .hub-search input[type="search"] {
@@ -174,10 +171,6 @@ body:has(.hub) :is(.site-header, .site-footer, [data-site-community]) { display:
   border-radius: 6px;
   padding: 8px 10px;
 }
-.hub-form input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--hub-accent); }
-.hub-form fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
-.hub-mode-options { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.hub-mode-options label { display: flex; align-items: center; gap: 4px; min-height: 44px; }
 .hub .hub-error { color: var(--hub-warning); font-size: .85rem; }
 .hub-disclosures details { position: relative; }
 .hub-popover { padding: 14px; margin-top: 6px; border: 1px solid var(--hub-edge); border-radius: 9px; background: var(--hub-raised); width: min(18.5rem, calc(100vw - 40px)); }

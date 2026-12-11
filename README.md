@@ -27,7 +27,7 @@ npm start
 
 ## Public pages and SEO
 
-The canonical site is `https://www.chorono.com/`. The homepage focuses on the animation editor and creation with AI agents. `/getting-started` and `/agent-skills` explain installation, MCP connection and editable animation workflows.
+The canonical site is `https://www.chorono.com/`. The homepage introduces Chorono Editor for desktop. `/getting-started` and `/agent-skills` explain installation, MCP connection and editable animation workflows.
 
 - `lib/site.ts` centralizes the site identity, canonical URLs, Open Graph/Twitter cards and page-specific JSON-LD. See the [JSON-LD field map](docs/structured-data.md) for entities, fields and relationships.
 - `app/robots.ts` serves `/robots.txt`; `app/sitemap.ts` lists the public editor, setup, blog, example and animation fundamentals pages.
@@ -61,9 +61,9 @@ The existing GitHub button is visible on mobile and labeled “Star on GitHub”
 
 Validation: `npm test` (4 passing), `npm run build`, browser width checks at 320/375/390/768/1440px, and visual inspection of the 320px hero and 390px runtime cards. Getting started, agent skills, blog, text animation and animation easing were also checked at 390px. The production site requires deployment of these changes.
 
-## Landing page copy consistency
+## Desktop app release
 
-The hero states that Chorono is installed on the visitor’s computer and opened in a browser. Its installation CTA continues to use `/getting-started` and records `editor_setup_click` with the hero placement. Runtime/Android integration examples and editor feature cards have separate sections; editor features do not imply SDK support. The Android dependency example consistently names `app/build.gradle.kts` and identifies Kotlin DSL. These copy changes do not change installation behavior or SDK compatibility.
+The download page is `/download`. Chorono Server supplies the stable Windows and Ubuntu packages and their CMS release notes path. The original Early Access packages cover platforms that have no CMS package. The source installation and agent setup steps are under `/getting-started`.
 
 
 ## English docs and animation library

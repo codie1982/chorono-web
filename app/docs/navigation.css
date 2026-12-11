@@ -54,25 +54,8 @@
 .cd-category-grid p { margin: 0; color: var(--cd-muted); font-size: 13px; line-height: 1.8; }
 .cd-hub-guides { scroll-margin-top: 105px; }
 .cd-hub-guides > h2 { font-size: 20px; font-weight: 600; }
-.cd-top-nav { gap: 22px; margin-left: 0; }
-@media (max-width: 1280px) {
-  .cd-top-nav { gap: 16px; }
-  .cd-search-trigger { width: 180px; }
-  .cd-search-trigger > span { font-size: 0; }
-  .cd-search-trigger > span::after { content: 'Search docs'; font-size: 12px; }
-}
-@media (min-width: 901px) and (max-width: 1120px) {
-  .cd-toolbar-inner { gap: 16px; }
-  .cd-top-nav a:last-child { display: flex; }
-  .cd-search-trigger { width: 44px; justify-content: center; }
-  .cd-search-trigger > span, .cd-search-trigger kbd { display: none; }
-}
 @media (max-width: 720px) {
   .cd-category-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 900px) {
-  .cd-search-trigger { width: 44px; padding: 0; justify-content: center; }
-  .cd-search-trigger > span, .cd-search-trigger kbd { display: none; }
 }
 
 /* Nested article groups reuse the existing link styles and 44px touch targets. */

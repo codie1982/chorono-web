@@ -7,15 +7,18 @@ export const REPOSITORY_URL = 'https://github.com/codie1982/chorono-editor'
 export const RUNTIME_URL = 'https://www.npmjs.com/package/@chorono/runtime'
 export const RUNTIME_REPOSITORY_URL = 'https://github.com/codie1982/chorono-runtime'
 export const GUIDE_AUTHOR = { name: 'Chorono ekibi', url: `${SITE_URL}/#team` }
-export const SITE_TITLE = 'Chorono | Free, Open-Source 2D Animation Editor'
-export const SITE_DESCRIPTION = 'Create editable 2D animations with Chorono’s free, open-source editor. Use keyframes and timelines, or connect Claude and Codex through MCP to build from prompts.'
+export const STUDIO_LABEL = '2D & 3D Animation Studio'
+export const DOWNLOAD_PATH = '/download'
+export const WINDOWS_INSTALL_PATH = DOWNLOAD_PATH + '?start=windows'
+export const SITE_TITLE = `Chorono | ${STUDIO_LABEL}`
+export const SITE_DESCRIPTION = 'Chorono is a free, open-source desktop animation studio for 2D motion graphics and 3D modeling, animation and rendering in the same project.'
 export const THEME_COLOR = '#B55233'
 
 export function pageMetadata(title: string, description: string, path = '/', cover?: { image: string; imageAlt: string; imageWidth?: number; imageHeight?: number }): Metadata {
   const url = new URL(path, SITE_URL).href
   const guide = cover ?? (path === '/getting-started' || path === '/agent-skills' ? SITE_PAGES[path] : undefined)
   const image = `${SITE_URL}${guide?.image ?? '/opengraph-image.png'}`
-  const imageAlt = guide?.imageAlt ?? 'Chorono: create editable 2D animations with your AI agent'
+  const imageAlt = guide?.imageAlt ?? `Chorono ${STUDIO_LABEL}`
   return {
     title,
     description,
@@ -47,7 +50,7 @@ export function editorialSiteEntities() {
 export const SITE_PAGES = {
   '/': {
     title: SITE_TITLE,
-    headline: 'Create editable 2D animations.',
+    headline: STUDIO_LABEL,
     description: SITE_DESCRIPTION,
   },
   '/getting-started': {
@@ -64,8 +67,8 @@ export const SITE_PAGES = {
   '/agent-skills': {
     title: 'Animation Skills for Claude Code & Codex | Chorono',
     headline: 'Animation skills for Claude Code and Codex',
-    description: 'Install Chorono animation skills for Claude Code and Codex. Create editable text animation and 2D motion graphics from prompts, and download a real project.',
-    intro: 'Use the chorono-setup and chorono agent skills to create editable text animation and 2D motion graphics from a prompt. Claude Code or Codex works in a real Chorono editor, where you can inspect and change the layers and keyframes.',
+    description: 'Install Chorono skills for Claude Code and Codex. Connect the desktop studio through MCP and work on editable 2D animations and supported 3D scenes.',
+    intro: 'Connect Claude Code or Codex to the Chorono desktop studio. Use chorono-setup to get connected, then use chorono to create and refine editable 2D animation or work with the 3D tools exposed by your editor.',
     breadcrumb: 'Agent skills',
     image: '/guides/agent-skills.png',
     imageAlt: 'Chorono agent workflow: use chorono-setup, create with chorono, then save an editable project.',
@@ -131,7 +134,7 @@ export function pageStructuredData(path: PagePath) {
         contentUrl: `${SITE_URL}/opengraph-image.png`,
         width: 1200,
         height: 630,
-        caption: 'Chorono: create editable 2D animations with your AI agent',
+        caption: `Chorono ${STUDIO_LABEL}`,
         encodingFormat: 'image/png',
       },
       ...(guide ? [{
@@ -147,20 +150,20 @@ export function pageStructuredData(path: PagePath) {
       {
         '@type': 'SoftwareApplication',
         '@id': entityIds.software,
-        name: 'Chorono Animator',
-        alternateName: 'Chorono',
+        name: 'Chorono Editor',
+        alternateName: STUDIO_LABEL,
         url: `${SITE_URL}/`,
         description: SITE_DESCRIPTION,
         applicationCategory: 'MultimediaApplication',
-        operatingSystem: 'Windows, macOS, Linux',
+        operatingSystem: 'Windows x64, Ubuntu x64',
         image: { '@id': entityIds.image },
         isAccessibleForFree: true,
         license: `${REPOSITORY_URL}/blob/main/LICENSE`,
         sameAs: REPOSITORY_URL,
-        installUrl: `${SITE_URL}/getting-started`,
+        installUrl: `${SITE_URL}${DOWNLOAD_PATH}`,
         softwareHelp: { '@type': 'CreativeWork', url: `${SITE_URL}/getting-started` },
         offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', url: REPOSITORY_URL },
-        featureList: ['Editable 2D animation', 'Timelines and keyframes', 'Particle effects', 'MCP connection for AI agents', 'Preview and portable project saving'],
+        featureList: ['Editable 2D animation', 'Timelines and keyframes', '3D modeling', 'Particle simulation and bake', 'Integrated rendering', 'MCP connection for AI agents', 'Local folder projects'],
       },
       ...(!guide ? [{
         '@type': 'SoftwareApplication',

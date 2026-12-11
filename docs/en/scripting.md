@@ -99,6 +99,8 @@ See the [domain API reference and complete path-emitter example](../../skills/ch
 
 `scene.addParam`, `scene.addTrigger`, `scene.wire`, `scene.addBinding` and `scene.addStateMachine` define interactions. Read existing definitions before editing them. `scene.stateMachine(id)` opens an existing machine. Machine handles expose detached `data`, metadata/state/transition editing and `setInitial`. Scene entity commands update/remove parameters, triggers, wires and bindings. Consult `chorono://scripting` for exact signatures.
 
+In v0.6.0, call `scene.wireParameters(layerId?)` to discover typed source and target references before calling `scene.wire`. It reads the same catalogue as MCP’s `list_wire_parameters`. [Wire discovery and QuickJS example](editor-state-machines-wires.md#discover-channels-with-mcp-and-sceneapi)
+
 Dispatch runtime events and parameter overrides with `control_runtime`, then inspect `get_runtime` and live previews. Authoring scripts do not provide `scene.on`, `scene.update`, asynchronous event listeners, macro recording or per-frame callbacks.
 
 ## Audio and files

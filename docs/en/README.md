@@ -1,10 +1,11 @@
 # Chorono documentation
 
-Create editable 2D animations with Chorono, a free, open-source animation editor that runs locally in your browser. Work with layers, keyframes and timelines, or connect Claude Code or Codex through MCP to create and revise the same scene.
+Create editable 2D animations and 3D scenes in Chorono Editor. Use layers, keyframes and timelines, or connect Claude Code or Codex through MCP to create and revise the same scene.
 
 ## Start here
 
-- [Install Chorono](installation.md): prepare the local editor and check that it starts correctly.
+- [Chorono Editor for desktop](/desktop) shows package availability. [Desktop projects](editor-desktop.md) explains how to open, save and render a folder project.
+- [Install Chorono from source](installation.md) to run the editor in a local browser session.
 - [Create your first animation](getting-started.md): open an editable example, change the text and save your own version.
 - [Connect an AI agent](installation.md#2-start-and-connect): connect a browser editor to Claude Code or Codex.
 - [Install animation skills](agent-skills.md): understand the setup and authoring skills and keep them updated.
@@ -29,6 +30,8 @@ Use the live [keyframe animation guide](https://www.chorono.com/keyframe-animati
 
 | Guide | What you will learn |
 | --- | --- |
+| [3D workspaces](editor-3d.md) | Model, edit UVs and textures, set up a rig, simulate particles, render and export GLB. |
+| [3D Simulation Helpers](editor-3d-helpers.md) | Place emitters and colliders, inspect particle hits and bake playback. |
 | [Layers](layers.md) | Organize the objects that make up a scene. |
 | [Timeline](editor-timeline.md) | Work with animation tracks, keyframes and timing. |
 | [Particle effects](particle-effects.md) | Configure emitters and particle behavior. |
@@ -48,4 +51,4 @@ MCP connects the agent to a running editor. A skill supplies instructions. Insta
 
 Explore [text animation](https://www.chorono.com/text-animation), [kinetic typography](https://www.chorono.com/kinetic-typography) and [motion graphics projects](https://www.chorono.com/motion-graphics-software). Each guide shows an editable project you can inspect and download.
 
-For software changes, read the release notes for [0.4.0](../releases/v0.4.0.md), [0.3.0](../releases/v0.3.0.md) and [0.2.0](../releases/v0.2.0.md), or see the [changelog](../../CHANGELOG.md).
+For software changes, read the release notes for [0.6.0](../releases/v0.6.0.md), [0.4.0](../releases/v0.4.0.md), [0.3.0](../releases/v0.3.0.md) and [0.2.0](../releases/v0.2.0.md), or see the [changelog](../../CHANGELOG.md).

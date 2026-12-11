@@ -131,6 +131,7 @@ export function documentationHeadingIds() {
  * default safe URL policy; this function never enables raw HTML.
  */
 export function resolveDocumentationLink(href: string, source: string): string {
+  if (href === '/download' || href === '/desktop') return '/download'
   if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) return href
   const resolved = new URL(href, `https://documentation.invalid/${source}`)
   const path = decodeURIComponent(resolved.pathname.slice(1))

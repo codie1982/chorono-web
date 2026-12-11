@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState } from "react";
+import Link from 'next/link';
 import HeroCharacters from '@/components/hero/HeroCharacters';
 import HeroProjectBridge from '@/components/hero/HeroProjectBridge';
 import ProductModes from '@/components/ProductModes';
 import { useHeroCrew } from '@/components/hero/useHeroCrew';
-import { useInstallInvitation } from '@/components/community/Community';
-import { RUNTIME_URL, RUNTIME_REPOSITORY_URL } from '@/lib/site';
+import { DOWNLOAD_PATH, RUNTIME_URL, RUNTIME_REPOSITORY_URL, WINDOWS_INSTALL_PATH } from '@/lib/site';
+import type { DesktopDownload } from '@/lib/desktop-downloads';
 import { USE_CASES } from '@/lib/use-cases';
 import { ANIMATION_EXAMPLES } from '@/lib/animation-example';
 import {
@@ -17,7 +18,7 @@ import {
   CheckCircle2,
   Code2,
   Copy,
-  Github,
+  Download,
   Layers,
   Play,
   Smartphone,
@@ -26,11 +27,11 @@ import {
 } from "lucide-react";
 import {
   trackCodeCopy,
-  trackAction
+  trackAction,
+  trackInstallClick,
 } from "@/lib/analytics";
 
 const LINKS = {
-  docs: "/getting-started",
   examples: "/animations",
   androidImplementation: "https://github.com/codie1982/chorono-android-sdk",
 };
@@ -99,14 +100,15 @@ function FeatureCard({ icon: Icon, title, text, link }: FeatureCardProps) {
       </div>
       <h3 className="text-base font-semibold text-[#211612]">{title}</h3>
       <p className="mt-2 text-sm leading-6 text-[#6d5a52]">{text}</p>
-      {link && <a className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#8F3D27] hover:underline" href={link.href}>{link.label} <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>}
+      {link && <a className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#8F3D27] hover:underline" href={link.href}
+        onClick={() => trackAction('contentOpen', 'editor_features', { type: link.href === '/agent-skills' ? 'agent_skills' : 'documentation', id: link.href.slice(1), path: link.href })}>{link.label} <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>}
     </div>
   );
 }
 
-export default function ChoronoLandingPage() {
+export default function ChoronoLandingPage({ release }: { release?: Pick<DesktopDownload, 'version' | 'releaseNotesPath'> }) {
   const crew = useHeroCrew();
-  const inviteToCommunity = useInstallInvitation();
+  const notes = release?.releaseNotesPath;
   return (
     <main className="min-h-screen bg-[#f7f1ed] text-[#211612]">
       <section ref={crew.section} className="relative overflow-hidden bg-[#120D0B] text-white">
@@ -115,51 +117,63 @@ export default function ChoronoLandingPage() {
         <div className="relative mx-auto max-w-7xl px-6 py-6">
 
 
-          <div className="grid items-center gap-12 pb-12 pt-20 lg:grid-cols-[0.9fr_1.35fr] lg:pb-16 lg:pt-24">
+          <div className="grid items-center gap-12 pb-12 pt-8 sm:pt-14 lg:grid-cols-[0.95fr_1.2fr] lg:pb-16 lg:pt-20">
             <div>
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-zinc-300 backdrop-blur">
                 <Zap className="h-4 w-4 text-[#ffb397]" />
-                Free and open-source animation editor
+                Free and open source
               </div>
 
               <h1 className="max-w-xl text-[clamp(2.25rem,12vw,3rem)] font-black leading-[0.98] tracking-tight md:text-6xl">
-                Create editable
-                <span className="block text-[#d96f45]">2D animations.</span>
+                2D &amp; 3D
+                <span className="block text-[#e58964]"> Animation Studio</span>
               </h1>
 
               <p className="mt-6 max-w-lg text-base leading-8 text-zinc-400">
-                Install Chorono on your computer, then open the free, open-source editor in your browser. Create with timelines, keyframes and particles, or connect Claude or Codex through MCP to create, preview and save editable projects.
+                Animate editable text and shapes, model and animate in 3D, and render from the same desktop project.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href={LINKS.docs}
-                  aria-haspopup="dialog"
+                <Link
+                  href={WINDOWS_INSTALL_PATH}
                   {...crew.cta('install')}
-                  onClick={event => {
-                    trackAction('editorSetup', 'hero');
-                    if (inviteToCommunity(event, LINKS.docs)) crew.trigger('celebrate');
-                    else crew.navigate(event, 'celebrate');
+                  onClick={() => {
+                    trackInstallClick('hero', WINDOWS_INSTALL_PATH, release?.version);
+                    crew.trigger('celebrate');
                   }}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B55233] px-6 py-3 text-sm font-semibold text-white shadow-[0_18px_50px_rgba(181,82,51,0.35)] transition hover:bg-[#8F3D27]"
+                  className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-xl bg-[#ffab80] px-4 py-2.5 text-sm font-bold text-[#211612] transition hover:bg-[#ffc5aa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffb397]"
                 >
-                  <Github className="h-4 w-4" />
+                  <Download className="h-4 w-4" aria-hidden="true" />
                   Install the free editor
-                </a>
+                  {release && <span className="ml-1 rounded-md bg-[#211612] px-2 py-1 text-xs text-white">v{release.version}</span>}
+                </Link>
                 <a
-                  href={LINKS.examples}
+                  href={notes ?? LINKS.examples}
                   {...crew.cta('skills')}
-                  onClick={event => { trackAction('animationExamples', 'hero'); crew.navigate(event, 'highfive'); }}
+                  onClick={event => {
+                    if (notes && release) trackAction('contentOpen', 'hero', { type: 'release', id: release.version, path: notes });
+                    else trackAction('animationExamples', 'hero', { type: 'animation', id: 'animations', path: LINKS.examples });
+                    crew.navigate(event, 'highfive');
+                  }}
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/10"
                 >
                   <BookOpen className="h-4 w-4" />
-                  Explore animations
+                  {notes ? 'What’s new' : 'Explore animations'}
                 </a>
               </div>
+              <p className="mt-3 text-sm text-[#ead3c7]">
+                Starts the Windows download. <a href={DOWNLOAD_PATH} className="font-semibold underline underline-offset-4"
+                  onClick={() => trackAction('contentOpen', 'hero', { type: 'download', id: 'platforms', path: DOWNLOAD_PATH })}>Other platforms</a>
+              </p>
 
               <a href="#product-modes" className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#f2c6b7] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
-                Browse product modes <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                Explore the studio <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </a>
+              {notes && <a href={LINKS.examples}
+                onClick={event => { trackAction('animationExamples', 'hero', { type: 'animation', id: 'animations', path: LINKS.examples }); crew.navigate(event, 'highfive'); }}
+                className="ml-4 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#f2c6b7] underline-offset-4 hover:underline">
+                Explore animations <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>}
 
               <div className="mt-5 grid grid-cols-2 gap-4 text-sm text-zinc-400 sm:grid-cols-4">
                 {['Free & Open Source', 'Editable Projects', 'Agent Control', 'Local Setup'].map((item) => (
@@ -273,28 +287,32 @@ root.addView(view)`}</CodeBlock>
 
       <section aria-labelledby="examples-heading" className="mx-auto max-w-7xl px-6 pb-14 pt-2">
         <div className="mb-6"><p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#8F3D27]">Real scenes. Editable source.</p><h2 id="examples-heading" className="text-3xl font-bold tracking-tight">See the motion. Open the project.</h2><p className="mt-3 max-w-2xl leading-7 text-[#6d5a52]">Explore a process graphic, a readable title and a kinetic typography study. Each includes playback, timing notes and a project you can download.</p></div>
-        <div className="grid gap-5 md:grid-cols-3">{Object.entries(USE_CASES).map(([href, item]) => <a key={href} href={href} className="group overflow-hidden rounded-2xl border border-[#e7d8cf] bg-white hover:border-[#B55233]"><img src={`/examples/${item.exampleId}.png`} alt={ANIMATION_EXAMPLES[item.exampleId].alt} width={1200} height={675} loading="lazy" className="aspect-video w-full object-cover" /><div className="p-6"><h3 className="text-xl font-bold">{item.label}</h3><p className="mt-3 text-sm leading-7 text-[#6d5a52]">{item.description}</p><span className="mt-5 block text-sm font-semibold text-[#8F3D27]">Explore the example →</span></div></a>)}</div>
+        <div className="grid gap-5 md:grid-cols-3">{Object.entries(USE_CASES).map(([href, item]) => <a key={href} href={href}
+          onClick={() => trackAction('contentOpen', 'featured_examples', { type: 'animation', id: item.exampleId, path: href })}
+          className="group overflow-hidden rounded-2xl border border-[#e7d8cf] bg-white hover:border-[#B55233]"><img src={`/examples/${item.exampleId}.png`} alt={ANIMATION_EXAMPLES[item.exampleId].alt} width={1200} height={675} loading="lazy" className="aspect-video w-full object-cover" /><div className="p-6"><h3 className="text-xl font-bold">{item.label}</h3><p className="mt-3 text-sm leading-7 text-[#6d5a52]">{item.description}</p><span className="mt-5 block text-sm font-semibold text-[#8F3D27]">Explore the example →</span></div></a>)}</div>
       </section>
 
       <section aria-labelledby="fundamentals-heading" className="mx-auto max-w-7xl px-6 pb-14 pt-2">
         <div className="mb-6"><p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#8F3D27]">Learn by inspecting</p><h2 id="fundamentals-heading" className="text-3xl font-bold tracking-tight">Understand the movement.</h2><p className="mt-3 max-w-2xl leading-7 text-[#6d5a52]">Read real keyframe values and compare easing curves before you change the scene.</p></div>
         <div className="grid gap-5 md:grid-cols-2">
-          <a href="/keyframe-animation" className="rounded-2xl border border-[#e7d8cf] bg-white p-6 hover:border-[#B55233]"><h3 className="text-xl font-bold">Keyframe animation, explained</h3><p className="mt-3 text-sm leading-7 text-[#6d5a52]">Follow position, opacity and timing in a working title card. Download its project and try a focused revision.</p><span className="mt-5 block text-sm font-semibold text-[#8F3D27]">Read the keyframe guide →</span></a>
-          <a href="/animation-easing" className="rounded-2xl border border-[#e7d8cf] bg-white p-6 hover:border-[#B55233]"><h3 className="text-xl font-bold">Animation easing, compared</h3><p className="mt-3 text-sm leading-7 text-[#6d5a52]">Scrub four curves at the same moment to see how acceleration changes the feeling of a movement.</p><span className="mt-5 block text-sm font-semibold text-[#8F3D27]">Compare the easing curves →</span></a>
+          <a href="/keyframe-animation" onClick={() => trackAction('contentOpen', 'fundamentals', { type: 'guide', id: 'keyframe-animation', path: '/keyframe-animation' })} className="rounded-2xl border border-[#e7d8cf] bg-white p-6 hover:border-[#B55233]"><h3 className="text-xl font-bold">Keyframe animation, explained</h3><p className="mt-3 text-sm leading-7 text-[#6d5a52]">Follow position, opacity and timing in a working title card. Download its project and try a focused revision.</p><span className="mt-5 block text-sm font-semibold text-[#8F3D27]">Read the keyframe guide →</span></a>
+          <a href="/animation-easing" onClick={() => trackAction('contentOpen', 'fundamentals', { type: 'guide', id: 'animation-easing', path: '/animation-easing' })} className="rounded-2xl border border-[#e7d8cf] bg-white p-6 hover:border-[#B55233]"><h3 className="text-xl font-bold">Animation easing, compared</h3><p className="mt-3 text-sm leading-7 text-[#6d5a52]">Scrub four curves at the same moment to see how acceleration changes the feeling of a movement.</p><span className="mt-5 block text-sm font-semibold text-[#8F3D27]">Compare the easing curves →</span></a>
         </div>
       </section>
 
       <section aria-labelledby="blog-heading" className="mx-auto max-w-7xl px-6 pb-14 pt-2">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div><p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#8F3D27]">From the Chorono blog</p><h2 id="blog-heading" className="text-3xl font-bold tracking-tight">Start with a prompt.</h2></div>
-          <a href="/blog" className="text-sm font-semibold text-[#8F3D27] hover:underline">All animation guides →</a>
+          <a href="/blog" onClick={() => trackAction('contentOpen', 'blog', { type: 'blog', id: 'blog', path: '/blog' })} className="text-sm font-semibold text-[#8F3D27] hover:underline">All animation guides →</a>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {[
             { href: '/blog/make-animations-with-claude', label: 'Claude Code', title: 'Make animations with Claude', text: 'Install Chorono, connect MCP and create your first editable title card.' },
             { href: '/blog/make-animations-with-codex', label: 'Codex', title: 'Animate with Codex', text: 'Set up the editor and turn a clear brief into editable layers and keyframes.' },
             { href: '/blog/animation-prompts-for-claude-and-codex', label: 'Prompt recipes', title: 'Six prompts to try', text: 'Title cards, loading loops, wordmark reveals and focused revisions.' },
-          ].map(post => <a key={post.href} href={post.href} className="rounded-2xl border border-[#e7d8cf] bg-white p-6 hover:border-[#B55233]"><span className="text-xs font-semibold uppercase tracking-wider text-[#8F3D27]">{post.label}</span><h3 className="mt-3 text-xl font-bold">{post.title}</h3><p className="mt-3 text-sm leading-7 text-[#6d5a52]">{post.text}</p><span className="mt-5 block text-sm font-semibold text-[#8F3D27]">Read the guide →</span></a>)}
+          ].map(post => <a key={post.href} href={post.href}
+            onClick={() => trackAction('contentOpen', 'blog', { type: 'blog', id: post.href.slice('/blog/'.length), path: post.href })}
+            className="rounded-2xl border border-[#e7d8cf] bg-white p-6 hover:border-[#B55233]"><span className="text-xs font-semibold uppercase tracking-wider text-[#8F3D27]">{post.label}</span><h3 className="mt-3 text-xl font-bold">{post.title}</h3><p className="mt-3 text-sm leading-7 text-[#6d5a52]">{post.text}</p><span className="mt-5 block text-sm font-semibold text-[#8F3D27]">Read the guide →</span></a>)}
         </div>
       </section>
 

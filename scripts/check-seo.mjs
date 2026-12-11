@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 
 const origin = (process.argv[2] ?? 'http://127.0.0.1:3000').replace(/\/$/, '')
 const canonicalOrigin = 'https://www.chorono.com'
-const blogSlugs = ['free-2d-animation-software', 'ai-animation-generator-manual-editing', 'codex-animation-preserve-manual-edits', 'make-animations-with-claude', 'make-animations-with-codex', 'animation-prompts-for-claude-and-codex', 'progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation']
+const studioBlogSlugs = ['chorono-0-6-0-2d-3d-animation-studio', 'animate-3d-object-in-2d-composition']
+const blogSlugs = [...studioBlogSlugs, 'free-2d-animation-software', 'ai-animation-generator-manual-editing', 'codex-animation-preserve-manual-edits', 'make-animations-with-claude', 'make-animations-with-codex', 'animation-prompts-for-claude-and-codex', 'progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation']
 const blogImages = {
+  'chorono-0-6-0-2d-3d-animation-studio': { src: '/docs/screenshots/v060-3d-modeling.jpg', sizes: '1440x900' },
+  'animate-3d-object-in-2d-composition': { src: '/docs/screenshots/v060-2d-viewports.jpg', sizes: '1440x630' },
   'free-2d-animation-software': { src: '/examples/first-animation.png', sizes: '1280x720' },
   'ai-animation-generator-manual-editing': { src: '/examples/first-animation.png', sizes: '1280x720' },
   'codex-animation-preserve-manual-edits': { src: '/examples/codex-loading-loop.png', sizes: '1024x768' },
@@ -46,9 +49,10 @@ function checkSiteShell(html, path) {
   assert.equal([...html.matchAll(/<header\b[^>]*data-site-header\b/g)].length, 1, `${path}: one shared header`)
   assert.equal([...html.matchAll(/<main\b/g)].length, 1, `${path}: one main landmark`)
   const navigation = html.match(/<nav\b[^>]*aria-label="Main navigation"[^>]*>(.*?)<\/nav>/s)?.[1] ?? ''
-  for (const [target, label] of [['/animations', 'Animations'], ['/agent-skills', 'Agent Skills'], ['/docs', 'Docs']]) {
-    assert.ok(new RegExp(`<a\\b[^>]*href="${target}"[^>]*>${label}</a>`).test(navigation), `${path}: missing ${label} in the main navigation`)
+  for (const target of ['/download', '/motion-graphics-software', '/3d-animation-software', '/animations', '/agent-skills', '/docs', '/blog']) {
+    assert.ok(navigation.includes(`href="${target}"`), `${path}: missing ${target} in the main navigation`)
   }
+  assert.ok(!html.includes('aria-label="Chorono community"'), `${path}: community banner is absent`)
   const footers = [...html.matchAll(/<footer\b[^>]*data-site-footer\b[^>]*>(.*?)<\/footer>/gs)]
   assert.equal(footers.length, 1, `${path}: one shared footer`)
   assert.ok(footers[0][1].includes('id="footer-animation-library"'), `${path}: dedicated animation library section`)
@@ -60,7 +64,7 @@ for (const path of pages) {
   checkSiteShell(html, path)
   if (path === '/') {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? ''
-    for (const target of ['/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
+    for (const target of ['/download', '/download?start=windows', '/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
     assert.ok(main.includes('href="#product-modes"'), 'The homepage hero links directly to the product cards')
     const products = main.match(/<section\b[^>]*id="product-modes"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
     for (const target of Object.keys(productModeTitles)) assert.ok(products.includes(`href="${target}"`), `Product card links to ${target}`)
@@ -161,7 +165,11 @@ for (const path of pages) {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1]
     assert.deepEqual(article.articleSection, articleSectionHeadings(main, path), `${path}: structured data matches article headings`)
     if (isPost) {
-      assert.match(article.datePublished, blogImages[path.slice('/blog/'.length)] ? /^2026-11-19T\d{2}:\d{2}:\d{2}Z$/ : ['/blog/progress-bar-and-success-animation', '/blog/heart-like-and-hamburger-menu-animation'].includes(path) ? /^2026-11-08T\d{2}:\d{2}:\d{2}Z$/ : /^2026-11-04T\d{2}:\d{2}:\d{2}Z$/)
+      const slug = path.slice('/blog/'.length)
+      const publicationDay = studioBlogSlugs.includes(slug) ? '2026-12-11'
+        : blogImages[slug] ? '2026-11-19'
+          : ['progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation'].includes(slug) ? '2026-11-08' : '2026-11-04'
+      assert.ok(article.datePublished.startsWith(publicationDay + 'T'), `${path}: publication date`)
       assert.ok(Number.isFinite(Date.parse(article.datePublished)), 'Publication timestamp must be valid')
       assert.ok(Number.isFinite(Date.parse(article.dateModified)) && Date.parse(article.dateModified) >= Date.parse(article.datePublished), 'Modification date must follow publication')
       if (article.dateModified !== article.datePublished) assert.ok(html.includes(`dateTime="${article.dateModified}"`) || html.includes(`datetime="${article.dateModified}"`), 'Updated date must be visible')
@@ -242,7 +250,8 @@ for (const file of sitemapFiles) {
   publicUrls.push(...[...child.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]))
 }
 assert.equal(new Set(publicUrls).size, publicUrls.length, 'Each public HTML URL occurs once')
-for (const [path, title] of Object.entries(productModeTitles)) {
+const productPageTitles = { ...productModeTitles, '/download': 'Download Chorono | Free 2D & 3D Animation Software' }
+for (const [path, title] of Object.entries(productPageTitles)) {
   const response = await fetchChecked(path, /text\/html/)
   const html = await response.text()
   const location = new URL(path, canonicalOrigin).href
@@ -253,12 +262,19 @@ for (const [path, title] of Object.entries(productModeTitles)) {
   assert.ok(!robots?.content.includes('noindex') && !response.headers.get('x-robots-tag')?.includes('noindex'), `${path}: product is eligible for indexing`)
   assert.ok(publicUrls.includes(location), `${path}: product is listed in the sitemap`)
 }
-const existingUrls = [...pages, ...Object.keys(productModeTitles)].map(path => new URL(path, canonicalOrigin).href)
+const legacyDownload = await fetch(`${origin}/desktop`, { redirect: 'manual', signal: AbortSignal.timeout(20000) })
+assert.equal(legacyDownload.status, 308)
+assert.equal(new URL(legacyDownload.headers.get('location'), origin).pathname, '/download')
+await fetchChecked('/download/opengraph-image', /image\/png/)
+const existingUrls = [...pages, ...Object.keys(productPageTitles)].map(path => new URL(path, canonicalOrigin).href)
 assert.ok(existingUrls.every(url => publicUrls.includes(url)), 'Existing public URL coverage must survive the feature release')
 const addedUrls = publicUrls.filter(url => !existingUrls.includes(url))
 const featureReleased = sitemapFiles.some(file => file.pathname === '/sitemap-docs-start.xml')
 if (featureReleased) {
-  assert.equal(addedUrls.filter(url => new URL(url).pathname.startsWith('/docs')).length, 74, 'The released documentation inventory remains intact')
+  assert.equal(addedUrls.filter(url => new URL(url).pathname.startsWith('/docs')).length, 98, 'The documentation inventory includes the v0.6.0 guides')
+  for (const path of ['/docs/editor/3d', '/docs/editor/3d/helpers', '/docs/editor/3d/simulation', '/docs/releases/0.6.0']) {
+    assert.ok(publicUrls.includes(`${canonicalOrigin}${path}`), `${path}: missing from the release sitemap`)
+  }
   const library = await (await fetchChecked('/animations', /text\/html/)).text()
   for (const path of ['style-animations', 'interactive-web', 'long-form', 'games', 'freeform', 'skills', 'chorono-render', 'style-animations/small-wins', 'style-animations/live-from-studio-04', 'style-animations/night-service', 'style-animations/word-in-balance', 'style-animations/price-of-the-everyday', 'one-bar-every-beat', 'three-dot-loading', 'editable-title-card', 'interactive-motion-crew']) {
     assert.ok(publicUrls.includes(`${canonicalOrigin}/animations/${path}`), `/animations/${path}: missing sitemap entry`)
@@ -326,7 +342,7 @@ console.log(`PASS ${expected.id}: portable project, matching runtime timeline, e
 }
 
 const manifest = await (await fetchChecked('/manifest.webmanifest', /(?:manifest\+json|application\/json)/)).json()
-assert.equal(manifest.name, 'Chorono Animator')
+assert.equal(manifest.name, 'Chorono 2D & 3D Animation Studio')
 for (const item of [...manifest.icons, { src: '/apple-touch-icon.png', sizes: '180x180' }, { src: '/opengraph-image.png', sizes: '1200x630' }, { src: '/guides/getting-started.png', sizes: '1200x675' }, { src: '/guides/agent-skills.png', sizes: '1200x675' }, { src: '/examples/ideas-in-motion.png', sizes: '1200x675' }, { src: '/examples/codex-loading-loop.png', sizes: '1024x768' }, ...['progress-bar', 'success-confirmation', 'heart-like', 'hamburger-menu'].map(id => ({ src: `/examples/${id}.png`, sizes: '1200x675' })), ...Object.values(useCases).map(item => ({ src: `/examples/${item.id}.png`, sizes: '1200x675' })), ...blogSlugs.filter(slug => !blogImages[slug]).map(slug => ({ src: `/blog/${slug}.png`, sizes: '1200x675' }))]) {
   const buffer = Buffer.from(await (await fetchChecked(item.src, /image\/png/)).arrayBuffer())
   assert.equal(buffer.subarray(1, 4).toString(), 'PNG', `${item.src}: PNG signature`)

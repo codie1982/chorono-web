@@ -18,6 +18,8 @@ The Chorono editor keeps your scene, animation and interactions in one editable 
 
 ![Chorono editor with a title-card scene, named layers and animation tracks](../../public/docs/screenshots/first-animation-editor.jpg)
 
+In the v0.6.0 desktop build, find [2D authoring and Timeline](editor-desktop-2d-authoring.md), [3D Modeling](editor-3d.md), [Particle Graph](editor-particle-graph.md) and [the full plan guide index](../releases/v0.6.0.md).
+
 ## Make a small edit
 
 1. Open the project in [Your first animation](getting-started.md).

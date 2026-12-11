@@ -10,7 +10,6 @@ import {
 } from "@/lib/documentation/manifest";
 import { DocumentationIcon as Icon } from "./DocumentationIcon";
 import { DocumentationNavigation } from "./DocumentationNavigation";
-import { documentationSections } from "@/lib/documentation/sections";
 import { DocumentationSearch } from "./DocumentationSearch";
 
 /**
@@ -74,14 +73,6 @@ export function DocumentationShell({
       <div className="cd-toolbar" role="region" aria-label="Documentation tools">
         <div className="cd-toolbar-inner">
           <Link className="cd-section-home" href="/docs">Documentation</Link>
-          <nav className="cd-top-nav" aria-label="Documentation sections">
-            {documentationSections.filter(section => section.primary).map(section => (
-              <Link key={section.id} href={documentationHref(section.slug)}
-                className={documentationPages.find(page => documentationHref(page.slug) === pathname)?.section === section.id ? "cd-top-active" : undefined}
-                aria-current={documentationHref(section.slug) === pathname ? "page" : undefined}
-              >{section.label}</Link>
-            ))}
-          </nav>
           <div className="cd-toolbar-actions">
             <button
               className="cd-search-trigger"
@@ -106,7 +97,7 @@ export function DocumentationShell({
             <button
               className="cd-icon-button cd-mobile-menu-trigger"
               onClick={() => setMenuOpen(true)}
-              aria-label="Open navigation menu"
+              aria-label="Open documentation navigation"
               aria-expanded={menuOpen}
             >
               <Icon name="menu" size={21} />
@@ -166,7 +157,7 @@ export function DocumentationShell({
             <button
               className="cd-icon-button"
               onClick={() => setMenuOpen(false)}
-              aria-label="Close navigation menu"
+              aria-label="Close documentation navigation"
             >
               <Icon name="close" />
             </button>

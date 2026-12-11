@@ -12,6 +12,10 @@ Choose a font family, weight, style and size. Adjust letter spacing before tryin
 
 Text supports a solid fill or gradient, a stroke and a shadow. Check a small preview after adding an outline: a heavy stroke can close the spaces inside small letters. Imported font files belong in the asset workflow; confirm that the required font is available when you reopen the project.
 
+## Resize text and use Fx
+
+Drag a text resize handle in the viewport to change the font size. Change the content or font size in Properties or Quick Appearance to update the text box's measured size. Type a value in an editable field and confirm it with Enter. When an eligible numeric property has **Fx**, open it to use its available calculation or expression controls. See [animation expressions](editor-properties.md#animation-expressions-and-formulas).
+
 ## Animate the layer
 
 Set an initial opacity key, move the playhead and add a second value. Then add a small position change if the entrance needs movement. This gives you a text animation you can adjust without changing the wording.

@@ -43,6 +43,11 @@ describe('documentation reorganization compatibility', () => {
       const inspect = (node: Root | RootContent) => {
         if (node.type === 'link' && !/^https?:/.test(node.url)) {
           const href = resolveDocumentationLink(node.url, page.source)
+          if (node.url === '/download' || node.url === '/desktop') {
+            expect(href).toBe('/download')
+            expect(readFileSync('app/download/page.tsx', 'utf8')).toContain('Download Chorono Editor')
+            return
+          }
           const [path, hash] = href.split('#')
           const target = documentationPages.find(item => documentationHref(item.slug) === path)
           expect(target, `${page.slug}: ${node.url} → ${href}`).toBeDefined()

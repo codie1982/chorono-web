@@ -46,4 +46,6 @@ The full-scene web player and simpler or native runtimes have different capabili
 
 Review diagnostics for live expressions, controllers, modifiers and assets. Use an explicit conversion or [bake to keyframes](editor-timeline-controllers.md) only when it fits the target. Numeric, color and point expression bakes produce linear keys; boolean and text bakes produce hold keys. Those editor results do not establish universal support for hold keys or all property types in other formats.
 
+In v0.6.0, lean Runtime JSON rejects Wires that drive live modifier settings because the export flattens the modifier stack. Save editable Scene JSON to preserve those Wires, or use raster export to deliver the evaluated frames. [Wire Parameters output support](editor-state-machines-wires.md#save-and-export-wired-scenes)
+
 Test the downloaded payload with the exact runtime version and platform you will ship. Check the start, middle, end and any interaction-dependent states, using the runtime's documented installation and capability guide.

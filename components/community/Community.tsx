@@ -6,6 +6,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ArrowRight, Star } from 'lucide-react'
 import { watchExitIntent } from '@/lib/community-exit'
+import { WINDOWS_INSTALL_PATH } from '@/lib/site'
+import { trackInstallClick } from '@/lib/analytics'
 import {
   claimCommunityExit, modes, readCommunityValue, roles, saveCommunityResponse, writeCommunityValue,
   type CommunityInvitation, type CommunityMode, type CommunityRole,
@@ -28,9 +30,7 @@ export function useInstallInvitation() {
 }
 
 export function InstallEditorLink({ children, className }: { children: ReactNode; className: string }) {
-  const invite = useInstallInvitation()
-  const href = '/getting-started'
-  return <Link href={href} className={className} aria-haspopup="dialog" onClick={event => invite(event, href)}>{children}</Link>
+  return <Link href={WINDOWS_INSTALL_PATH} className={className} onClick={() => trackInstallClick('guide', WINDOWS_INSTALL_PATH)}>{children}</Link>
 }
 
 export function CommunityBanner() {

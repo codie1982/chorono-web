@@ -4,9 +4,9 @@
     "source": "docs/en/README.md",
     "label": "Introduction",
     "title": "Chorono documentation",
-    "description": "Learn Chorono with editable animation examples. Install the editor, edit keyframes, build loops and connect Claude Code or Codex through MCP.",
+    "description": "Learn Chorono Editor with practical guides to 2D animation, desktop projects, 3D modeling, Particle Graph and render workflows.",
     "group": "Getting started",
-    "sourceHash": "bd5ed3a306869d2ea113c419742c5d78942c0f494c4879a4cf12d1a461067ae5"
+    "sourceHash": "b82f3c277ffff3f6072eee65e16c4af01f91ed18b85acb9d7dfd6101c1d38641"
   },
   {
     "slug": "installation",
@@ -78,7 +78,7 @@
     "title": "JavaScript scene scripting",
     "description": "Create and edit native layers, timelines and interactions in the isolated MCP scripting bridge.",
     "group": "AI & scripting",
-    "sourceHash": "15f25e8d17eeea317318cd46bb2bcb3a6187d6f6525fa959d6b15908453f00a8"
+    "sourceHash": "64414aafdd761cf58460a3bb93ef6f8fbc14c1109440cad790eadc0c0e2db3d5"
   },
   {
     "slug": "troubleshooting",

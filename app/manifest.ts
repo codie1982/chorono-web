@@ -1,10 +1,10 @@
 import type { MetadataRoute } from 'next'
-import { SITE_DESCRIPTION, THEME_COLOR } from '@/lib/site'
+import { SITE_DESCRIPTION, STUDIO_LABEL, THEME_COLOR } from '@/lib/site'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Chorono Animator',
+    name: `Chorono ${STUDIO_LABEL}`,
     short_name: 'Chorono',
     description: SITE_DESCRIPTION,
     lang: 'en',

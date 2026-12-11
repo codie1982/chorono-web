@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { editorialSiteEntities, GUIDE_AUTHOR, pageMetadata, SITE_URL } from './site'
 import { animationExampleEntities, INTERACTIVE_EXAMPLES_PUBLISHED, UI_EXAMPLES_PUBLISHED, EXAMPLE_MODIFIED, type AnimationExampleId } from './animation-example'
+import { studioBlogPosts } from './studio-blog-posts'
 
 export type ContentBlock =
   | { type: 'text'; text: string }
@@ -39,10 +40,11 @@ const list = (...items: string[]): ContentBlock => ({ type: 'list', items })
 const links = (...items: { label: string; href: string }[]): ContentBlock => ({ type: 'links', items })
 const screenshot = (src: string, alt: string, caption: string, width: number, height: number): ContentBlock => ({ type: 'screenshot', src, alt, caption, width, height })
 
-export const BLOG_TITLE = 'Animation with Claude & Codex | Chorono Blog'
-export const BLOG_DESCRIPTION = 'Learn to make editable 2D animations with Claude Code and Codex. Follow local setup guides, connect Chorono through MCP and try practical animation prompts.'
+export const BLOG_TITLE = '2D & 3D Animation Guides | Chorono Blog'
+export const BLOG_DESCRIPTION = 'Follow tutorials for 2D motion graphics, 3D modeling and animation, and rendering in Chorono. Try editable projects and connect Claude Code or Codex.'
 
 export const BLOG_POSTS: BlogPost[] = [
+  ...studioBlogPosts,
   {
     slug: 'free-2d-animation-software',
     title: 'Free 2D Animation Software: Choose by Workflow | Chorono',
@@ -50,7 +52,7 @@ export const BLOG_POSTS: BlogPost[] = [
     description: 'Compare free 2D animation software for hand-drawn frames, vector tweening and editable motion graphics. See where Chorono fits and try a real project.',
     category: 'Free 2D animation software',
     published: '2026-11-19T00:00:00Z',
-    modified: '2026-11-23T06:47:41Z',
+    modified: '2026-12-11T12:00:00Z',
     image: '/examples/first-animation.png',
     imageAlt: 'The Make it yours starter project with an editable headline and three colored circles.',
     imageWidth: 1280,
@@ -63,9 +65,9 @@ export const BLOG_POSTS: BlogPost[] = [
           { tool: 'Pencil2D', workflow: 'Draw new bitmap or vector poses frame by frame.', environment: 'Desktop drawing app', output: 'PNG image sequence or movie export' },
           { tool: 'Synfig', workflow: 'Tween vector shapes between key poses or animate a cutout rig.', environment: 'Desktop animation app', output: 'PNG image sequence' },
           { tool: 'Blender Grease Pencil', workflow: 'Draw in 2D and stage the artwork in a 3D scene.', environment: 'Blender desktop app', output: 'Rendered image sequence' },
-          { tool: 'Chorono', workflow: 'Animate editable text, shapes, titles and interface motion with keyframes.', environment: 'Local editor that opens in your browser', output: 'Editable project JSON or web playback JSON' },
+          { tool: 'Chorono', workflow: 'Animate editable text, shapes, titles and interface motion with keyframes.', environment: 'Desktop animation studio', output: 'Editable scene JSON, image sequence or web playback JSON' },
         ] },
-        text('Chorono’s local editor is free and open source. You can edit by hand or connect Codex or Claude Code through MCP. Access to either agent is managed by its provider.'),
+        text('Chorono is free and open source. Use the same desktop studio for 2D animation and native 3D scenes. You can edit by hand or connect Codex or Claude Code through MCP. Access to either agent is managed by its provider.'),
         links(
           { label: 'Pencil2D export guide', href: 'https://www.pencil2d.org/doc/video-export-troubleshooting-guide' },
           { label: 'Synfig features and documentation', href: 'https://www.synfig.org/' },
@@ -74,11 +76,11 @@ export const BLOG_POSTS: BlogPost[] = [
         ),
       ] },
       { id: 'try-editable-example', heading: 'Free 2D animation software for beginners', blocks: [
-        text('Start with Make it yours, a four-second title animation you can play here. Download the editable starter project and use Open Scene JSON in your local Chorono editor.'),
+        text('Start with Make it yours, a four-second title animation you can play here. Download the editable starter project and choose File → Open Scene JSON in Chorono Editor.'),
         { type: 'animation-example', exampleId: 'first-animation' },
         text('Select Editable headline in Layers and change the Content field. Select Motion dot 1 to change its fill. Scrub the timeline to check the entrance, then use Save Scene JSON and reopen your copy to confirm the changes.'),
         screenshot('/docs/screenshots/first-animation-editor.jpg', 'The Make it yours starter project in Chorono with Editable headline selected, its Content field open and the timeline visible.', 'Select Editable headline to change the words, then scrub the timeline to review the motion.', 1280, 720),
-        links({ label: 'Install Chorono locally', href: '/getting-started' }, { label: 'Follow the first animation tutorial', href: '/docs/first-animation' }),
+        links({ label: 'Download Chorono Editor', href: '/download' }, { label: 'Follow the first animation tutorial', href: '/docs/first-animation' }),
       ] },
       { id: 'choose-by-workflow', heading: 'Start with the animation you need to make', blocks: [
         text('Ask what must remain editable and how you will deliver the result. A hand-drawn cartoon needs drawing and frame controls. A title or process graphic needs text, shapes and timing. A video clip needs a tested video export path. A free license alone does not answer those questions.'),

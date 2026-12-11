@@ -92,3 +92,13 @@ optimized-image responses separately.
 
 This addition preserves the shared production publication gate and sitemap
 inventory. Local HTML timing samples are not field Core Web Vitals measurements.
+
+## v0.6.0 desktop captures
+
+The 0.6.0 desktop workspace figures show the packaged macOS editor. The Modeling Bevel study and 3D Simulation figures use the macOS ARM64 build of editor commit `07d98bc4`. The multi-system screenshot comes from a scene created with **Create Particle System** and **Add Source**. The emitter, recording and Bake figures use the packaged smoke test’s `particle-bounce.chorono.json` fixture opened through **File → Open Scene JSON…**. The fixture captures use the v0.6.0 `--simulation --screenshot` smoke path. The 2D Grid figure uses the accepted single-emitter scene with **Distance to Point** selected. The Safe Frame, camera sequence, Render Queue comparison, Export timeline and 3D file dialog figures come from the macOS ARM64 render smoke on editor commit `a0ef6407` with the Help updates. The test uses a synthetic OBJ fixture and captures the editor with `--render-3d --screenshot`. The UV, Texture and imported rig figures come from the packaged texture and animation smoke scenarios. The IK / Rig Skin screenshot comes from the v0.6.0 macOS ARM64 manual rig acceptance recorded at editor commit `d623f6e9`.
+
+The remaining 2D figures use the A–G acceptance scenes for the workspace, Helpers, Timeline, spline modifiers, Mesh2D, Physics and Destruction. The images show the state named in each caption. Crops remove unrelated dock space or transient messages and preserve the application pixels being documented. The handbook manifest records each published crop's intrinsic dimensions.
+
+The detailed 2D figures use the 0.6.0 Liquid, Particle Timeline, Distance to Point and rigid-world acceptance fixtures. The two Metaball images use the same baked sample, with Iso threshold set to 0.65 and 1.2. Wide Particle and Physics details were captured after opening the actual dock panels in their own native windows.
+
+The Wire figures show the v0.6.0 editor’s Wire Parameter dialog in Chrome with a saved numeric parameter at 7 and the expression `source * 3`. One capture targets a Blur effect slot’s radius. The other targets the emission rate of an active 2D Particle Graph.

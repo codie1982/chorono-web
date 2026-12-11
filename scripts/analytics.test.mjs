@@ -6,9 +6,10 @@ import ts from 'typescript'
 
 const source = readFileSync(new URL('../lib/analytics.ts', import.meta.url), 'utf8')
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText
+const windowsInstall = '/download?start=windows'
 
 function load(window, clock = () => 0) {
-  const context = { exports: {}, Date: { now: clock }, ...(window === undefined ? {} : { window }) }
+  const context = { exports: {}, require: () => ({ WINDOWS_INSTALL_PATH: windowsInstall }), Date: { now: clock }, ...(window === undefined ? {} : { window }) }
   vm.runInNewContext(compiled, context)
   return context.exports
 }
@@ -22,7 +23,7 @@ test('initializing analytics sends no interaction or count-load event', () => {
 test('each explicit activation emits one event with placement and no completion claim', () => {
   const calls = []
   const analytics = load({ gtag: (...args) => calls.push(args) })
-  for (const [action, event] of Object.entries({ githubStar: 'github_star_click', editorSetup: 'editor_setup_click', agentSkills: 'agent_skills_click', androidSdk: 'android_sdk_click' })) {
+  for (const [action, event] of Object.entries({ githubStar: 'github_star_click', agentSkills: 'agent_skills_click', androidSdk: 'android_sdk_click' })) {
     calls.length = 0
     analytics.trackAction(action, 'hero')
     assert.equal(calls.length, 1)
@@ -56,15 +57,61 @@ test('rapid duplicate CTA events are suppressed while placements and actions sta
   let now = 0
   const calls = []
   const analytics = load({ gtag: (...args) => calls.push(args) }, () => now)
-  for (let index = 0; index < 100; index++) analytics.trackAction('editorSetup', 'hero')
+  for (let index = 0; index < 100; index++) analytics.trackInstallClick('hero', windowsInstall)
   assert.equal(calls.length, 1)
-  analytics.trackAction('editorSetup', 'header')
+  analytics.trackInstallClick('header', windowsInstall)
   analytics.trackAction('agentSkills', 'hero')
   assert.equal(calls.length, 3)
-  now = 1999; analytics.trackAction('editorSetup', 'hero')
+  now = 1999; analytics.trackInstallClick('hero', windowsInstall)
   assert.equal(calls.length, 3)
-  now = 2000; analytics.trackAction('editorSetup', 'hero')
+  now = 2000; analytics.trackInstallClick('hero', windowsInstall)
   assert.equal(calls.length, 4)
+})
+
+test('homepage content opens identify the selection and do not send URL queries', () => {
+  const calls = []
+  const analytics = load({ location: { pathname: '/' }, gtag: (...args) => calls.push(args) })
+  analytics.trackAction('contentOpen', 'hero', { type: 'release', id: '0.6.1', path: '/releases/0.6.1?private=tag' })
+  analytics.trackAction('contentOpen', 'blog', { type: 'blog', id: 'first', path: '/blog/first' })
+  analytics.trackAction('contentOpen', 'blog', { type: 'blog', id: 'second', path: '/blog/second' })
+  assert.equal(calls.length, 3)
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), ['event', 'content_open', {
+    cta_location: 'hero', page_path: '/', content_type: 'release', content_id: '0.6.1', destination_path: '/releases/0.6.1',
+  }])
+})
+
+test('automatic download attribution survives navigation and is consumed once', () => {
+  const calls = [], storage = new Map()
+  const window = {
+    location: { hostname: 'www.chorono.com', pathname: '/blog/tutorial', search: '?email=private@example.com' },
+    gtag: (...args) => calls.push(args),
+    sessionStorage: {
+      setItem: (key, value) => storage.set(key, value),
+      getItem: key => storage.get(key),
+      removeItem: key => storage.delete(key),
+    },
+  }
+  const file = { id: 'windows-x64', version: '0.6.1', url: 'https://cdn.chorono.com/releases/0.6.1/file.zip?private=tag' }
+  load(window).trackInstallClick('article_cta', windowsInstall, '0.6.1')
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), ['event', 'editor_download_click', {
+    download_stage: 'install_click', cta_location: 'article_cta', page_path: '/blog/tutorial', content_type: 'blog', content_id: 'tutorial',
+    destination_path: '/download', download_method: 'automatic', download_target: 'windows-x64', editor_version: '0.6.1',
+  }])
+  window.location.pathname = '/download'
+  const downloads = load(window, () => 100)
+  downloads.trackEditorDownload(file, 'install_cta')
+  downloads.trackEditorDownload(file, 'install_cta')
+  assert.equal(calls.length, 2)
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[1])), ['event', 'editor_download_click', {
+    download_stage: 'package_request', download_target: 'windows-x64', editor_version: '0.6.1', link_url: 'https://cdn.chorono.com/releases/0.6.1/file.zip',
+    cta_location: 'install_cta', download_method: 'automatic', page_path: '/download',
+    source_page_path: '/blog/tutorial', source_cta_location: 'article_cta', source_content_type: 'blog', source_content_id: 'tutorial',
+  }])
+  assert.equal(storage.size, 0)
+  load(window).trackEditorDownload(file, 'package_list')
+  assert.equal(calls[2][2].download_method, 'manual')
+  assert.ok(!('source_page_path' in calls[2][2]))
+  assert.ok(!JSON.stringify(calls).includes('private'))
 })
 
 test('successful copy telemetry is limited per snippet, without exposing contents', () => {

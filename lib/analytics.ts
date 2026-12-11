@@ -1,7 +1,11 @@
+import type { DesktopDownload } from './desktop-downloads'
+import { WINDOWS_INSTALL_PATH } from './site'
+
 /** Explicit homepage interactions. None confirms a GitHub star or installation. */
 export const events = {
   githubStar: 'github_star_click',
-  editorSetup: 'editor_setup_click',
+  editorDownload: 'editor_download_click',
+  contentOpen: 'content_open',
   agentSkills: 'agent_skills_click',
   animationExamples: 'animation_examples_click',
   androidSdk: 'android_sdk_click',
@@ -24,6 +28,36 @@ function trackEvent(eventName: string, params: Record<string, string | number>) 
 
 const recentInteractions = new Map<string, number>()
 const interactionCooldownMs = 2000
+const installSourceKey = 'chorono:install-source'
+const installSourceLifetimeMs = 60_000
+
+type ContentType = 'home' | 'blog' | 'documentation' | 'agent_skills' | 'animation' | 'release' | 'download' | 'guide' | 'workspace'
+type ContentContext = { type: ContentType; id: string; path: string }
+type InstallSource = { pagePath: string; placement: string; at: number }
+
+/** Keep analytics paths independent of link query strings and fragments. */
+function pagePath(value: unknown): string | undefined {
+  if (typeof value !== 'string') return
+  const path = value.split(/[?#]/, 1)[0]
+  if (path.length <= 100 && /^\/(?:[a-z0-9][a-z0-9.-]*(?:\/[a-z0-9][a-z0-9.-]*)*\/?)?$/.test(path)) return path
+}
+
+function currentPage(): string | undefined {
+  if (typeof window !== 'undefined') return pagePath(window.location?.pathname)
+}
+
+function pageContent(path: string): Pick<ContentContext, 'type' | 'id'> {
+  const [section, ...parts] = path.split('/').filter(Boolean)
+  const id = parts.length ? parts.join('/') : section ?? 'home'
+  if (!section) return { type: 'home', id }
+  if (section === 'blog') return { type: 'blog', id }
+  if (section === 'releases' || (section === 'docs' && parts[0] === 'releases')) return { type: 'release', id: parts[parts.length - 1] ?? id }
+  if (section === 'docs') return { type: 'documentation', id }
+  if (section === 'agent-skills') return { type: 'agent_skills', id }
+  if (section === 'animations') return { type: 'animation', id }
+  if (section === 'desktop' || section === 'download') return { type: 'download', id }
+  return { type: 'guide', id }
+}
 
 /**
  * Limit rapid duplicate CTA/copy telemetry without delaying the actual action.
@@ -45,8 +79,82 @@ function trackInteraction(eventName: string, params: Record<string, string | num
 }
 
 /** Records activation at the named placement, suppressing identical repeats within two seconds. */
-export function trackAction(action: Exclude<keyof typeof events, 'codeCopy'>, location: string) {
-  trackInteraction(events[action], { cta_location: location }, location)
+export function trackAction(action: Exclude<keyof typeof events, 'codeCopy' | 'editorDownload'>, location: string, content?: ContentContext) {
+  const path = currentPage()
+  const destination = pagePath(content?.path)
+  trackInteraction(events[action], {
+    cta_location: location,
+    ...(path ? { page_path: path } : {}),
+    ...(content ? { content_type: content.type, content_id: content.id } : {}),
+    ...(destination ? { destination_path: destination } : {}),
+  }, JSON.stringify([path, location, content?.id, destination]))
+}
+
+/** Attribute an install CTA to the page and content where it was activated. */
+export function trackInstallClick(placement: string, href: string, version?: string) {
+  const path = currentPage()
+  const destination = pagePath(href.startsWith('#') ? path : href)
+  const autoDownload = href === WINDOWS_INSTALL_PATH
+  if (typeof window === 'undefined') return
+  if (autoDownload && path && typeof window.gtag === 'function') {
+    try {
+      const source: InstallSource = { pagePath: path, placement, at: Date.now() }
+      window.sessionStorage.setItem(installSourceKey, JSON.stringify(source))
+    } catch {
+      // Storage is optional and is not part of the download flow.
+    }
+  }
+  const content = path && pageContent(path)
+  trackInteraction(events.editorDownload, {
+    download_stage: 'install_click',
+    cta_location: placement,
+    ...(path && content ? { page_path: path, content_type: content.type, content_id: content.id } : {}),
+    ...(destination ? { destination_path: destination } : {}),
+    download_method: autoDownload ? 'automatic' : destination === '/download' || destination === '/desktop' ? 'choose_package' : 'setup_guide',
+    ...(autoDownload ? { download_target: 'windows-x64' } : {}),
+    ...(version ? { editor_version: version } : {}),
+  }, JSON.stringify(['install_click', path, placement, destination, version]))
+}
+
+/** Read and clear the short-lived attribution for a same-tab automatic request. */
+function consumeInstallSource(): InstallSource | undefined {
+  try {
+    const value = window.sessionStorage.getItem(installSourceKey)
+    if (!value) return
+    window.sessionStorage.removeItem(installSourceKey)
+    const source: Partial<InstallSource> | null = JSON.parse(value)
+    const path = pagePath(source?.pagePath)
+    if (!source || !path || typeof source.placement !== 'string'
+      || !/^[\w/-]{1,100}$/.test(source.placement) || typeof source.at !== 'number') return
+    const age = Date.now() - source.at
+    if (age >= 0 && age <= installSourceLifetimeMs) return { pagePath: path, placement: source.placement, at: source.at }
+  } catch {
+    // Private browsing and expired context still allow downloads.
+  }
+}
+
+/** Record an explicit package request. A browser may still block the transfer. */
+export function trackEditorDownload({ id, version, url }: DesktopDownload, placement: 'install_cta' | 'package_list' | 'retry_link') {
+  if (typeof window === 'undefined' || !['www.chorono.com', 'chorono.com'].includes(window.location?.hostname)) return
+  const path = currentPage()
+  const automatic = placement === 'install_cta'
+  const source = automatic ? consumeInstallSource() : undefined
+  const sourceContent = source && pageContent(source.pagePath)
+  trackInteraction(events.editorDownload, {
+    download_stage: 'package_request',
+    download_target: id,
+    editor_version: version,
+    link_url: url.split(/[?#]/, 1)[0],
+    cta_location: placement,
+    download_method: automatic ? 'automatic' : 'manual',
+    ...(path ? { page_path: path } : {}),
+    ...(source && sourceContent ? {
+      source_page_path: source.pagePath,
+      source_cta_location: source.placement,
+      source_content_type: sourceContent.type,
+      source_content_id: sourceContent.id,
+    } : {}),
+  }, ['package_request', id, version, placement].join(':'))
 }
 
 /** Records successful clipboard writes, at most once per snippet every two seconds. */

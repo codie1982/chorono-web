@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight, Play } from 'lucide-react'
-import { GUIDE_AUTHOR, REPOSITORY_URL, RUNTIME_URL } from '@/lib/site'
+import { GUIDE_AUTHOR, REPOSITORY_URL, RUNTIME_URL, STUDIO_LABEL } from '@/lib/site'
 
 /** Shared footer preserves established discovery links and the author anchor.
  * Animation library has a distinct section on every page, including home;
@@ -9,8 +9,8 @@ export function SiteFooter() {
   return <footer className="site-footer" data-site-footer>
     <div className="site-footer-inner">
       <div className="site-footer-brand">
-        <Link href="/" className="site-brand" aria-label="Chorono home"><img src="/icon.svg" width={40} height={40} alt="" /><span>CHORONO<small>ANIMATOR</small></span></Link>
-        <p>Editable animation,<br />with your AI agent.</p>
+        <Link href="/" className="site-brand" aria-label="Chorono home"><img src="/icon.svg" width={40} height={40} alt="" /><span>CHORONO<small>{STUDIO_LABEL}</small></span></Link>
+        <p>Editable motion and scenes,<br />with optional AI agent control.</p>
         <p id="team">Guides by {GUIDE_AUTHOR.name}</p>
       </div>
       <nav className="site-footer-links" aria-label="Learning resources">

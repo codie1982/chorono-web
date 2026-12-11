@@ -47,7 +47,7 @@ describe("publication and topic sitemap contract", () => {
     expect(paths).toContain('/animations/interactive-motion-crew');
     expect(new Set(paths).size).toBe(paths.length);
     expect(
-      paths.every((path) => !path.includes("?") && !path.endsWith("/download")),
+      paths.every((path) => !path.includes("?") && (path === "/download" || !path.endsWith("/download"))),
     ).toBe(true);
     for (const topic of sitemapTopics) {
       expect(serializeSitemap("https://www.chorono.com", topic.file, true)).toContain(
@@ -155,7 +155,9 @@ describe("publication and topic sitemap contract", () => {
     expect(urls).toHaveLength(sitemapTopics.flatMap(topic => topic.paths).length);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.sort()).toEqual(sitemapTopics.flatMap(topic => topic.paths).map(path => `https://www.chorono.com${path}`).sort());
-    expect(urls.every(url => !url.includes("?") && !new URL(url).pathname.endsWith("/download"))).toBe(true);
+    expect(urls).toContain("https://www.chorono.com/download");
+    expect(urls).not.toContain("https://www.chorono.com/desktop");
+    expect(urls.every(url => !url.includes("?") && !/^\/animations\/.*\/download$/.test(new URL(url).pathname))).toBe(true);
   });
 
   it("keeps the production canonical origin independent of legacy and deployment hostnames", () => {

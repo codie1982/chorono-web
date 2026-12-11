@@ -14,6 +14,7 @@ export default function GettingStarted() {
   return (
     <>
       <GuideLayout path="/getting-started">
+      <p><Link href="/download">Download Chorono Editor for Windows or Ubuntu</Link> to work in the desktop studio. Follow the steps below to run the web editor from source and connect your agent.</p>
       <section>
         <h2>1. Install the editor</h2>
         <p>You need Node.js 20 or later, npm, Git and a modern browser. Open Terminal on macOS/Linux or PowerShell on Windows. Install your chosen agent client separately.</p>

@@ -13,9 +13,8 @@ export default function BlogPage() {
       <div className="mx-auto max-w-6xl px-6 pb-16 pt-10 md:pb-20">
         <nav aria-label="Breadcrumb" className="mb-12 text-sm text-[#d7bbb0]"><ol className="flex gap-3"><li><Link href="/" className="hover:text-white">Chorono</Link></li><li aria-hidden="true">/</li><li aria-current="page">Blog</li></ol></nav>
         <p className="mb-5 text-xs font-semibold uppercase tracking-[0.24em] text-[#edae94]">The Chorono notebook</p>
-        <h1 className="max-w-3xl text-4xl font-black leading-tight tracking-tight md:text-6xl">From a prompt to<br /><span className="text-[#df8a65]">editable motion.</span></h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-[#d7bbb0]">Practical guides to making animations with Claude Code and Codex. Set up your editor, write a clear brief and shape the result in Chorono.</p>
-        <div className="mt-8 flex flex-wrap gap-3 text-xs text-[#f3d5ca]">{['Claude Code', 'Codex', 'MCP setup', 'Animation prompts'].map(label => <span key={label} className="rounded-full border border-[#694537] px-4 py-2">{label}</span>)}</div>
+        <h1 className="max-w-3xl text-4xl font-black leading-tight tracking-tight md:text-6xl">2D &amp; 3D animation guides</h1>
+        <p className="mt-6 max-w-2xl text-lg leading-8 text-[#d7bbb0]">Explore desktop workflows for motion graphics, 3D scenes and rendering. Try editable projects and learn to work with Claude Code or Codex.</p>
       </div>
     </div>
     <section aria-label="Animation guides" className="mx-auto max-w-6xl px-6 py-12 md:py-16">

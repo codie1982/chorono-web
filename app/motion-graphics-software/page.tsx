@@ -69,15 +69,15 @@ export default function MotionGraphicsSoftware() {
         ['2.6–3.3 s', 'Refine enters.', 'The final card has enough separation from the second.'],
         ['3.9–8.0 s', 'The marker has arrived; the complete diagram holds.', 'All three steps can be read in one still composition.'],
       ]} />
-      <p>For an agent revision, connect that editor tab through MCP and identify the project. This request targets a concrete change:</p>
+      <p>For an agent revision, connect the open editor through MCP and identify the project. This request targets a concrete change:</p>
       <pre className="prompt-block"><code>Read the current Brief to motion scene with the chorono skill. Change only the Build title to “Prototype” and its explanation to “Test the first idea.” Keep the card positions, fonts, colors and eight-second timing. Preserve unrelated work. Inspect the second card during its entrance and in the final hold, then validate and save a revised portable project.</code></pre>
       <p>After a timing change, inspect the moving state and the finished layout. A final frame can hide a mismatch that occurs while a card and its text are entering. Use the <Link href="/keyframe-animation">keyframe animation guide</Link> to understand the stored values and the <Link href="/animation-easing">easing comparison</Link> to inspect acceleration between those values.</p>
     </section>
     <section id="source-and-playback" className="scroll-mt-6"><h2>{sections[6]}</h2>
       <dl className="my-6 divide-y divide-[#e7d8cf] rounded-xl border border-[#d9bca9] bg-white">
         <div className="p-4 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-5">
-          <div><dt className="font-semibold">Local Chorono editor</dt><dd className="mt-1 text-sm leading-6 text-[#6d5a52]">Install once, then open the editor in your browser. The editor is free under the MIT license.</dd></div>
-          <Link href="/getting-started" className="inline-flex min-h-[44px] items-center text-sm font-semibold">Open the installation guide</Link>
+          <div><dt className="font-semibold">Chorono desktop studio</dt><dd className="mt-1 text-sm leading-6 text-[#6d5a52]">Open the editable project in the 2D workspace. The app is free under the MIT license.</dd></div>
+          <Link href="/download" className="inline-flex min-h-[44px] items-center text-sm font-semibold">Download Chorono</Link>
         </div>
         <div className="p-4 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-5">
           <div><dt className="font-semibold">Editable project JSON</dt><dd className="mt-1 text-sm leading-6 text-[#6d5a52]">Open Brief to motion to edit its text, layers and keyframes.</dd></div>

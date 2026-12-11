@@ -9,7 +9,7 @@ import "./navigation.css";
 /** Local docs preview: public indexing is enabled only in the website release. */
 export const metadata: Metadata = {
   title: {
-    default: "Chorono Docs: Editable 2D Animation Guides",
+    default: "Chorono Docs: 2D Animation and 3D Guides",
     template: "%s | Chorono Docs",
   },
   description:

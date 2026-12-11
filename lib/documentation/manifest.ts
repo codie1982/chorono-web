@@ -1,5 +1,6 @@
 import type { DocumentationSectionId } from './sections'
 import { editorGuides } from './editor-guides'
+import { desktopGuides } from './desktop-guides'
 import { runtimeGuides } from './runtime-guides'
 import { documentationSections } from './sections'
 
@@ -31,7 +32,7 @@ const establishedPages: readonly DocumentationPage[] = [
     label: 'Introduction',
     title: 'Chorono documentation',
     description:
-      'Learn Chorono with editable animation examples. Install the editor, edit keyframes, build loops and connect Claude Code or Codex through MCP.',
+      'Learn Chorono Editor with practical guides to 2D animation, desktop projects, 3D modeling, Particle Graph and render workflows.',
     section: 'start',
     group: 'Getting started',
   },
@@ -352,7 +353,7 @@ function orderDocumentation(pages: readonly DocumentationPage[]): readonly Docum
   return ordered
 }
 
-export const documentationPages = orderDocumentation([...establishedPages, ...editorGuides, ...runtimeGuides])
+export const documentationPages = orderDocumentation([...establishedPages, ...desktopGuides, ...editorGuides, ...runtimeGuides])
 
 /** Return the local route for an allowlisted article, with no trailing slash. */
 export function documentationHref(slug: string): string {

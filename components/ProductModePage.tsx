@@ -2,11 +2,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { productModePages, productModePaths, type ProductModePageData } from '@/lib/product-mode-pages'
-import { pageMetadata, SITE_URL } from '@/lib/site'
+import { DOWNLOAD_PATH, pageMetadata, SITE_URL } from '@/lib/site'
 
 export function productModeMetadata(mode: ProductModePageData) {
+  const dimensions = 'width' in mode.image ? { imageWidth: mode.image.width, imageHeight: mode.image.height } : {}
   return {
-    ...pageMetadata(`${mode.seoTitle} | Chorono`, mode.description, mode.path, { image: mode.image.src, imageAlt: mode.image.alt }),
+    ...pageMetadata(`${mode.seoTitle} | Chorono`, mode.description, mode.path, { image: mode.image.src, imageAlt: mode.image.alt, ...dimensions }),
   }
 }
 
@@ -24,10 +25,11 @@ export function ProductModePage({ mode }: { mode: ProductModePageData }) {
     </ol></nav>
     <header className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
       <div>
-        <p className="mb-4 inline-flex rounded-full bg-[#fff0e9] px-3 py-1 text-sm font-semibold text-[#8F3D27]">In development</p>
+        <p className="mb-4 inline-flex rounded-full bg-[#fff0e9] px-3 py-1 text-sm font-semibold text-[#8F3D27]">{mode.status}</p>
         <h1 className="text-4xl font-black leading-tight tracking-tight md:text-5xl">{mode.title}</h1>
         <p className="mt-5 text-lg leading-8 text-[#6d5a52]">{mode.overview}</p>
-        <Link href={mode.example.href} className="mt-6 inline-flex min-h-[44px] items-center gap-3 rounded-lg bg-[#8F3D27] px-5 py-3 text-sm font-semibold text-white hover:bg-[#73301f]">{mode.example.label} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <Link href={mode.status === 'Early Access' ? DOWNLOAD_PATH : mode.example.href} className="mt-6 inline-flex min-h-[44px] items-center gap-3 rounded-lg bg-[#8F3D27] px-5 py-3 text-sm font-semibold text-white hover:bg-[#73301f]">{mode.status === 'Early Access' ? 'Download Chorono' : mode.example.label} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        {mode.status === 'Early Access' && <Link href={mode.example.href} className={`ml-4 ${bodyLink}`}>{mode.example.label}</Link>}
       </div>
       <figure className="overflow-hidden rounded-2xl border border-[#e7d8cf] bg-white">
         <div className="relative aspect-[4/3] bg-[#120d0b]"><Image src={mode.image.src} alt={mode.image.alt} fill priority sizes="(max-width: 768px) 90vw, 48vw" className="object-contain" /></div>

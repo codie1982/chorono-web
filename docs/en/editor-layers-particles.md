@@ -17,3 +17,7 @@ Choose a particle shape and size range. Lifetime, X/Y movement ranges and rotati
 ## Finish the look
 
 Try a preset for confetti, weather, smoke or a trail, then adjust it. Choosing a preset replaces the current particle settings. Check blend mode against the actual background and use soft edges or higher quality only when they improve the result. Inspect [Resources](editor-resources.md) when increasing the count.
+
+## Open the particle simulation tools
+
+In the v0.6.0 desktop development build, select the emitter and choose **Use Particle Graph** in the **Particle** panel to edit a [2D Particle Graph](editor-particle-graph.md). For independent 3D systems, open [3D Modeling → Simulation](editor-3d-simulation.md). Both guides link to the [node and property reference](editor-particle-nodes.md).

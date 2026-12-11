@@ -14,14 +14,19 @@ function sessionCookieHeader(raw: string | null) {
   }).join('; ')
 }
 
-export async function accountRequest(path: string, rawCookies: string | null, method = 'GET') {
+export async function accountRequest(path: string, rawCookies: string | null, method = 'GET', body?: string, ip?: string | null) {
   const secret = process.env.CHORONO_WEB_PROXY_SECRET
   if (!secret) throw new Error('Chorono Web account proxy is unavailable')
   const base = process.env.CHORONO_SERVER_URL
     || (process.env.NODE_ENV === 'development' ? 'http://localhost:6001' : 'https://api.chorono.com')
   return fetch(new URL('/api/v1/web-account/' + path, base), {
-    method, redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(12_000),
-    headers: { 'x-chorono-web-proxy': secret, Cookie: sessionCookieHeader(rawCookies) },
+    method, body, redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(12_000),
+    headers: {
+      'x-chorono-web-proxy': secret,
+      Cookie: sessionCookieHeader(rawCookies),
+      ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      ...(ip && { 'x-chorono-client-ip': ip }),
+    },
   })
 }
 
@@ -50,9 +55,5 @@ export async function redirectAccount(path: string, cookies: string | null, meth
       return response
     }
   } catch {}
-  return new Response(null, { status: 303, headers: { ...options, Location: '/sign-in?error=unavailable' } })
-}
-
-export function beginAccount(flow: 'login' | 'register' | 'forgot-password', request: Request) {
-  return redirectAccount('start/' + flow, request.headers.get('cookie'))
+  return new Response(null, { status: 303, headers: { ...options, Location: '/login' } })
 }

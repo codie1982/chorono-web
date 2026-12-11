@@ -43,7 +43,7 @@ export function SiteHeader() {
   >{link.label}</Link>)
   const accountLinks = signedIn
     ? <Link href="/dashboard" aria-current={pathname === '/dashboard' ? 'page' : undefined}>Dashboard</Link>
-    : <><a href="/sign-in">Sign in</a><a href="/register">Create account</a></>
+    : <><a href="/login">Sign in</a><a href="/register">Create account</a></>
   return <header className="site-header" data-site-header data-home={home || undefined}>
     <div className="site-header-inner">
       <Link className="site-brand" href="/" aria-label="Chorono home">

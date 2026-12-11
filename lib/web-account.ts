@@ -14,7 +14,7 @@ function sessionCookieHeader(raw: string | null) {
   }).join('; ')
 }
 
-export async function accountRequest(path: string, rawCookies: string | null, method = 'GET', body?: string, ip?: string | null) {
+export async function accountRequest(path: string, rawCookies: string | null, method = 'GET', body?: string | ArrayBuffer, ip?: string | null, contentType = 'application/json') {
   const secret = process.env.CHORONO_WEB_PROXY_SECRET
   if (!secret) throw new Error('Chorono Web account proxy is unavailable')
   const base = process.env.CHORONO_SERVER_URL
@@ -24,7 +24,7 @@ export async function accountRequest(path: string, rawCookies: string | null, me
     headers: {
       'x-chorono-web-proxy': secret,
       Cookie: sessionCookieHeader(rawCookies),
-      ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      ...(body !== undefined && { 'Content-Type': contentType }),
       ...(ip && { 'x-chorono-client-ip': ip }),
     },
   })

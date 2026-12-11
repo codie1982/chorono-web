@@ -1,0 +1,74 @@
+import { accountRequest } from '@/lib/web-account'
+import { assetLimit } from '@/lib/hub'
+
+export const dynamic = 'force-dynamic'
+
+type Context = { params: { resource: string[] } }
+const uuid = '[a-f0-9-]{36}'
+const rules = {
+  GET: new RegExp('^projects/' + uuid + '/assets/' + uuid + '$', 'i'),
+  POST: new RegExp('^projects/' + uuid + '/(?:folders|assets)$', 'i'),
+  PATCH: new RegExp('^projects/' + uuid + '(?:/items)?$', 'i'),
+}
+
+const privateHeaders = {
+  'Cache-Control': 'private, no-store',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff',
+}
+const error = (status: number, message: string) => Response.json({ message }, { status, headers: privateHeaders })
+
+async function proxy(request: Request, { params }: Context) {
+  const method = request.method as keyof typeof rules
+  const resource = params.resource.join('/')
+  if (!rules[method]?.test(resource)) return error(404, 'This Hub resource does not exist.')
+  const url = new URL(request.url)
+  const raw = method === 'POST' && resource.endsWith('/assets')
+  const contentType = raw ? 'application/octet-stream' : 'application/json'
+  try {
+    let body: ArrayBuffer | undefined
+    if (method !== 'GET') {
+      const origin = process.env.CHORONO_WEB_ORIGIN || url.origin
+      if (request.headers.get('origin') !== origin) return error(403, 'This action must be sent from Chorono Hub.')
+      if (request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() !== contentType) {
+        return error(415, 'This file or request format is unsupported.')
+      }
+      const limit = raw ? assetLimit : 16_384
+      if (Number(request.headers.get('content-length')) > limit) return error(413, 'The request is too large.')
+      if (!request.body) return error(400, 'The request is empty.')
+      const reader = request.body.getReader()
+      const parts: Uint8Array[] = []
+      let size = 0
+      for (;;) {
+        const { value, done } = await reader.read()
+        if (done) break
+        size += value.byteLength
+        if (size > limit) {
+          await reader.cancel()
+          return error(413, raw ? 'Files must be 4 MB or smaller.' : 'The request is too large.')
+        }
+        parts.push(value)
+      }
+      const result = new Uint8Array(size)
+      let offset = 0
+      for (const part of parts) {
+        result.set(part, offset)
+        offset += part.byteLength
+      }
+      body = result.buffer
+    }
+    const query = raw || method === 'GET' ? url.search : ''
+    const upstream = await accountRequest('hub/' + resource + query, request.headers.get('cookie'), method, body, null, contentType)
+    const responseHeaders = new Headers(privateHeaders)
+    for (const key of ['Content-Type', 'Content-Disposition', 'Content-Security-Policy']) {
+      const value = upstream.headers.get(key)
+      if (value) responseHeaders.set(key, value)
+    }
+    return new Response(upstream.body, { status: upstream.status, headers: responseHeaders })
+  } catch {
+    return error(503, 'Chorono Hub is temporarily unavailable.')
+  }
+}
+
+export { proxy as GET, proxy as POST, proxy as PATCH }

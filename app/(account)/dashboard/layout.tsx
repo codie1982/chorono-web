@@ -17,7 +17,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <p role="status">Account services are temporarily unavailable.</p>
     <a href="/dashboard">Try again</a>
   </section>
-  const handle = account.profile.displayName || account.profile.email
+  const { email, displayName } = account.profile
+  const name = displayName.trim()
+  const handle = name && name.toLowerCase() !== email.toLowerCase() ? name : email
   return <div className="hub">
     <aside className="hub-sidebar">
       <Link className="hub-brand" href="/dashboard" aria-label="Chorono Hub home">
@@ -27,12 +29,17 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       <details className="hub-profile">
         <summary aria-label="Account menu">
           <span className="hub-avatar" aria-hidden="true">{Array.from(handle)[0]?.toUpperCase()}</span>
-          <span><strong>{handle}</strong>{account.profile.displayName && <small>{account.profile.email}</small>}</span>
+          <span className="hub-profile-identity">
+            <strong title={handle}>{handle}</strong>{handle !== email && <small title={email}>{email}</small>}
+          </span>
           <ChevronUp size={14} aria-hidden="true" />
         </summary>
-        <form action="/auth/logout" method="post">
-          <button type="submit" className="hub-button"><LogOut size={16} />Sign out</button>
-        </form>
+        <div className="hub-profile-menu">
+          <p className="hub-profile-address">{email}</p>
+          <form action="/auth/logout" method="post">
+            <button type="submit" className="hub-button"><LogOut size={16} />Sign out</button>
+          </form>
+        </div>
       </details>
     </aside>
     <section className="hub-content">{children}</section>

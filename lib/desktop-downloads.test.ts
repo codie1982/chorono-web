@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DESKTOP_PACKAGES, detectDesktopPackage, packageUrl } from './desktop-downloads'
+import { DESKTOP_PACKAGES, detectDesktopPackage, packageUrl, readDesktopDownloads } from './desktop-downloads'
 
 describe('desktop download recommendation', () => {
   const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'
@@ -24,5 +24,14 @@ describe('desktop download recommendation', () => {
     const urls = DESKTOP_PACKAGES.map(packageUrl)
     expect(new Set(urls).size).toBe(4)
     expect(urls.every(url => url.startsWith('https://cdn.chorono.com/releases/0.6.0/'))).toBe(true)
+  })
+
+  it('maps published versions per platform and accepts only the exact CDN download URL', () => {
+    const url = 'https://cdn.chorono.com/releases/0.6.1/Chorono-Editor-0.6.1-ubuntu-x64.deb'
+    expect(readDesktopDownloads({ data: { downloads: [
+      { target: 'linux-x64', version: '0.6.1', url },
+      { target: 'mac-arm64', version: '0.6.2', url: 'https://untrusted.example/editor.zip' },
+    ] } })).toEqual([{ id: 'ubuntu-x64', version: '0.6.1', url }])
+    expect(readDesktopDownloads({ data: { downloads: [] } })).toEqual([])
   })
 })

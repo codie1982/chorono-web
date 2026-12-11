@@ -2,6 +2,7 @@ import { documentationPages } from '@/lib/documentation/manifest'
 import { exampleEditorial } from '@/lib/animation-library/example-editorial'
 import { collectionIsIndexable, showcaseCollections, showcaseProjectHref, showcaseProjects } from '@/lib/animation-library/showcase'
 import { existingSitemapEntries } from './existing'
+import { renderGuides, renderGuidePath, renderPath } from '@/lib/render-guides'
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   sitemapTopics,
@@ -19,6 +20,30 @@ const animationPageCount = 1 + showcaseCollections.filter(collectionIsIndexable)
   + showcaseProjects.filter(project => project.kind !== 'concept').length;
 
 describe("publication and topic sitemap contract", () => {
+  it('includes the architecture hub and each article in its canonical sitemap', () => {
+    const site = serializeSitemap('https://www.chorono.com', 'sitemap-site.xml')
+    const blog = serializeSitemap('https://www.chorono.com', 'sitemap-blog.xml')
+    expect(site).toContain('<loc>https://www.chorono.com' + renderPath + '</loc>')
+    for (const guide of renderGuides) {
+      expect(blog).toContain('<loc>https://www.chorono.com' + renderGuidePath(guide) + '</loc>')
+    }
+  })
+  it('includes only the current published blog entries and their modification dates', () => {
+    const site = 'https://www.chorono.com'
+    const post = { slug: 'a-published-guide', published: '2026-12-01', modified: '2026-12-03' }
+    const xml = serializeSitemap(site, 'sitemap-blog.xml', false, false, [post])
+    expect(xml).toContain('<loc>' + site + '/blog/a-published-guide</loc>')
+    expect(xml).toContain('<lastmod>2026-12-03</lastmod>')
+    expect(serializeSitemap(site, 'sitemap-blog.xml')).not.toContain('/blog/a-published-guide')
+  })
+  it('uses the live published animation inventory for the production topic', () => {
+    const origin = 'https://www.chorono.com'
+    const xml = serializeSitemap(origin, 'sitemap-animations.xml', false, true, [], [
+      '/animations', '/animations/style-animations/first-cms-sample',
+    ])
+    expect(xml).toContain(origin + '/animations/style-animations/first-cms-sample')
+    expect(xml).not.toContain('/animations/one-bar-every-beat')
+  })
   it('rejects duplicated, noncanonical and payload URLs before publishing XML', () => {
     for (const paths of [['/docs', '/docs'], ['/docs/'], ['/docs?query=x'], ['/docs#section'], ['//other.example/path'], ['/docs/../hidden'], ['/animations/example/download']]) {
       expect(() => validateSitemapInventory([{ file: 'sitemap-docs.xml', paths }])).toThrow()
@@ -27,17 +52,17 @@ describe("publication and topic sitemap contract", () => {
     expect(() => validateSitemapInventory([{ file: 'sitemap-docs.xml', paths: ['/docs/releases/0.2.0'] }])).not.toThrow()
   })
 
-  it('allows production docs/assets and lists only the canonical index in robots.txt', () => {
+  it('allows production docs/assets and lists only the canonical index in robots.txt', async () => {
     vi.stubEnv('VERCEL_ENV', 'production')
     expect(siteRobots()).toEqual({ rules: { userAgent: '*', allow: '/', disallow: '/api/' }, sitemap: 'https://www.chorono.com/sitemap.xml' })
     expect(sitemapTopics.flatMap(topic => topic.paths).some(path => path.startsWith('/api/'))).toBe(false)
-    expect(previewSitemap(new Request('https://www.chorono.com/sitemap-preview.xml')).status).toBe(404)
+    expect((await previewSitemap(new Request('https://www.chorono.com/sitemap-preview.xml'))).status).toBe(404)
   })
 
-  it('does not advertise preview deployments or expose their inspection XML for indexing', () => {
+  it('does not advertise preview deployments or expose their inspection XML for indexing', async () => {
     vi.stubEnv('VERCEL_ENV', 'preview')
     expect(siteRobots()).toEqual({ rules: { userAgent: '*', disallow: '/' } })
-    const response = previewSitemap(new Request('http://localhost:2011/sitemap-preview.xml'))
+    const response = await previewSitemap(new Request('http://localhost:2011/sitemap-preview.xml'))
     expect(response.status).toBe(200)
     expect(response.headers.get('X-Robots-Tag')).toContain('noindex')
   })
@@ -155,9 +180,7 @@ describe("publication and topic sitemap contract", () => {
     expect(urls).toHaveLength(sitemapTopics.flatMap(topic => topic.paths).length);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.sort()).toEqual(sitemapTopics.flatMap(topic => topic.paths).map(path => `https://www.chorono.com${path}`).sort());
-    expect(urls).toContain("https://www.chorono.com/download");
-    expect(urls).not.toContain("https://www.chorono.com/desktop");
-    expect(urls.every(url => !url.includes("?") && !/^\/animations\/.*\/download$/.test(new URL(url).pathname))).toBe(true);
+    expect(urls.every(url => !url.includes("?") && (new URL(url).pathname === "/download" || !new URL(url).pathname.endsWith("/download")))).toBe(true);
   });
 
   it("keeps the production canonical origin independent of legacy and deployment hostnames", () => {

@@ -55,9 +55,10 @@ export function SkillCatalogPreview() {
   </div>
 }
 
-export function SkillExampleDetail({ example, surface = 'public' }: {
+export function SkillExampleDetail({ example, surface = 'public', lead }: {
   example: SkillExample
   surface?: SkillCatalogSurface
+  lead?: { title?: string; description?: string }
 }) {
   const editorial = surface === 'public' ? exampleEditorial[example.slug] : undefined
   const guide = surface === 'preview' ? example.guide.preview : example.guide
@@ -66,7 +67,7 @@ export function SkillExampleDetail({ example, surface = 'public' }: {
   return <article className={styles.page} data-surface={surface}>
     {surface === 'public' && <CatalogSchema example={example} />}
     <Breadcrumbs example={example} surface={surface} />
-    <Lead eyebrow={editorial ? example.title : example.category} title={editorial?.topic ?? example.title} text={editorial?.description ?? example.description} install />
+    <Lead eyebrow={editorial ? example.title : example.category} title={lead?.title ?? editorial?.topic ?? example.title} text={lead?.description ?? editorial?.description ?? example.description} install />
     {interactive === 'coastal-radar' && <CoastalRadarDemo poster={media.poster} posterAlt={example.posterAlt} />}
     {interactive === 'hero-panels' && <HeroPanelDemo poster={media.poster} posterAlt={example.posterAlt} />}
     <SkillExamplePlayback key={example.slug} example={example} />

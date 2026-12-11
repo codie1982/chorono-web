@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { GoogleAnalytics } from '@next/third-parties/google'
-import { Analytics } from '@vercel/analytics/next'
+import { SiteAnalytics } from '@/components/site/SiteAnalytics'
 import { pageMetadata, SITE_URL, SITE_TITLE, SITE_DESCRIPTION, THEME_COLOR } from '@/lib/site'
 import { SiteShell } from '@/components/site/SiteShell'
 import './globals.css'
@@ -33,11 +32,8 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <SiteShell>{children}</SiteShell>
-        {process.env.VERCEL_ENV === 'production' && <Analytics />}
+        <SiteAnalytics vercel={process.env.VERCEL_ENV === 'production'} gaId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID} />
       </body>
-      {process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID && (
-        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID} />
-      )}
     </html>
   )
 }

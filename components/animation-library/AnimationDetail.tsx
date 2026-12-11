@@ -18,10 +18,10 @@ import { VideoPreview } from './VideoPreview';
 import { animationVideoStructuredData } from '@/lib/animation-library/seo';
 
 /** Present one distinct asset with verified stats and a complete download/edit handoff. */
-export function AnimationDetail({ animation }: { animation: LoadedAnimation }) {
+export function AnimationDetail({ animation, relatedSlugs }: { animation: LoadedAnimation; relatedSlugs?: readonly string[] }) {
   const { entry, stats, downloads, prompt } = animation;
   const guide = findDocumentationPage(entry.guideSlug)!;
-  const related = animationEntries.filter((item) => item.slug !== entry.slug);
+  const related = animationEntries.filter((item) => item.slug !== entry.slug && (!relatedSlugs || relatedSlugs.includes(item.slug)));
   const trackingId = entry.preview.kind === 'example'
     ? entry.preview.exampleId
     : entry.preview.kind === 'motion-crew' ? 'motion-crew' : entry.slug;
@@ -55,59 +55,65 @@ export function AnimationDetail({ animation }: { animation: LoadedAnimation }) {
           </div>
           <Link className="al-button al-install" href="/docs/installation">Install Chorono</Link>
         </header>
-        {entry.preview.kind === 'example' ? <ScenePreview
-        key={entry.slug}
-          exampleId={entry.preview.exampleId}
-          title={entry.title}
-          initialTimeMs={entry.initialTimeMs}
-        /> : entry.preview.kind === 'video' ? <VideoPreview
-          src={entry.preview.src}
-          poster={entry.preview.poster}
-          title={entry.title}
-          alt={entry.preview.alt}
-        /> : <InteractiveCrewPreview />}
-        <div className="al-download-row">
-          <ExampleDownload
-            exampleId={trackingId}
-            className="al-button"
-            href={`${animationHref(entry.slug)}/download`}
-            download
-          >
-            Download editable project <span aria-hidden="true">↓</span>
-          </ExampleDownload>
-          <span>.chorono.json · {(stats.bytes / 1024).toFixed(1)} KB</span>
+        <div className="al-preview-layout">
+          <div className="al-preview-media">
+            {entry.preview.kind === 'example' ? <ScenePreview
+            key={entry.slug}
+              exampleId={entry.preview.exampleId}
+              title={entry.title}
+              initialTimeMs={entry.initialTimeMs}
+            /> : entry.preview.kind === 'video' ? <VideoPreview
+              src={entry.preview.src}
+              poster={entry.preview.poster}
+              title={entry.title}
+              alt={entry.preview.alt}
+            /> : <InteractiveCrewPreview />}
+          </div>
+          <div className="al-project-actions">
+            <div className="al-download-row">
+              <ExampleDownload
+                exampleId={trackingId}
+                className="al-button"
+                href={`${animationHref(entry.slug)}/download`}
+                download
+              >
+                Download editable project <span aria-hidden="true">↓</span>
+              </ExampleDownload>
+              <span>.chorono.json · {(stats.bytes / 1024).toFixed(1)} KB</span>
+            </div>
+            {downloads.length > 0 && <div className="al-extra-downloads" aria-label="Additional downloads">{downloads.map(asset=><ExampleDownload key={asset.href} exampleId={trackingId} className="al-download-asset" href={asset.href} download={asset.fileName}><span>{asset.label} <span aria-hidden="true">↓</span></span><small>{(asset.bytes/1024).toFixed(1)} KB</small></ExampleDownload>)}</div>}
+            <dl className="al-specs">
+              <div>
+                <dt>Composition</dt>
+                <dd>
+                  {stats.width} × {stats.height}
+                </dd>
+              </div>
+              <div>
+                <dt>{stats.states ? 'Idle loop' : 'Duration'}</dt>
+                <dd>{stats.durationMs / 1000} seconds</dd>
+              </div>
+              <div>
+                <dt>Frame rate</dt>
+                <dd>{stats.frameRate} fps</dd>
+              </div>
+              <div>
+                <dt>Layers / tracks</dt>
+                <dd>
+                  {stats.layers} / {stats.tracks}
+                </dd>
+              </div>
+              <div>
+                <dt>Keyframes</dt>
+                <dd>{stats.keyframes}</dd>
+              </div>
+              <div>
+                <dt>Playback</dt>
+                <dd>{stats.states ? `${stats.states} interactive states` : stats.loop ? "Looping" : "Plays once"}</dd>
+              </div>
+            </dl>
+          </div>
         </div>
-        {downloads.length > 0 && <div className="al-extra-downloads" aria-label="Additional downloads">{downloads.map(asset=><ExampleDownload key={asset.href} exampleId={trackingId} className="al-download-asset" href={asset.href} download={asset.fileName}><span>{asset.label} <span aria-hidden="true">↓</span></span><small>{(asset.bytes/1024).toFixed(1)} KB</small></ExampleDownload>)}</div>}
-        <dl className="al-specs">
-          <div>
-            <dt>Composition</dt>
-            <dd>
-              {stats.width} × {stats.height}
-            </dd>
-          </div>
-          <div>
-            <dt>{stats.states ? 'Idle loop' : 'Duration'}</dt>
-            <dd>{stats.durationMs / 1000} seconds</dd>
-          </div>
-          <div>
-            <dt>Frame rate</dt>
-            <dd>{stats.frameRate} fps</dd>
-          </div>
-          <div>
-            <dt>Layers / tracks</dt>
-            <dd>
-              {stats.layers} / {stats.tracks}
-            </dd>
-          </div>
-          <div>
-            <dt>Keyframes</dt>
-            <dd>{stats.keyframes}</dd>
-          </div>
-          <div>
-            <dt>Playback</dt>
-            <dd>{stats.states ? `${stats.states} interactive states` : stats.loop ? "Looping" : "Plays once"}</dd>
-          </div>
-        </dl>
         <div className="cd-prose">
           <section id="about-the-animation">
             <h2>About this animation</h2>

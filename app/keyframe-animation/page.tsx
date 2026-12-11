@@ -26,7 +26,7 @@ export default function KeyframeAnimation() {
       <p>The coordinates describe this 1200 × 675 composition. They are example values, not universal positions for a title. Read the layer name and property before changing a number: a position keyframe and an opacity keyframe do different jobs.</p>
     </section>
     <section id="first-keyframe-animation"><h2>Build your first keyframe animation</h2>
-      <ol className="list-decimal space-y-4 pl-6 leading-8 text-[#6d5a52]">
+      <ol className="list-decimal space-y-4 pl-6 leading-8 text-[var(--site-muted)]">
         <li>Decide the final pose first. Place the title where it should remain after the entrance and check that the full sentence fits.</li>
         <li>Choose one property to animate. Start with vertical position instead of changing position, rotation and scale at once.</li>
         <li>Record a start value and an end value at different times. A short distance is enough to make an entrance visible.</li>
@@ -43,7 +43,7 @@ export default function KeyframeAnimation() {
       <p>In Chorono, easing on a keyframe controls the interval leaving that keyframe. The title’s ease-out entrance covers more of its distance early and settles toward the end. Use the <Link href="/animation-easing">interactive easing comparison</Link> to examine the difference at the same elapsed time.</p>
     </section>
     <section id="keyframe-checklist"><h2>A checklist for debugging keyframes</h2>
-      <ul className="list-disc space-y-3 pl-6 leading-8 text-[#6d5a52]">
+      <ul className="list-disc space-y-3 pl-6 leading-8 text-[var(--site-muted)]">
         <li>Confirm the selected layer and property. Moving a text layer is different from changing its opacity.</li>
         <li>Check that the start and end have different values and different times. Identical values produce a hold.</li>
         <li>Inspect the outgoing easing. A hold keeps the earlier value until the next keyframe rather than moving smoothly.</li>

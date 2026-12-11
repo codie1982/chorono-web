@@ -23,7 +23,7 @@ const modes = [
     links: [
       { href: '/motion-graphics-software', label: 'Play and download a 2D project' },
       { href: '/blog/free-2d-animation-software', label: 'Compare free 2D animation workflows' },
-      { href: '/download', label: 'Download the desktop editor' },
+      { href: '/download', label: 'Download Chorono Editor' },
     ],
   },
   {
@@ -53,27 +53,29 @@ const modes = [
 ] as const
 
 export default function ProductModesPage() {
-  return <main className="bg-[#f7f1ed] px-6 py-14 text-[#211612] sm:py-20">
-    <div className="mx-auto max-w-5xl">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8F3D27]">Chorono product direction</p>
-      <h1 className="mt-4 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">Four ways to create in one Chorono project</h1>
-      <p className="mt-6 max-w-3xl text-lg leading-8 text-[#6d5a52]">The Chorono desktop studio brings 2D animation, 3D modeling and animation, and integrated render tools into one project. Game Mode is in development.</p>
-      <nav aria-label="Product modes on this page" className="mt-8 flex flex-wrap gap-3">
-        {modes.map(mode => <a key={mode.id} href={`#${mode.id}`} className="inline-flex min-h-[44px] items-center rounded-full border border-[#d9bca9] bg-white px-4 text-sm font-semibold text-[#8F3D27] hover:border-[#8F3D27]">{mode.name}</a>)}
+  return <main className="editorial-page studio-page">
+    <div className="studio-product-wrap">
+      <header>
+        <p className="studio-product-kicker">Chorono product direction</p>
+        <h1 className="studio-product-title">Four ways to create in one Chorono project</h1>
+        <p className="studio-product-summary">The Chorono desktop studio brings 2D animation, 3D modeling and animation, and integrated render tools into one project. Game Mode is in development.</p>
+      </header>
+      <nav aria-label="Product modes on this page" className="studio-topic-links studio-product-band">
+        {modes.map(mode => <a key={mode.id} href={`#${mode.id}`}>{mode.name}</a>)}
       </nav>
-      <div className="mt-12 grid gap-6">
-        {modes.map(mode => <section key={mode.id} id={mode.id} aria-labelledby={`${mode.id}-heading`} className="scroll-mt-24 rounded-2xl border border-[#e7d8cf] bg-white p-6 sm:p-9">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#8F3D27]">{mode.status}</p>
+      <div className="mt-10 grid gap-4 md:grid-cols-2">
+        {modes.map(mode => <section key={mode.id} id={mode.id} aria-labelledby={`${mode.id}-heading`} className="editorial-card scroll-mt-24 p-6 sm:p-9">
+          <p className="studio-product-kicker">{mode.status}</p>
           <h2 id={`${mode.id}-heading`} className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{mode.name}</h2>
-          <p className="mt-4 leading-8 text-[#4a332b]">{mode.work}</p>
-          <p className="mt-4 leading-8 text-[#6d5a52]">{mode.direction}</p>
-          {mode.links.length > 0 && <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3">{mode.links.map(link => <li key={link.href}><Link href={link.href} className="inline-flex min-h-[44px] items-center font-semibold text-[#8F3D27] underline underline-offset-4">{link.label}</Link></li>)}</ul>}
+          <p className="mt-4 leading-8 text-[var(--site-ink)]">{mode.work}</p>
+          <p className="mt-4 leading-8 text-[var(--site-muted)]">{mode.direction}</p>
+          {mode.links.length > 0 && <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3">{mode.links.map(link => <li key={link.href}><Link href={link.href} className="inline-flex min-h-[44px] items-center font-semibold text-[var(--site-accent)] underline underline-offset-4">{link.label}</Link></li>)}</ul>}
         </section>)}
       </div>
-      <section aria-labelledby="how-modes-connect-heading" className="mt-12 max-w-4xl">
+      <section aria-labelledby="how-modes-connect-heading" className="studio-product-band max-w-4xl">
         <h2 id="how-modes-connect-heading" className="text-2xl font-bold">How the modes fit together</h2>
-        <p className="mt-4 leading-8 text-[#6d5a52]">Keep editable 2D compositions and 3D scenes in a folder project. Open each source in its workspace and use the render tools to review the output.</p>
-        <p className="mt-4 leading-8 text-[#6d5a52]"><Link href="/download" className="font-semibold text-[#8F3D27] underline underline-offset-4">Download Chorono</Link> or <Link href="/motion-graphics-software" className="font-semibold text-[#8F3D27] underline underline-offset-4">inspect a working 2D animation project</Link>.</p>
+        <p className="mt-4 leading-8 text-[var(--site-muted)]">Keep editable 2D compositions and 3D scenes in a folder project. Open each source in its workspace and use the render tools to review the output.</p>
+        <p className="mt-4 leading-8 text-[var(--site-muted)]">Looking for a tool you can use today? <Link href="/download" className="font-semibold text-[var(--site-accent)] underline underline-offset-4">Download Chorono Editor</Link> or <Link href="/motion-graphics-software" className="font-semibold text-[var(--site-accent)] underline underline-offset-4">inspect a working animation project</Link>.</p>
       </section>
     </div>
   </main>

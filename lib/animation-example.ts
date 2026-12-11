@@ -9,7 +9,40 @@ export const UI_EXAMPLES_PUBLISHED = '2026-11-08T12:54:22Z'
 
 export const INTERACTIVE_EXAMPLES_PUBLISHED = '2026-11-08T13:10:00Z'
 
+export const NEW_YEAR_COUNTDOWN_PUBLISHED = '2026-12-05T10:17:46Z'
+export const SANTA_CLAUS_PUBLISHED = '2026-12-05T10:52:02Z'
+export const CHRISTMAS_IDEAS_PUBLISHED = '2026-12-05T11:29:48Z'
+export const NEW_YEAR_CARD_PUBLISHED = '2026-12-05T11:54:36Z'
+
 export const ANIMATION_EXAMPLES = {
+  'animated-new-year-card-2027': {
+    title: 'Happy New Year 2027 Card', durationMs: 7200, posterTimeMs: 3890, layers: 102, tracks: 98, bytes: 691299,
+    width: 1200, height: 675, loop: false, dateModified: NEW_YEAR_CARD_PUBLISHED,
+    alt: 'An ivory Happy New Year 2027 card rises from a copper-colored envelope with confetti against a plum background.',
+    description: 'An editable New Year greeting with a hinged paper flap, an ivory card that slides out of its envelope, and a soft confetti burst.',
+    cues: [{ timeMs: 0, label: 'Sealed envelope' }, { timeMs: 1770, label: 'Flap opens' }, { timeMs: 2500, label: 'Card rises' }, { timeMs: 3890, label: 'Happy New Year 2027' }],
+  },
+  'christmas-tree-lighting': {
+    title: 'Christmas Tree Lighting', durationMs: 7200, posterTimeMs: 5500, layers: 270, tracks: 141, bytes: 1161435,
+    width: 1200, height: 675, loop: false, dateModified: CHRISTMAS_IDEAS_PUBLISHED,
+    alt: 'A glowing Christmas tree with three strings of pastel lights and a gold star, beside presents and a snowy arched window.',
+    description: 'An editable Christmas tree animation with three strings of lights turning on from the lower branches to the top, followed by the gold star.',
+    cues: [{ timeMs: 0, label: 'Unlit tree' }, { timeMs: 1680, label: 'Lower lights' }, { timeMs: 2890, label: 'Middle lights' }, { timeMs: 3970, label: 'Upper lights' }, { timeMs: 5500, label: 'Gold star and full tree' }],
+  },
+  'santa-sleigh-moon-crossing': {
+    title: 'Santa’s Sleigh Over the Rooftops', durationMs: 8000, posterTimeMs: 4170, layers: 274, tracks: 130, bytes: 1086350,
+    width: 1200, height: 675, loop: false, dateModified: SANTA_CLAUS_PUBLISHED,
+    alt: 'Santa and a reindeer cross a golden full moon above a snowy village at night.',
+    description: 'An editable eight-second Christmas animation with a flying sleigh, a gold sparkle trail, and a Merry Christmas greeting over a snowy village.',
+    cues: [{ timeMs: 2380, label: 'Sleigh entrance' }, { timeMs: 4170, label: 'Moon crossing' }, { timeMs: 6740, label: 'Rooftop exit' }, { timeMs: 7500, label: 'Christmas greeting' }],
+  },
+  'new-year-countdown-2027': {
+    title: 'New Year Countdown 2027', durationMs: 12800, posterTimeMs: 10540, layers: 123, tracks: 238, bytes: 1340106,
+    width: 1200, height: 675, loop: false, dateModified: NEW_YEAR_COUNTDOWN_PUBLISHED,
+    alt: 'Happy New Year 2027 in cream lettering with copper confetti against a dark background.',
+    description: 'An editable ten-second countdown with a clock dial, one digit per second, and a 2027 confetti reveal at midnight.',
+    cues: [{ timeMs: 0, label: 'Ten seconds left' }, { timeMs: 5000, label: 'Five seconds left' }, { timeMs: 10000, label: '2027 reveal' }, { timeMs: 10540, label: 'Confetti burst' }],
+  },
   'first-animation': {
     title: 'Make it yours', durationMs: 4000, posterTimeMs: 1800, layers: 8, tracks: 13, bytes: 16656,
     width: 960, height: 540, loop: false,
@@ -83,7 +116,7 @@ export function animationExampleEntities(SITE_URL: string, id: AnimationExampleI
     {
       '@type': 'CreativeWork', '@id': `${SITE_URL}/examples/${id}#work`, name: `${example.title} — editable Chorono animation`,
       description: example.description,
-      author: { '@id': `${SITE_URL}/#team` }, ...id === 'first-animation' ? {} : { dateModified: id === 'heart-like' || id === 'hamburger-menu' ? INTERACTIVE_EXAMPLES_PUBLISHED : id === 'progress-bar' || id === 'success-confirmation' ? UI_EXAMPLES_PUBLISHED : id === 'codex-loading-loop' ? CODEX_EXAMPLE_MODIFIED : id === 'ideas-in-motion' ? EXAMPLE_MODIFIED : USE_CASE_PUBLISHED },
+      author: { '@id': `${SITE_URL}/#team` }, ...id === 'first-animation' ? {} : { dateModified: 'dateModified' in example ? example.dateModified : id === 'heart-like' || id === 'hamburger-menu' ? INTERACTIVE_EXAMPLES_PUBLISHED : id === 'progress-bar' || id === 'success-confirmation' ? UI_EXAMPLES_PUBLISHED : id === 'codex-loading-loop' ? CODEX_EXAMPLE_MODIFIED : id === 'ideas-in-motion' ? EXAMPLE_MODIFIED : USE_CASE_PUBLISHED },
       thumbnailUrl: `${SITE_URL}/examples/${id}.png`,
       isAccessibleForFree: true, encoding: { '@id': `${file}#download` }, inLanguage: 'en',
     },

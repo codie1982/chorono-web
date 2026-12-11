@@ -10,15 +10,15 @@ export const GUIDE_AUTHOR = { name: 'Chorono ekibi', url: `${SITE_URL}/#team` }
 export const STUDIO_LABEL = '2D & 3D Animation Studio'
 export const DOWNLOAD_PATH = '/download'
 export const WINDOWS_INSTALL_PATH = DOWNLOAD_PATH + '?start=windows'
-export const SITE_TITLE = `Chorono | ${STUDIO_LABEL}`
-export const SITE_DESCRIPTION = 'Chorono is a free, open-source desktop animation studio for 2D motion graphics and 3D modeling, animation and rendering in the same project.'
+export const SITE_TITLE = 'Chorono | Desktop Animation Editor for 2D & 3D'
+export const SITE_DESCRIPTION = 'Create editable 2D animation and 3D scenes with Chorono’s open-source desktop editor. Model, animate, simulate particles and render in one app.'
 export const THEME_COLOR = '#B55233'
 
 export function pageMetadata(title: string, description: string, path = '/', cover?: { image: string; imageAlt: string; imageWidth?: number; imageHeight?: number }): Metadata {
   const url = new URL(path, SITE_URL).href
   const guide = cover ?? (path === '/getting-started' || path === '/agent-skills' ? SITE_PAGES[path] : undefined)
-  const image = `${SITE_URL}${guide?.image ?? '/opengraph-image.png'}`
-  const imageAlt = guide?.imageAlt ?? `Chorono ${STUDIO_LABEL}`
+  const image = new URL(guide?.image ?? '/opengraph-image.png', SITE_URL).href
+  const imageAlt = guide?.imageAlt ?? 'Chorono: create editable 2D animations with your AI agent'
   return {
     title,
     description,
@@ -50,7 +50,7 @@ export function editorialSiteEntities() {
 export const SITE_PAGES = {
   '/': {
     title: SITE_TITLE,
-    headline: STUDIO_LABEL,
+    headline: '2D and 3D animation on your desktop.',
     description: SITE_DESCRIPTION,
   },
   '/getting-started': {
@@ -62,7 +62,7 @@ export const SITE_PAGES = {
     image: '/guides/getting-started.png',
     imageAlt: 'Chorono setup workflow: install the editor, connect MCP, then create and save an animation.',
     sections: ['1. Install the editor', '2. Start and connect', '3. Ask your agent to animate', 'Keep and reopen your work'],
-    dependencies: 'Node.js 20 or later, npm, Git, a modern browser and a separately installed agent client.',
+    dependencies: 'Chorono Editor for macOS, Windows or Ubuntu, plus a supported agent client for MCP.',
   },
   '/agent-skills': {
     title: 'Animation Skills for Claude Code & Codex | Chorono',

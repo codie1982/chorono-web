@@ -27,7 +27,7 @@ export default async function DownloadPage({ searchParams }: { searchParams: { s
           <p className={styles.lead}>Free 2D and 3D animation software. Keyframe a title, model a scene and render from the same desktop project.</p>
           {windows?.releaseNotesPath && <Link className={styles.heroLink} href={windows.releaseNotesPath}>What’s new in v{windows.version} <ArrowRight size={17} aria-hidden="true" /></Link>}
         </div>
-        <Image className={styles.heroImage} src="/docs/screenshots/v060-3d-modeling.jpg" alt="Chorono Editor with a 3D model open in the Modeling workspace" width={1440} height={900} sizes="48vw" />
+        <Image className={styles.heroImage} src="/hero/editor-captures/modeling-workspace.jpg" alt="Chorono Editor with a 3D model open in the Modeling workspace" width={1600} height={1000} sizes="48vw" />
       </div>
     </section>
     <div className={styles.content}>

@@ -1,13 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
+import { useCallback, useRef, useState, type FormEvent } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { Button, Dialog, IconButton, Theme } from '@radix-ui/themes'
-import { ArrowLeft, ArrowRight, X } from 'lucide-react'
+import { ArrowLeft, X } from 'lucide-react'
 import '@radix-ui/themes/styles.css'
-import { modes, roles, subscribeToCommunityUpdates, type CommunityInvitation, type CommunityMode, type CommunityRole } from '@/lib/community'
+import { CommunityRequestError, modes, roles, subscribeToCommunityUpdates, type CommunityInvitation, type CommunityMode, type CommunityRole } from '@/lib/community'
 import styles from './community.module.css'
 
 type Props = {
@@ -31,58 +29,42 @@ export function CommunityDialog({
   invitation, isOpen, survey, role, mode, savedVote, pending, error,
   onOpenChange, onReturnFocus, onSurveyChange, onRoleChange, onModeChange, onVote,
 }: Props) {
-  const router = useRouter()
   const title = useRef<HTMLHeadingElement>(null)
   const subscriptionAttempt = useRef(0)
   const [email, setEmail] = useState('')
-  const [subscription, setSubscription] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
-  const [countdown, setCountdown] = useState<number | null>(null)
+  const [subscription, setSubscription] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [subscriptionError, setSubscriptionError] = useState<{ message: string; invalidEmail: boolean }>()
   const hasVoted = Boolean(mode && mode === savedVote)
-  const installHref = invitation.kind === 'install' ? invitation.href : null
-  const busy = Boolean(pending) || subscription === 'saving' || countdown !== null
+  const busy = Boolean(pending) || subscription === 'saving'
 
   const changeOpen = useCallback((open: boolean) => {
     if (!open) {
       subscriptionAttempt.current += 1
       setEmail('')
       setSubscription('idle')
-      setCountdown(null)
+      setSubscriptionError(undefined)
     }
     onOpenChange(open)
   }, [onOpenChange])
-
-  useEffect(() => {
-    if (!isOpen || !installHref || countdown === null) return
-    const timer = window.setTimeout(() => {
-      if (countdown > 1) {
-        setCountdown(countdown - 1)
-      } else {
-        changeOpen(false)
-        router.push(installHref)
-      }
-    }, 1000)
-    return () => window.clearTimeout(timer)
-  }, [changeOpen, countdown, installHref, isOpen, router])
 
   async function subscribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (invitation.kind === 'vote' || busy) return
     const attempt = ++subscriptionAttempt.current
+    setSubscriptionError(undefined)
     setSubscription('saving')
     try {
       await subscribeToCommunityUpdates(email, invitation.kind, role)
       if (attempt !== subscriptionAttempt.current) return
       setSubscription('saved')
-      if (installHref) setCountdown(3)
-    } catch {
-      if (attempt === subscriptionAttempt.current) setSubscription('error')
+    } catch (error) {
+      if (attempt !== subscriptionAttempt.current) return
+      const status = error instanceof CommunityRequestError ? error.status : undefined
+      setSubscription('idle')
+      setSubscriptionError(status === 400 || status === 422
+        ? { message: 'Use an email address that can receive mail.', invalidEmail: true }
+        : { message: 'Sign-up is temporarily unavailable. Please try again.', invalidEmail: false })
     }
-  }
-
-  function continueToInstallation(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
-    if (countdown === null && subscription !== 'saving') setCountdown(3)
   }
 
   function switchView(showSurvey: boolean) {
@@ -112,24 +94,23 @@ export function CommunityDialog({
           {!survey && <Image src="/community/newsletter-studio.jpg" alt="" width={1080} height={360}
             sizes="(max-width: 480px) 90vw, 420px" className={styles.newsletterArt} />}
 
-          <fieldset className={styles.roles} disabled={busy}>
-            <legend>How do you use Chorono?</legend>
-            <div>
-              {roles.map(item => <Button key={item.id} type="button" size="2" variant={role === item.id ? 'soft' : 'ghost'}
-                aria-pressed={role === item.id} onClick={() => void onRoleChange(item.id)}>
-                {item.label}
-              </Button>)}
-            </div>
-          </fieldset>
-
           {survey ? <form className={styles.survey} onSubmit={event => { event.preventDefault(); void onVote() }}>
-            <fieldset disabled={busy}>
+            <fieldset className={styles.choices} disabled={busy}>
               <legend className="sr-only">Choose one feature</legend>
               {modes.map(item => <label key={item.id}>
                 <input type="radio" name="community-mode" value={item.id} checked={mode === item.id}
                   onChange={() => onModeChange(item.id)} />
                 <span>{item.label}</span>
               </label>)}
+            </fieldset>
+            <fieldset className={styles.roles} disabled={busy}>
+              <legend>How do you use Chorono? (optional)</legend>
+              <div>
+                {roles.map(item => <Button key={item.id} type="button" size="2" variant={role === item.id ? 'soft' : 'ghost'}
+                  aria-pressed={role === item.id} onClick={() => void onRoleChange(item.id)}>
+                  {item.label}
+                </Button>)}
+              </div>
             </fieldset>
             <div className={styles.voteActions}>
               <Button type="submit" size="2" disabled={!mode || busy || hasVoted}>
@@ -144,12 +125,14 @@ export function CommunityDialog({
               <div className={styles.emailRow}>
                 <input type="email" id="chorono-updates-email" name="email" value={email}
                   autoComplete="email" inputMode="email" maxLength={254} required disabled={busy}
-                  onChange={event => { setEmail(event.target.value); setSubscription('idle') }} />
+                  aria-invalid={subscriptionError?.invalidEmail || undefined}
+                  aria-describedby={subscriptionError ? 'chorono-email-error' : undefined}
+                  onChange={event => { setEmail(event.target.value); setSubscriptionError(undefined) }} />
                 <Button type="submit" size="2" disabled={busy}>
                   {subscription === 'saving' ? 'Signing up…' : 'Get updates'}
                 </Button>
               </div>
-              {subscription === 'error' && <p className={styles.error} role="alert">We couldn’t sign you up. Check your email and try again.</p>}
+              {subscriptionError && <p id="chorono-email-error" className={styles.error} role="alert">{subscriptionError.message}</p>}
             </form>}
 
           {pending === 'role' && <p className={styles.status} role="status">Saving your role…</p>}
@@ -160,17 +143,6 @@ export function CommunityDialog({
               onClick={() => switchView(!survey)}>
               {survey ? <><ArrowLeft size={15} aria-hidden="true" /> Back</> : 'Vote for a feature'}
             </Button>
-            {installHref &&
-              <Button asChild size="3" variant={survey ? 'outline' : 'solid'} className={styles.install}>
-                <Link href={installHref} onClick={continueToInstallation}
-                  aria-disabled={countdown !== null || subscription === 'saving'}>
-                  <span aria-live="polite" aria-atomic="true">
-                    {countdown === null ? 'Continue to installation' : `Opening installation in ${countdown}s`}
-                  </span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </Button>
-            }
             {invitation.kind === 'exit' && <Dialog.Close>
               <Button type="button" color="gray" variant="soft">Keep browsing</Button>
             </Dialog.Close>}

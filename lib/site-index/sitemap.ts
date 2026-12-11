@@ -4,6 +4,7 @@ import { documentationPages, documentationHref } from '@/lib/documentation/manif
 import { collectionIsIndexable, showcaseCollections, showcaseProjectHref, showcaseProjects } from '@/lib/animation-library/showcase'
 import { ANIMATION_LIBRARY_PATH, showcaseCollectionHref } from '@/lib/animation-library/routes'
 import { SITE_URL } from '@/lib/site'
+import { blogPath, type BlogPost } from '@/lib/blog'
 import { existingSitemapTopics, existingModificationDates } from './existing'
 import { publicContentOrigin } from './publication'
 import { documentationSections } from '@/lib/documentation/sections'
@@ -109,18 +110,25 @@ function sitemapVideoXml(video: SitemapVideo, origin: string): string {
  * Unknown or unpublished topics return null. Preview includes all real local
  * routes and points only at labelled inspection endpoints, not the live index.
  */
-export function serializeSitemap(origin: string, file = 'sitemap.xml', preview = false, includeUnpublished = preview): string | null {
+type BlogSitemapPost = Pick<BlogPost, 'slug' | 'published' | 'modified'>
+
+export function serializeSitemap(origin: string, file = 'sitemap.xml', preview = false, includeUnpublished = preview, blogPosts: readonly BlogSitemapPost[] = [], animationPaths?: readonly string[]): string | null {
   const topics = sitemapTopics.filter(topic => includeUnpublished || !topic.unpublished)
   const topic = topics.find(item => item.file === file)
   if (file !== 'sitemap.xml' && !topic) return null
   const index = file === 'sitemap.xml'
   const includeVideo = !preview && file === 'sitemap-animations.xml'
+  const blogDates = new Map(file === 'sitemap-blog.xml'
+    ? blogPosts.map(post => [blogPath(post), post.modified ?? post.published] as const)
+    : [])
+  const paths = file === 'sitemap-animations.xml' && animationPaths !== undefined ? animationPaths
+    : [...(topic?.paths ?? []), ...blogDates.keys(), ...(preview ? topic?.previewOnlyPaths ?? [] : [])]
   const locations = index
     ? topics.filter(item => item.paths.length || preview && item.previewOnlyPaths?.length)
       .map(item => ({ url: new URL(preview ? `/sitemap-preview.xml?topic=${item.file}` : `/${item.file}`, origin).href, modified: undefined, video: undefined }))
-    : [...topic!.paths, ...(preview ? topic!.previewOnlyPaths ?? [] : [])].sort().map(path => ({
+    : [...new Set(paths)].sort().map(path => ({
       url: new URL(path, origin).href,
-      modified: existingModificationDates.get(path),
+      modified: blogDates.get(path) ?? existingModificationDates.get(path),
       video: includeVideo ? animationVideos.get(path) : undefined,
     }))
   const root = index ? 'sitemapindex' : 'urlset'
@@ -135,8 +143,8 @@ export function serializeSitemap(origin: string, file = 'sitemap.xml', preview =
 }
 
 /** Keep existing public sitemap coverage live; gate only the new docs/library. */
-export function publishedSitemapResponse(file = 'sitemap.xml'): Response {
+export function publishedSitemapResponse(file = 'sitemap.xml', blogPosts: readonly BlogSitemapPost[] = [], animationPaths?: readonly string[]): Response {
   const publicOrigin = publicContentOrigin()
-  const xml = serializeSitemap(publicOrigin ?? SITE_URL, file, false, !!publicOrigin)
+  const xml = serializeSitemap(publicOrigin ?? SITE_URL, file, false, !!publicOrigin, blogPosts, animationPaths)
   return xml ? new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } }) : new Response('No published content sitemap', { status: 404 })
 }

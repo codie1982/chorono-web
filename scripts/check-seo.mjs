@@ -2,11 +2,20 @@ import assert from 'node:assert/strict'
 
 const origin = (process.argv[2] ?? 'http://127.0.0.1:3000').replace(/\/$/, '')
 const canonicalOrigin = 'https://www.chorono.com'
-const studioBlogSlugs = ['chorono-0-6-0-2d-3d-animation-studio', 'animate-3d-object-in-2d-composition']
-const blogSlugs = [...studioBlogSlugs, 'free-2d-animation-software', 'ai-animation-generator-manual-editing', 'codex-animation-preserve-manual-edits', 'make-animations-with-claude', 'make-animations-with-codex', 'animation-prompts-for-claude-and-codex', 'progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation']
+const countdownId = 'new-year-countdown-2027'
+const santaSlug = 'santa-claus-animation'
+const santaExampleId = 'santa-sleigh-moon-crossing'
+const christmasIdeasSlug = 'christmas-animation-ideas'
+const christmasTreeId = 'christmas-tree-lighting'
+const newYearCardSlug = 'animated-new-year-card'
+const newYearCardId = 'animated-new-year-card-2027'
+const holidayExamples = { [countdownId]: countdownId, [santaSlug]: santaExampleId, [christmasIdeasSlug]: christmasTreeId, [newYearCardSlug]: newYearCardId }
+const blogSlugs = [newYearCardSlug, christmasIdeasSlug, santaSlug, countdownId, 'free-2d-animation-software', 'ai-animation-generator-manual-editing', 'codex-animation-preserve-manual-edits', 'make-animations-with-claude', 'make-animations-with-codex', 'animation-prompts-for-claude-and-codex', 'progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation']
 const blogImages = {
-  'chorono-0-6-0-2d-3d-animation-studio': { src: '/docs/screenshots/v060-3d-modeling.jpg', sizes: '1440x900' },
-  'animate-3d-object-in-2d-composition': { src: '/docs/screenshots/v060-2d-viewports.jpg', sizes: '1440x630' },
+  [countdownId]: { src: `/examples/${countdownId}.png`, sizes: '1200x675' },
+  [santaSlug]: { src: `/examples/${santaExampleId}.png`, sizes: '1200x675' },
+  [christmasIdeasSlug]: { src: `/examples/${christmasTreeId}.png`, sizes: '1200x675' },
+  [newYearCardSlug]: { src: `/examples/${newYearCardId}.png`, sizes: '1200x675' },
   'free-2d-animation-software': { src: '/examples/first-animation.png', sizes: '1280x720' },
   'ai-animation-generator-manual-editing': { src: '/examples/first-animation.png', sizes: '1280x720' },
   'codex-animation-preserve-manual-edits': { src: '/examples/codex-loading-loop.png', sizes: '1024x768' },
@@ -17,6 +26,14 @@ const useCases = {
   '/kinetic-typography': { id: 'pause-then-move', duration: 8000, layers: 8, tracks: 10 },
 }
 const fundamentals = ['/keyframe-animation', '/animation-easing']
+const publishedRenderPaths = [
+  '/chorono-render',
+  '/chorono-render/architectural-visualization',
+  '/chorono-render/3d-architectural-walkthrough',
+  '/chorono-render/pixel-streaming-hosting',
+  '/chorono-render/real-estate-virtual-tour',
+  '/chorono-render/cpu-vs-gpu-rendering',
+]
 const productModeTitles = {
   '/motion-graphics-software': 'Free Motion Graphics Software for 2D Projects | Chorono',
   '/3d-animation-software': '3D Animation & Modeling Software | Chorono',
@@ -49,10 +66,18 @@ function checkSiteShell(html, path) {
   assert.equal([...html.matchAll(/<header\b[^>]*data-site-header\b/g)].length, 1, `${path}: one shared header`)
   assert.equal([...html.matchAll(/<main\b/g)].length, 1, `${path}: one main landmark`)
   const navigation = html.match(/<nav\b[^>]*aria-label="Main navigation"[^>]*>(.*?)<\/nav>/s)?.[1] ?? ''
-  for (const target of ['/download', '/motion-graphics-software', '/3d-animation-software', '/animations', '/agent-skills', '/docs', '/blog']) {
-    assert.ok(navigation.includes(`href="${target}"`), `${path}: missing ${target} in the main navigation`)
+  const primaryLinks = [['/animations', 'Animations'], ['/docs', 'Docs']]
+  const expectedLinks = path === '/' ? primaryLinks : [...primaryLinks, ['/download', 'Download'], ['/agent-skills', 'Agent Skills']]
+  for (const [target, label] of expectedLinks) {
+    assert.ok(new RegExp(`<a\\b[^>]*href="${target}"[^>]*>${label}</a>`).test(navigation), `${path}: missing ${label} in the main navigation`)
   }
-  assert.ok(!html.includes('aria-label="Chorono community"'), `${path}: community banner is absent`)
+  if (path === '/') {
+    const mobileNavigation = html.match(/<nav\b[^>]*aria-label="Mobile navigation"[^>]*>(.*?)<\/nav>/s)?.[1] ?? ''
+    for (const menu of [navigation, mobileNavigation]) {
+      const targets = [...menu.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(([, href]) => href)
+      assert.deepEqual(targets, primaryLinks.map(([href]) => href), 'Homepage menu contains only the primary links')
+    }
+  }
   const footers = [...html.matchAll(/<footer\b[^>]*data-site-footer\b[^>]*>(.*?)<\/footer>/gs)]
   assert.equal(footers.length, 1, `${path}: one shared footer`)
   assert.ok(footers[0][1].includes('id="footer-animation-library"'), `${path}: dedicated animation library section`)
@@ -65,9 +90,37 @@ for (const path of pages) {
   if (path === '/') {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? ''
     for (const target of ['/download', '/download?start=windows', '/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
-    assert.ok(main.includes('href="#product-modes"'), 'The homepage hero links directly to the product cards')
+    assert.ok(main.includes('href="/blog/make-animations-with-codex"'), 'Homepage links to the Codex guide')
     const products = main.match(/<section\b[^>]*id="product-modes"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
-    for (const target of Object.keys(productModeTitles)) assert.ok(products.includes(`href="${target}"`), `Product card links to ${target}`)
+    const headingText = markup => decode(markup.replace(/<[^>]+>/g, '')).trim()
+    assert.equal(headingText(main.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? ''), '2D and 3D animation on your desktop.')
+    assert.equal(decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? ''), 'Chorono | Desktop Animation Editor for 2D & 3D')
+    const productHeadings = new Map([
+      ['/3d-rendering-software', '3D rendering software'],
+      ['/motion-graphics-software', 'Motion graphics software'],
+      ['/3d-animation-software', '3D modeling software'],
+      ['/game-engine', 'Game engine'],
+    ])
+    const productHeadingHtml = [...products.matchAll(/<h2\b[^>]*>(.*?)<\/h2>/gs)].map(match => match[1])
+    assert.equal(productHeadingHtml.length, productHeadings.size, 'One crawlable Hero heading per mode')
+    for (const [target, heading] of productHeadings) {
+      const expectedHeading = productHeadingHtml.find(markup => markup.includes(`href="${target}"`))
+      assert.equal(headingText(expectedHeading ?? ''), heading, `The homepage Hero heading links to ${target}`)
+      assert.ok(!html.replace(products, '').includes(`href="${target}"`), `The homepage Hero owns the link to ${target}`)
+    }
+    const header = html.match(/<header\b[^>]*data-site-header[^>]*>(.*?)<\/header>/s)?.[1] ?? ''
+    assert.ok(/<a\b(?=[^>]*aria-label="Install the free editor")(?=[^>]*href="\/download\?start=windows")/.test(header), 'Editor install link stays in the homepage header')
+    assert.ok(/<a\b(?=[^>]*id="runtime")(?=[^>]*href="\/docs\/runtime")/.test(html), 'Existing runtime fragment resolves to the footer docs link')
+    assert.ok(!/<(?:pre|code)\b/.test(main), 'The homepage contains no code samples')
+    let previousSection = -1
+    for (const section of ['intro-title', 'showcase', 'renders', 'films', 'workflow', 'platform', 'blog-heading', 'final-title']) {
+      const position = main.indexOf(`id="${section}"`)
+      assert.ok(position > previousSection, `The homepage includes ${section} in the studio layout order`)
+      previousSection = position
+    }
+    const previewNavigation = [...main.matchAll(/href="(\/new-home[^"]*)"/g)]
+      .map(([, href]) => href).filter(href => !href.startsWith('/new-home/studio/'))
+    assert.deepEqual(previewNavigation, [], 'Homepage navigation uses public routes')
   }
   const metas = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag))
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag))
@@ -145,7 +198,6 @@ for (const path of pages) {
     assert.ok(runtime.sameAs.includes('https://github.com/codie1982/chorono-runtime'))
     assert.equal(entities.get(webpage.mainEntity['@id'])['@type'], 'SoftwareApplication')
     assert.ok(!schema['@graph'].some(item => item['@type'] === 'TechArticle'))
-    assert.ok(html.includes('ChronoPlayer, CanvasRenderAdapter') && !html.includes('ChoronoPlayer'), 'Runtime example must use the actual package API')
     assert.ok(html.includes('id="team"'), 'Author profile anchor must exist')
     for (const topic of Object.keys(useCases)) assert.ok(html.includes(`href="${topic}"`), `Homepage must expose ${topic}`)
     for (const topic of fundamentals) assert.ok(html.includes(`href="${topic}"`), `Homepage must expose ${topic}`)
@@ -158,18 +210,21 @@ for (const path of pages) {
     assert.ok(!schema['@graph'].some(item => item['@type'] === 'BlogPosting'), 'Hub must describe its collection')
     for (const slug of blogSlugs) assert.ok(html.includes(`href="/blog/${slug}"`), `Hub must link to ${slug}`)
   } else {
-    assert.equal(runtime, undefined, 'Runtime product belongs to its visible homepage section')
+    assert.equal(runtime, undefined, 'Runtime is identified from the homepage')
     const article = entities.get(webpage.mainEntity['@id'])
     assert.equal(article['@type'], isPost ? 'BlogPosting' : 'TechArticle')
     assert.equal(article.headline, decode(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)[1].replace(/<[^>]+>/g, '')))
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1]
     assert.deepEqual(article.articleSection, articleSectionHeadings(main, path), `${path}: structured data matches article headings`)
     if (isPost) {
-      const slug = path.slice('/blog/'.length)
-      const publicationDay = studioBlogSlugs.includes(slug) ? '2026-12-11'
-        : blogImages[slug] ? '2026-11-19'
-          : ['progress-bar-and-success-animation', 'heart-like-and-hamburger-menu-animation'].includes(slug) ? '2026-11-08' : '2026-11-04'
-      assert.ok(article.datePublished.startsWith(publicationDay + 'T'), `${path}: publication date`)
+      const holidayExample = holidayExamples[path.slice('/blog/'.length)]
+      if (holidayExample) {
+        assert.match(article.datePublished, /^2026-12-05T\d{2}:\d{2}:\d{2}Z$/)
+        assert.deepEqual(article.hasPart, [{ '@id': `${canonicalOrigin}/examples/${holidayExample}#work` }])
+        assert.ok(html.includes(`download="${holidayExample}.chorono.json"`), `${path}: guide offers the editable project`)
+      } else {
+        assert.match(article.datePublished, blogImages[path.slice('/blog/'.length)] ? /^2026-11-19T\d{2}:\d{2}:\d{2}Z$/ : ['/blog/progress-bar-and-success-animation', '/blog/heart-like-and-hamburger-menu-animation'].includes(path) ? /^2026-11-08T\d{2}:\d{2}:\d{2}Z$/ : /^2026-11-04T\d{2}:\d{2}:\d{2}Z$/)
+      }
       assert.ok(Number.isFinite(Date.parse(article.datePublished)), 'Publication timestamp must be valid')
       assert.ok(Number.isFinite(Date.parse(article.dateModified)) && Date.parse(article.dateModified) >= Date.parse(article.datePublished), 'Modification date must follow publication')
       if (article.dateModified !== article.datePublished) assert.ok(html.includes(`dateTime="${article.dateModified}"`) || html.includes(`datetime="${article.dateModified}"`), 'Updated date must be visible')
@@ -208,6 +263,12 @@ for (const path of pages) {
       assert.equal(project.contentUrl, `${canonicalOrigin}/examples/${exampleId}.chorono.json`)
       assert.ok(html.includes(`href="/examples/${exampleId}.chorono.json"`) && html.includes(`download="${exampleId}.chorono.json"`), 'Editable project must be downloadable without JavaScript')
       assert.ok(html.includes(`src="/examples/${exampleId}.png"`) && html.includes('aria-label="Play animation"'), 'Example must have a visible poster and explicit playback control')
+      if (path === '/blog/make-animations-with-codex') {
+        const lead = main.match(/<header\b[^>]*journal-article-lead[^>]*>(.*?)<\/header>/s)?.[1] ?? ''
+        assert.ok(lead.includes('aria-label="Play animation"') && lead.includes(`download="${exampleId}.chorono.json"`), 'Codex example and download must be available in the article lead')
+        assert.equal([...main.matchAll(/id="animation-example"/g)].length, 1, 'Codex example preserves one fragment target')
+        assert.equal([...main.matchAll(/download="codex-loading-loop\.chorono\.json"/g)].length, 1, 'Codex project download is rendered once')
+      }
       assert.ok(!schema['@graph'].some(item => item['@type'] === 'VideoObject'), 'Canvas playback must not claim a video file')
       if (useCases[path]) {
         assert.ok(Number.isFinite(Date.parse(article.datePublished)), 'Example article needs a valid publication time')
@@ -250,8 +311,7 @@ for (const file of sitemapFiles) {
   publicUrls.push(...[...child.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]))
 }
 assert.equal(new Set(publicUrls).size, publicUrls.length, 'Each public HTML URL occurs once')
-const productPageTitles = { ...productModeTitles, '/download': 'Download Chorono | Free 2D & 3D Animation Software' }
-for (const [path, title] of Object.entries(productPageTitles)) {
+for (const [path, title] of Object.entries(productModeTitles)) {
   const response = await fetchChecked(path, /text\/html/)
   const html = await response.text()
   const location = new URL(path, canonicalOrigin).href
@@ -261,12 +321,18 @@ for (const [path, title] of Object.entries(productPageTitles)) {
   assert.equal(links.find(link => link.rel === 'canonical')?.href, location, `${path}: product canonical`)
   assert.ok(!robots?.content.includes('noindex') && !response.headers.get('x-robots-tag')?.includes('noindex'), `${path}: product is eligible for indexing`)
   assert.ok(publicUrls.includes(location), `${path}: product is listed in the sitemap`)
+  const navigator = html.match(/<nav\b[^>]*aria-label="Creative disciplines"[^>]*>(.*?)<\/nav>/s)?.[1] ?? ''
+  const modeLinks = [...navigator.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag))
+  assert.deepEqual(modeLinks.map(link => link.href).sort(), Object.keys(productModeTitles).sort(), `${path}: all four product links`)
+  assert.deepEqual(modeLinks.filter(link => link['aria-current'] === 'page').map(link => link.href), [path], `${path}: current product link`)
 }
-const legacyDownload = await fetch(`${origin}/desktop`, { redirect: 'manual', signal: AbortSignal.timeout(20000) })
+const legacyDownload = await fetch(`${origin}/desktop`, { redirect: 'manual' })
 assert.equal(legacyDownload.status, 308)
 assert.equal(new URL(legacyDownload.headers.get('location'), origin).pathname, '/download')
+const downloadPage = await (await fetchChecked('/download', /text\/html/)).text()
+assert.ok(downloadPage.includes(`rel="canonical" href="${canonicalOrigin}/download"`))
 await fetchChecked('/download/opengraph-image', /image\/png/)
-const existingUrls = [...pages, ...Object.keys(productPageTitles)].map(path => new URL(path, canonicalOrigin).href)
+const existingUrls = [...pages, '/download', ...Object.keys(productModeTitles), ...publishedRenderPaths].map(path => new URL(path, canonicalOrigin).href)
 assert.ok(existingUrls.every(url => publicUrls.includes(url)), 'Existing public URL coverage must survive the feature release')
 const addedUrls = publicUrls.filter(url => !existingUrls.includes(url))
 const featureReleased = sitemapFiles.some(file => file.pathname === '/sitemap-docs-start.xml')
@@ -275,6 +341,10 @@ if (featureReleased) {
   for (const path of ['/docs/editor/3d', '/docs/editor/3d/helpers', '/docs/editor/3d/simulation', '/docs/releases/0.6.0']) {
     assert.ok(publicUrls.includes(`${canonicalOrigin}${path}`), `${path}: missing from the release sitemap`)
   }
+  const candidateNotesPath = '/docs/releases/0.5.0'
+  assert.ok(!publicUrls.includes(new URL(candidateNotesPath, canonicalOrigin).href), 'The release candidate notes stay outside the public sitemap')
+  const candidateNotes = await (await fetchChecked(candidateNotesPath, /text\/html/)).text()
+  assert.match(candidateNotes, /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/, 'Release candidate notes remain readable and noindex')
   const library = await (await fetchChecked('/animations', /text\/html/)).text()
   for (const path of ['style-animations', 'interactive-web', 'long-form', 'games', 'freeform', 'skills', 'chorono-render', 'style-animations/small-wins', 'style-animations/live-from-studio-04', 'style-animations/night-service', 'style-animations/word-in-balance', 'style-animations/price-of-the-everyday', 'one-bar-every-beat', 'three-dot-loading', 'editable-title-card', 'interactive-motion-crew']) {
     assert.ok(publicUrls.includes(`${canonicalOrigin}/animations/${path}`), `/animations/${path}: missing sitemap entry`)
@@ -284,20 +354,22 @@ if (featureReleased) {
 } else {
   assert.equal(addedUrls.length, 0, 'Unreleased docs/library pages stay out of the public sitemap')
 }
-for (const url of addedUrls) {
+for (const url of [...publishedRenderPaths.map(path => new URL(path, canonicalOrigin).href), ...addedUrls]) {
   const location = new URL(url)
   assert.equal(location.origin, canonicalOrigin)
-  assert.ok(location.pathname.startsWith('/docs') || location.pathname.startsWith('/animations'))
+  assert.ok(location.pathname.startsWith('/docs') || location.pathname.startsWith('/animations') || publishedRenderPaths.includes(location.pathname))
   assert.ok(!location.search && !location.pathname.endsWith('/download'))
   const html = await (await fetchChecked(location.pathname, /text\/html/)).text()
   checkSiteShell(html, location.pathname)
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag))
   assert.equal(links.find(link => link.rel === 'canonical')?.href, url)
-  assert.ok(!/<meta[^>]*name="robots"[^>]*content="[^"]*noindex/.test(html), `${url}: released URL is noindex`)
+  const noindex = /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/.test(html)
+  const expectsNoindex = !featureReleased && publishedRenderPaths.includes(location.pathname)
+  assert.equal(noindex, expectsNoindex, `${url}: robots must match the public content environment`)
 }
 console.log('PASS robots.txt and sitemap.xml: public pages only, correct origin and content types')
 
-for (const expected of [{ id: 'ideas-in-motion', duration: 6000, layers: 7, tracks: 9 }, ...Object.values(useCases), { id: 'progress-bar', duration: 6000, layers: 5, tracks: 3 }, { id: 'success-confirmation', duration: 4000, layers: 5, tracks: 6 }, { id: 'codex-loading-loop', duration: 4000, layers: 4, tracks: 3, width: 1024, height: 768 }]) {
+for (const expected of [{ id: newYearCardId, duration: 7200, layers: 102, tracks: 98 }, { id: christmasTreeId, duration: 7200, layers: 270, tracks: 141 }, { id: santaExampleId, duration: 8000, layers: 274, tracks: 130 }, { id: countdownId, duration: 12800, layers: 123, tracks: 238 }, { id: 'ideas-in-motion', duration: 6000, layers: 7, tracks: 9 }, ...Object.values(useCases), { id: 'progress-bar', duration: 6000, layers: 5, tracks: 3 }, { id: 'success-confirmation', duration: 4000, layers: 5, tracks: 6 }, { id: 'codex-loading-loop', duration: 4000, layers: 4, tracks: 3, width: 1024, height: 768 }]) {
 const projectResponse = await fetchChecked(`/examples/${expected.id}.chorono.json`, /application\/json/)
 const project = await projectResponse.json()
 const exported = await (await fetchChecked(`/examples/${expected.id}.runtime.json`, /application\/json/)).json()
@@ -316,6 +388,70 @@ assert.ok(project.layers.every(layer => layer.name?.length > 3), 'Editable layer
 for (const track of project.timelines[0].tracks) {
   assert.ok(layerIds.has(track.target.split('.')[1]), 'Every animation track must target an existing editable layer')
   assert.ok(track.keyframes.every((key, index, all) => key.timeMs >= 0 && key.timeMs <= expected.duration && (!index || key.timeMs >= all[index - 1].timeMs)), 'Keyframes must remain within the scene and in order')
+}
+if (expected.id === countdownId) {
+  assert.equal(project.composition.frameRate, 30)
+  assert.equal(project.timelines[0].loop, false)
+  const opacity = name => {
+    const layer = project.layers.find(layer => layer.name === name)
+    return project.timelines[0].tracks.find(track => track.target === `layers.${layer.id}.opacity`).keyframes
+  }
+  for (let second = 0; second < 10; second++) {
+    const keys = opacity(`Countdown / Number ${10 - second}`)
+    assert.deepEqual(keys.slice(-2).map(key => [key.timeMs, key.value]), [[second * 1000, 1], [(second + 1) * 1000, 0]])
+  }
+  assert.equal(opacity('Finale / Editable year').find(key => key.value > 0).timeMs, 10000)
+}
+if (expected.id === santaExampleId) {
+  assert.equal(project.composition.frameRate, 30)
+  assert.equal(project.timelines[0].loop, false)
+  const team = project.layers.find(layer => layer.name === 'Santa sleigh')
+  const travel = project.timelines[0].tracks.find(track => track.target === `layers.${team.id}.transform.x`).keyframes
+  assert.ok(travel[0].value <= -350 && travel.at(-1).value > project.composition.width, 'The sleigh starts and ends off canvas')
+  assert.ok(travel.every((key, index) => index === 0 || key.value > travel[index - 1].value), 'The sleigh follows a continuous left-to-right flight')
+  assert.equal(project.layers.find(layer => layer.name === 'Reindeer / Flight pose').parentId, team.id)
+  const roofIndex = project.layers.findIndex(layer => layer.name === 'Foreground / Tall chalet / Solid gable')
+  assert.ok(roofIndex > project.layers.indexOf(team), 'The chalet gable renders in front of the sleigh')
+  const greeting = project.layers.filter(layer => ['Greeting / Merry', 'Greeting / Christmas'].includes(layer.name))
+  assert.deepEqual(greeting.map(layer => layer.text.value), ['Merry', 'Christmas'])
+  for (const line of greeting) {
+    const fade = project.timelines[0].tracks.find(track => track.target === `layers.${line.id}.opacity`).keyframes
+    assert.ok(project.layers.indexOf(line) < project.layers.indexOf(team), 'The greeting sits behind the sleigh')
+    assert.ok(fade.at(-2).timeMs > 4170 && fade.at(-1).value === 1, 'The greeting appears after the moon crossing')
+  }
+}
+if (expected.id === christmasTreeId) {
+  assert.equal(project.composition.frameRate, 30)
+  assert.equal(project.timelines[0].loop, false)
+  const opacityKeys = id => project.timelines[0].tracks.find(track => track.target === `layers.${id}.opacity`).keyframes
+  let lastLit = 0
+  for (const [row, bulbs, start] of [['Lower', 9, 760], ['Middle', 8, 2050], ['Upper', 6, 3330]]) {
+    const lights = project.layers.filter(layer => layer.name.startsWith(`${row} light `) && layer.name.endsWith(' / Lit bulb'))
+    assert.equal(lights.length, bulbs)
+    const switches = lights.map(layer => opacityKeys(layer.id))
+    assert.equal(switches[0][1].timeMs, start)
+    for (const keys of switches) {
+      assert.deepEqual(keys.map(key => key.value), [0, 0, 1])
+      assert.ok(keys[1].timeMs > lastLit, 'Each bulb switches on after the previous bulb')
+      lastLit = keys[1].timeMs
+    }
+  }
+  const star = project.layers.find(layer => layer.name === 'Star / Lit gold face')
+  assert.equal(opacityKeys(star.id)[1].timeMs, 4540)
+  assert.ok(opacityKeys(star.id)[1].timeMs > lastLit, 'The star turns on after the final bulb')
+}
+if (expected.id === newYearCardId) {
+  assert.equal(project.timelines[0].loop, false)
+  const [open, card, pocket, closed] = ['Envelope / Open flap', 'Card / Editable greeting', 'Envelope / Foreground pocket', 'Envelope / Closed flap and wax seal'].map(name => project.layers.find(layer => layer.name === name))
+  const order = [open, card, pocket, closed].map(layer => project.layers.indexOf(layer))
+  assert.ok(order[0] < order[1] && order[1] < order[2] && order[2] < order[3], 'The pocket covers the rising card and the flaps stay on their proper sides')
+  const keys = (layer, path) => project.timelines[0].tracks.find(track => track.target === `layers.${layer.id}.${path}`).keyframes
+  assert.deepEqual(keys(closed, 'opacity').map(key => [key.timeMs, key.value]), [[0, 1], [1360, 0]])
+  assert.deepEqual(keys(open, 'opacity').map(key => [key.timeMs, key.value]), [[0, 0], [1360, 1]])
+  const lift = keys(card, 'transform.y')
+  assert.ok(lift[1].timeMs > 1360 && lift.at(-1).value < lift[0].value, 'The card rises after the flap starts to open')
+  const message = project.layers.filter(layer => layer.parentId === card.id && layer.type === 'text')
+  assert.deepEqual(message.map(layer => layer.text.value), ['Happy New Year', '2027'])
 }
 if (expected.id === 'progress-bar') {
   const fill = project.layers.find(layer => layer.name === 'Progress fill')

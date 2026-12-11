@@ -42,9 +42,9 @@ export const productModePages = {
   },
   game: {
     path: productModePaths.game, label: 'Game Engine',
+    status: 'Coming soon',
     title: '2D & 3D Game Engine Roadmap',
     seoTitle: 'Game Engine for 2D & 3D Games',
-    status: 'In development',
     description: 'Read the Chorono Game Mode development roadmap for scenes, behavior and playable builds. Try Valley Gate, a browser prototype with input and state feedback.',
     image: { src: '/new-home/studio/game-valley.jpg', alt: 'A traveler facing a stone gate in a rocky valley with waterfalls.', caption: 'Valley Gate environment concept' },
     example: { href: showcaseDetailHref('games', 'valley-gate'), label: 'Play the Valley Gate prototype' },

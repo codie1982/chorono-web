@@ -7,7 +7,7 @@ export const alt = 'Chorono Editor · Free 2D & 3D Animation Studio'
 export const contentType = 'image/png'
 
 export default async function DownloadCard() {
-  const screenshot = await readFile(join(process.cwd(), 'public/docs/screenshots/v060-3d-modeling.jpg'))
+  const screenshot = await readFile(join(process.cwd(), 'public/hero/editor-captures/modeling-workspace.jpg'))
   const mark = await readFile(join(process.cwd(), 'public/icons/chorono-192.png'))
   return new ImageResponse(
     <div style={{ display: 'flex', width: '100%', height: '100%', overflow: 'hidden', position: 'relative', background: '#160f0c', color: '#fff7f2' }}>

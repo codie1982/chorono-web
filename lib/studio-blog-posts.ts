@@ -1,5 +1,6 @@
 import type { BlogPost } from './blog'
 
+/** Editorial drafts for entry into the CMS, which supplies the published blog. */
 export const studioBlogPosts: BlogPost[] = [
   {
     slug: 'chorono-0-6-0-2d-3d-animation-studio',

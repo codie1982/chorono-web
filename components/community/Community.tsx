@@ -1,13 +1,13 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ArrowRight, Star } from 'lucide-react'
-import { watchExitIntent } from '@/lib/community-exit'
-import { WINDOWS_INSTALL_PATH } from '@/lib/site'
+import { ArrowRight, Mail, Star, Vote } from 'lucide-react'
 import { trackInstallClick } from '@/lib/analytics'
+import { WINDOWS_INSTALL_PATH } from '@/lib/site'
+import { watchExitIntent } from '@/lib/community-exit'
 import {
   claimCommunityExit, modes, readCommunityValue, roles, saveCommunityResponse, writeCommunityValue,
   type CommunityInvitation, type CommunityMode, type CommunityRole,
@@ -19,23 +19,21 @@ const OpenInvitation = createContext<(invitation: CommunityInvitation) => boolea
 const roleKey = 'chorono:community-role'
 const modeKey = 'chorono:community-vote'
 
-export function useInstallInvitation() {
-  const open = useContext(OpenInvitation)
-  return (event: MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false
-    if (!open({ kind: 'install', href })) return false
-    event.preventDefault()
-    return true
-  }
-}
-
-export function InstallEditorLink({ children, className }: { children: ReactNode; className: string }) {
-  return <Link href={WINDOWS_INSTALL_PATH} className={className} onClick={() => trackInstallClick('guide', WINDOWS_INSTALL_PATH)}>{children}</Link>
+export function InstallEditorLink({ children, className, placement }: {
+  children: ReactNode
+  className?: string
+  placement?: string
+}) {
+  return <Link href={WINDOWS_INSTALL_PATH} className={className} onClick={() => {
+    trackInstallClick(placement ?? 'article', WINDOWS_INSTALL_PATH)
+  }}>{children}</Link>
 }
 
 export function CommunityBanner() {
+  const pathname = usePathname()
   const open = useContext(OpenInvitation)
-  return <aside className={styles.banner} aria-label="Chorono community">
+  if (pathname === '/') return null
+  return <aside className={styles.banner} data-site-community aria-label="Chorono community">
     <div className={styles.bannerInner}>
       <p className={styles.bannerPrompt}>
         <span className={styles.bannerStar} aria-hidden="true"><Star size={17} fill="currentColor" /></span>
@@ -49,6 +47,29 @@ export function CommunityBanner() {
       </div>
     </div>
   </aside>
+}
+
+/** Offers the homepage's two community actions through the shared invitation dialog. */
+export function CommunityPanel() {
+  const open = useContext(OpenInvitation)
+  return <section id="community" className={styles.panel} aria-labelledby="home-community-heading">
+    <div className={styles.panelIntro}>
+      <h2 id="home-community-heading">What should we build next?</h2>
+      <p>Choose where Chorono should focus next, or get release notes and new projects in your inbox.</p>
+    </div>
+    <div className={styles.panelActions}>
+      <button type="button" className={styles.panelVote} aria-haspopup="dialog" onClick={() => open({ kind: 'vote' })}>
+        <Vote size={20} aria-hidden="true" />
+        <span>Vote for a feature</span>
+        <ArrowRight size={17} aria-hidden="true" />
+      </button>
+      <button type="button" className={styles.panelFollow} aria-haspopup="dialog" onClick={() => open({ kind: 'follow' })}>
+        <Mail size={20} aria-hidden="true" />
+        <span>Get email updates</span>
+        <ArrowRight size={17} aria-hidden="true" />
+      </button>
+    </div>
+  </section>
 }
 
 export function CommunityProvider({ children }: { children: ReactNode }) {

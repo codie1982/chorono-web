@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight, Play } from 'lucide-react'
+import { FooterMotionLink, FooterRuntimeLink } from './FooterRouteLinks'
 import { GUIDE_AUTHOR, REPOSITORY_URL, RUNTIME_URL, STUDIO_LABEL } from '@/lib/site'
 
 /** Shared footer preserves established discovery links and the author anchor.
@@ -22,7 +23,7 @@ export function SiteFooter() {
       </nav>
       <nav className="site-footer-links" aria-label="Developer resources">
         <h2>Build with Chorono</h2>
-        <Link href="/docs/runtime">Runtime & SDKs</Link>
+        <FooterRuntimeLink />
         <Link href="/docs/export">Export guides</Link>
         <a href={REPOSITORY_URL}>GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>
         <a href={RUNTIME_URL}>NPM <ArrowUpRight size={14} aria-hidden="true" /></a>
@@ -34,7 +35,7 @@ export function SiteFooter() {
         <Link href="/animations">Browse animation examples <ArrowUpRight size={18} aria-hidden="true" /></Link>
       </section>
       <nav className="site-footer-topics" aria-label="Animation examples and guides">
-        <Link href="/motion-graphics-software">Motion graphics</Link><Link href="/text-animation">Text animation</Link>
+        <FooterMotionLink /><Link href="/text-animation">Text animation</Link>
         <Link href="/kinetic-typography">Kinetic typography</Link><Link href="/keyframe-animation">Keyframe animation</Link>
         <Link href="/animation-easing">Animation easing</Link><Link href="/blog/progress-bar-and-success-animation">Progress & success</Link>
       </nav>

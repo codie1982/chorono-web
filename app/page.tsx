@@ -1,13 +1,12 @@
 import LandingPage from '@/components/LandingPage'
 import StructuredData from '@/components/StructuredData'
-import { getDesktopDownloads } from '@/lib/desktop-downloads'
+import './workspace-hero.css'
 
-export default async function HomePage() {
-  const release = (await getDesktopDownloads()).find(item => item.id === 'windows-x64')
+export default function HomePage() {
   return (
     <>
       <StructuredData path="/" />
-      <LandingPage release={release} />
+      <LandingPage />
     </>
   )
 }

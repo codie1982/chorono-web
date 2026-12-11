@@ -1,7 +1,7 @@
 # Interactive UI examples
 
 `lib/animation-example.ts` owns example metadata and CreativeWork/download schema.
-`lib/blog.ts` owns the guide and four prompts. The blog block selects
+The blog collection stores the guide and four prompts. The blog block selects
 `components/InteractiveAnimationExample.tsx` for the heart and hamburger ids;
 existing timed examples keep their original player.
 

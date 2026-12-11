@@ -56,7 +56,7 @@ export function HubForm(props: Settings) {
     try {
       const response = await fetch(href, { method, headers: { 'Content-Type': contentType }, body })
       if (response.status === 401) {
-        router.replace('/sign-in')
+        router.replace('/login')
         return
       }
       const result = await response.json().catch(() => null)
@@ -116,7 +116,7 @@ export function FavoriteButton({ project }: { project: HubProject }) {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ revision: project.revision, favorite: !project.favorite }),
       })
-      if (response.status === 401) return router.replace('/sign-in')
+      if (response.status === 401) return router.replace('/login')
       if (!response.ok) setError((await response.json().catch(() => null))?.message ?? 'Could not update favorite.')
       router.refresh()
     } catch {

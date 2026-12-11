@@ -1,42 +1,50 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { AnimationDetail } from '@/components/animation-library/AnimationDetail'
-import { animationEntries, animationHref, findAnimation } from '@/lib/animation-library/catalog'
+import { animationEntries, findAnimation } from '@/lib/animation-library/catalog'
 import { loadAnimation } from '@/lib/animation-library/loader'
 import { LibraryCollection } from '@/components/animation-library/LibraryShowcase'
-import { collectionIsIndexable, findShowcaseCollection, showcaseCollections } from '@/lib/animation-library/showcase'
+import { catalogHref, getCatalogCollections, getCatalogPage, getStandaloneSample, pageCount, pageNumber } from '@/lib/animation-library/public-catalog'
 import { showcaseCollectionHref } from '@/lib/animation-library/routes'
 import { pageMetadata } from '@/lib/site'
 import { contentPublicationMetadata } from '@/lib/site-index/publication'
 
-type Props = { params: { slug: string } }
+type Props = { params: { slug: string }; searchParams: { page?: string | string[] } }
 
-export const dynamicParams = false
-
-export function generateStaticParams() {
-  return [...showcaseCollections, ...animationEntries].map(({ slug }) => ({ slug }))
-}
-
-export function generateMetadata({ params }: Props): Metadata {
-  const entry = findAnimation(params.slug)
-  if (entry) {
-    const path = animationHref(entry.slug)
-    const image = entry.preview.kind === 'video' ? { image: entry.preview.poster, imageAlt: entry.preview.alt } : undefined
-    return { ...pageMetadata(entry.searchTitle ?? entry.title, entry.description, path, image), ...contentPublicationMetadata(path) }
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const sample = findAnimation(params.slug) ? await getStandaloneSample(params.slug) : null
+  if (sample) {
+    const staticEntry = findAnimation(params.slug)
+    const title = staticEntry?.title === sample.title ? staticEntry.searchTitle ?? sample.title : sample.title
+    return { ...pageMetadata(title, sample.description, sample.path, { image: sample.cover.src, imageAlt: sample.cover.alt }), ...contentPublicationMetadata(sample.path) }
   }
-  const collection = findShowcaseCollection(params.slug)
-  if (!collection) return {}
-  const path = showcaseCollectionHref(collection.slug)
+  const collection = (await getCatalogCollections()).find(item => item.slug === params.slug)
+  const page = pageNumber(searchParams.page)
+  if (!collection || !page) notFound()
+  const path = catalogHref(showcaseCollectionHref(collection.slug), page)
+  const title = page > 1 ? `${collection.title} · Page ${page}` : collection.title
   return {
-    ...pageMetadata(collection.title, collection.description, path, { image: collection.cover.src, imageAlt: collection.cover.alt }),
-    ...contentPublicationMetadata(path, collectionIsIndexable(collection)),
+    ...pageMetadata(title, collection.description, path, { image: collection.cover.src, imageAlt: collection.cover.alt }),
+    ...contentPublicationMetadata(path, collection.indexable),
   }
 }
 
-export default async function AnimationCollectionPage({ params }: Props) {
-  const animation = findAnimation(params.slug) ? await loadAnimation(params.slug) : null
-  if (animation) return <AnimationDetail animation={animation} />
-  const collection = findShowcaseCollection(params.slug)
-  if (!collection) notFound()
-  return <LibraryCollection collection={collection} />
+export default async function AnimationCollectionPage({ params, searchParams }: Props) {
+  const sample = findAnimation(params.slug) ? await getStandaloneSample(params.slug) : null
+  if (sample) {
+    const [animation, related] = await Promise.all([
+      loadAnimation(params.slug),
+      Promise.all(animationEntries.filter(entry => entry.slug !== params.slug).map(entry => getStandaloneSample(entry.slug))),
+    ])
+    if (!animation) notFound()
+    return <AnimationDetail animation={{ ...animation, entry: { ...animation.entry, title: sample.title, description: sample.description } }}
+      relatedSlugs={related.flatMap(item => item ? [item.slug] : [])} />
+  }
+  const collections = await getCatalogCollections()
+  const collection = collections.find(item => item.slug === params.slug)
+  const page = pageNumber(searchParams.page)
+  if (!collection || !page) notFound()
+  const result = await getCatalogPage(page, collection.slug)
+  if (page > pageCount(result)) notFound()
+  return <LibraryCollection collection={collection} collections={collections} page={result} />
 }

@@ -36,6 +36,14 @@ describe("publication and topic sitemap contract", () => {
     expect(xml).toContain('<lastmod>2026-12-03</lastmod>')
     expect(serializeSitemap(site, 'sitemap-blog.xml')).not.toContain('/blog/a-published-guide')
   })
+  it('uses the live published animation inventory for the production topic', () => {
+    const origin = 'https://www.chorono.com'
+    const xml = serializeSitemap(origin, 'sitemap-animations.xml', false, true, [], [
+      '/animations', '/animations/style-animations/first-cms-sample',
+    ])
+    expect(xml).toContain(origin + '/animations/style-animations/first-cms-sample')
+    expect(xml).not.toContain('/animations/one-bar-every-beat')
+  })
   it('rejects duplicated, noncanonical and payload URLs before publishing XML', () => {
     for (const paths of [['/docs', '/docs'], ['/docs/'], ['/docs?query=x'], ['/docs#section'], ['//other.example/path'], ['/docs/../hidden'], ['/animations/example/download']]) {
       expect(() => validateSitemapInventory([{ file: 'sitemap-docs.xml', paths }])).toThrow()

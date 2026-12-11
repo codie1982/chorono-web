@@ -18,10 +18,10 @@ import { VideoPreview } from './VideoPreview';
 import { animationVideoStructuredData } from '@/lib/animation-library/seo';
 
 /** Present one distinct asset with verified stats and a complete download/edit handoff. */
-export function AnimationDetail({ animation }: { animation: LoadedAnimation }) {
+export function AnimationDetail({ animation, relatedSlugs }: { animation: LoadedAnimation; relatedSlugs?: readonly string[] }) {
   const { entry, stats, downloads, prompt } = animation;
   const guide = findDocumentationPage(entry.guideSlug)!;
-  const related = animationEntries.filter((item) => item.slug !== entry.slug);
+  const related = animationEntries.filter((item) => item.slug !== entry.slug && (!relatedSlugs || relatedSlugs.includes(item.slug)));
   const trackingId = entry.preview.kind === 'example'
     ? entry.preview.exampleId
     : entry.preview.kind === 'motion-crew' ? 'motion-crew' : entry.slug;

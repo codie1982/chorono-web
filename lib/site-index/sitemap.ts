@@ -112,7 +112,7 @@ function sitemapVideoXml(video: SitemapVideo, origin: string): string {
  */
 type BlogSitemapPost = Pick<BlogPost, 'slug' | 'published' | 'modified'>
 
-export function serializeSitemap(origin: string, file = 'sitemap.xml', preview = false, includeUnpublished = preview, blogPosts: readonly BlogSitemapPost[] = []): string | null {
+export function serializeSitemap(origin: string, file = 'sitemap.xml', preview = false, includeUnpublished = preview, blogPosts: readonly BlogSitemapPost[] = [], animationPaths?: readonly string[]): string | null {
   const topics = sitemapTopics.filter(topic => includeUnpublished || !topic.unpublished)
   const topic = topics.find(item => item.file === file)
   if (file !== 'sitemap.xml' && !topic) return null
@@ -121,10 +121,12 @@ export function serializeSitemap(origin: string, file = 'sitemap.xml', preview =
   const blogDates = new Map(file === 'sitemap-blog.xml'
     ? blogPosts.map(post => [blogPath(post), post.modified ?? post.published] as const)
     : [])
+  const paths = file === 'sitemap-animations.xml' && animationPaths !== undefined ? animationPaths
+    : [...(topic?.paths ?? []), ...blogDates.keys(), ...(preview ? topic?.previewOnlyPaths ?? [] : [])]
   const locations = index
     ? topics.filter(item => item.paths.length || preview && item.previewOnlyPaths?.length)
       .map(item => ({ url: new URL(preview ? `/sitemap-preview.xml?topic=${item.file}` : `/${item.file}`, origin).href, modified: undefined, video: undefined }))
-    : [...topic!.paths, ...blogDates.keys(), ...(preview ? topic!.previewOnlyPaths ?? [] : [])].sort().map(path => ({
+    : [...new Set(paths)].sort().map(path => ({
       url: new URL(path, origin).href,
       modified: blogDates.get(path) ?? existingModificationDates.get(path),
       video: includeVideo ? animationVideos.get(path) : undefined,
@@ -141,8 +143,8 @@ export function serializeSitemap(origin: string, file = 'sitemap.xml', preview =
 }
 
 /** Keep existing public sitemap coverage live; gate only the new docs/library. */
-export function publishedSitemapResponse(file = 'sitemap.xml', blogPosts: readonly BlogSitemapPost[] = []): Response {
+export function publishedSitemapResponse(file = 'sitemap.xml', blogPosts: readonly BlogSitemapPost[] = [], animationPaths?: readonly string[]): Response {
   const publicOrigin = publicContentOrigin()
-  const xml = serializeSitemap(publicOrigin ?? SITE_URL, file, false, !!publicOrigin, blogPosts)
+  const xml = serializeSitemap(publicOrigin ?? SITE_URL, file, false, !!publicOrigin, blogPosts, animationPaths)
   return xml ? new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } }) : new Response('No published content sitemap', { status: 404 })
 }

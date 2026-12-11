@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { SkillExampleDetail } from '@/components/agent-skills/SkillCatalog'
 import skillStyles from '@/components/agent-skills/skill-catalog.module.css'
+import { AnimationMedia } from '@/components/animation-library/AnimationMedia'
 import { LibraryProject } from '@/components/animation-library/LibraryProject'
 import { exampleEditorial } from '@/lib/animation-library/example-editorial'
 import { skillCatalogMetadata } from '@/lib/agent-skills/seo'
@@ -52,10 +53,11 @@ async function SampleDetail({ sample }: { sample: CatalogSample }) {
     <LibrarySchema items={crumbs} />
     <LibraryBreadcrumb items={crumbs} />
     <header className="al-gallery-lead"><p className="cd-eyebrow">{sample.format}</p><h1>{sample.title}</h1><p>{sample.description}</p></header>
-    <figure className="al-study-figure">
+    <AnimationMedia sample={sample} />
+    {!sample.media?.video && !sample.youtubeId && <figure className="al-study-figure">
       <Image src={sample.cover.src} unoptimized={sample.cover.src.startsWith('https://')} alt={sample.cover.alt}
         width={1536} height={1024} sizes="(max-width: 760px) 92vw, 750px" />
-    </figure>
+    </figure>}
     <nav className="al-project-links" aria-label="Explore more examples"><Link href={groupPath}>Browse {group?.name ?? 'collection'}</Link></nav>
   </main>
 }
@@ -68,6 +70,7 @@ export default async function AnimationProjectPage({ params }: Props) {
     description: sample.description !== legacy.description ? sample.description : undefined,
     format: sample.format,
   }
-  if (legacy.kind === 'skill') return <main className={skillStyles.publicMain}><SkillExampleDetail example={legacy.example} lead={lead} /></main>
-  return <LibraryProject project={{ ...legacy, title: sample.title, description: sample.description, cover: sample.cover }} lead={lead} />
+  const publishedMedia = <AnimationMedia sample={sample} />
+  if (legacy.kind === 'skill') return <main className={skillStyles.publicMain}><SkillExampleDetail example={legacy.example} lead={lead} publishedMedia={publishedMedia} /></main>
+  return <LibraryProject project={{ ...legacy, title: sample.title, description: sample.description, cover: sample.cover }} lead={lead} publishedMedia={publishedMedia} />
 }

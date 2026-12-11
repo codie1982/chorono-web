@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight, Download } from 'lucide-react'
@@ -52,7 +53,7 @@ function FilmPreview({ film }: { film: ShowcaseFilm }) {
   </figure>
 }
 
-export function LibraryProject({ project, lead }: { project: Extract<ShowcaseProject, { kind: 'study' | 'video' | 'film' | 'storyboard' | 'concept' }>; lead?: { title?: string; description?: string; format?: string } }) {
+export function LibraryProject({ project, lead, publishedMedia }: { publishedMedia?: ReactNode; project: Extract<ShowcaseProject, { kind: 'study' | 'video' | 'film' | 'storyboard' | 'concept' }>; lead?: { title?: string; description?: string; format?: string } }) {
   const editorial = project.kind === 'film' ? exampleEditorial[project.slug] : undefined
   const crumbs = libraryProjectCrumbs(project)
   const back = showcaseCollectionHref(project.category)
@@ -64,6 +65,7 @@ export function LibraryProject({ project, lead }: { project: Extract<ShowcasePro
       <h1>{lead?.title ?? editorial?.topic ?? project.title}</h1><p>{lead?.description ?? editorial?.description ?? project.description}</p>
       <Link className="al-button al-install" href="/docs/installation">Install Chorono</Link>
     </header>
+    {publishedMedia}
     {project.kind === 'film' && <>
       <FilmPreview film={project} />
       <ExampleEditorial slug={project.slug} />

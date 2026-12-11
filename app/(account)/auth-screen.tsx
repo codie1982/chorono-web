@@ -27,14 +27,13 @@ export function AuthScreen({ mode, notice }: { mode: AuthMode; notice?: string }
         <AuthForm mode={mode} />
       </section>
     </div>
-    <figure className="auth-visual">
-      <div className="auth-preview">
-        <div className="auth-preview-top"><span>Chorono Editor</span><span>Animation workspace</span></div>
-        <Image src="/hero/editor-captures/animation-workspace.jpg" width={1600} height={1000}
+    <div className="auth-visual">
+      <figure className="auth-preview">
+        <Image src="/hero/chorono-auth-motion.jpg" width={1586} height={992}
           sizes="(max-width: 799px) 1px, 50vw" priority
-          alt="Chorono Editor showing the animation canvas, the layer panel and a keyframe timeline" />
+          alt="An illuminated orange ribbon curling across a dark blue stage" />
         <figcaption><a href="/animations">Explore the animation library <ArrowUpRight size={16} aria-hidden="true" /></a></figcaption>
-      </div>
-    </figure>
+      </figure>
+    </div>
   </div>
 }

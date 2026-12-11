@@ -1,6 +1,21 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    outputFileTracingIncludes: {
+      // The dynamic detail and download routes read these reviewed files at runtime.
+      '/animations/\\[slug\\]': [
+        './public/examples/codex-loading-loop.chorono.json',
+        './public/examples/first-animation.chorono.json',
+        './public/examples/one-bar-every-beat.chorono.json',
+        './public/examples/one-bar-every-beat.mp4',
+        './public/examples/one-bar-every-beat.prompt.txt',
+        './public/hero/motion-crew.chorono.json',
+        './public/hero/motion-crew.png',
+        './public/hero/motion-crew-project.zip',
+      ],
+    },
+  },
   async redirects() {
     return [
       { source: '/desktop', destination: '/download', permanent: true },

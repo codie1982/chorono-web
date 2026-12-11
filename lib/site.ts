@@ -14,7 +14,7 @@ export const THEME_COLOR = '#B55233'
 export function pageMetadata(title: string, description: string, path = '/', cover?: { image: string; imageAlt: string; imageWidth?: number; imageHeight?: number }): Metadata {
   const url = new URL(path, SITE_URL).href
   const guide = cover ?? (path === '/getting-started' || path === '/agent-skills' ? SITE_PAGES[path] : undefined)
-  const image = `${SITE_URL}${guide?.image ?? '/opengraph-image.png'}`
+  const image = new URL(guide?.image ?? '/opengraph-image.png', SITE_URL).href
   const imageAlt = guide?.imageAlt ?? 'Chorono: create editable 2D animations with your AI agent'
   return {
     title,

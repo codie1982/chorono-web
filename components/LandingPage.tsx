@@ -4,7 +4,8 @@ import { ArrowUpRight } from 'lucide-react'
 import ChoronoSplineHero from './ChoronoSplineHero'
 import HomeStudioGallery, { type StudioSlide } from './HomeStudioGallery'
 import { CommunityPanel } from './community/Community'
-import { BLOG_POSTS, blogPath, readingMinutes } from '@/lib/blog'
+import { blogPath, readingMinutes } from '@/lib/blog'
+import { getPublishedPosts } from '@/lib/blog-data'
 import { ANIMATION_LIBRARY_PATH } from '@/lib/animation-library/routes'
 import { findShowcaseProject, showcaseProjectHref } from '@/lib/animation-library/showcase'
 import { modelWorkspaceCaptures, motionWorkspaceCapture } from '@/lib/editor-workspace-captures'
@@ -54,12 +55,8 @@ const guides = [
   { href: '/animation-easing', title: 'Animation easing', detail: 'Compare the feel of four easing curves on the same movement.' },
 ]
 
-const [leadPost, ...latestPosts] = [...BLOG_POSTS]
-  .sort((first, second) => second.published.localeCompare(first.published))
-  .slice(0, 3)
-
-/** Adapts the new-home composition to the public site's content, captures and canonical routes. */
-export default function ChoronoLandingPage() {
+export default async function ChoronoLandingPage() {
+  const [leadPost, ...latestPosts] = (await getPublishedPosts().catch(() => [])).slice(0, 3)
   return (
     <main className={styles.page}>
       <ChoronoSplineHero />
@@ -144,13 +141,13 @@ export default function ChoronoLandingPage() {
         </div>
       </section>
 
-      <section className={styles.wrap + ' ' + styles.band} aria-labelledby="blog-heading">
+      {leadPost && <section className={styles.wrap + ' ' + styles.band} aria-labelledby="blog-heading">
         <div className={styles.sectionHeading}>
           <h2 id="blog-heading" className={styles.display}>Latest from the Chorono blog</h2>
           <Link className={styles.textAction} href="/blog">View all posts <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
         <Link className={styles.journalFeature} href={blogPath(leadPost)}>
-          <Image src={leadPost.image} alt={leadPost.imageAlt} width={leadPost.imageWidth ?? 1200} height={leadPost.imageHeight ?? 675} sizes="(min-width: 900px) 55vw, 94vw" />
+          <Image src={leadPost.image} unoptimized={leadPost.image.startsWith('https://')} alt={leadPost.imageAlt} width={leadPost.imageWidth ?? 1200} height={leadPost.imageHeight ?? 675} sizes="(min-width: 900px) 55vw, 94vw" />
           <div><p className={styles.format}>{leadPost.category}</p><h3>{leadPost.headline}</h3><p>{leadPost.description}</p></div>
         </Link>
         <div className={styles.rows}>
@@ -160,7 +157,7 @@ export default function ChoronoLandingPage() {
             </Link>
           ))}
         </div>
-      </section>
+      </section>}
 
       <div className={styles.wrap + ' ' + styles.community}><CommunityPanel /></div>
 

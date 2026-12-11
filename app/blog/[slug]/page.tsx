@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BLOG_POSTS, blogPostMetadata, blogStructuredData, getPost, readingMinutes, type ContentBlock } from '@/lib/blog'
+import { blogPostMetadata, blogStructuredData, readingMinutes, type ContentBlock } from '@/lib/blog'
+import { getPublishedPost, getPublishedPosts } from '@/lib/blog-data'
 import { GUIDE_AUTHOR } from '@/lib/site'
 import { RelatedPosts } from '@/components/BlogLayout'
 import AnimationExample from '@/components/AnimationExample'
@@ -9,10 +10,8 @@ import EditorialScreenshot from '@/components/EditorialScreenshot'
 import { InstallEditorBanner } from '@/components/tutorial/InstallEditorBanner'
 import { InstallEditorLink } from '@/components/community/Community'
 
-export const dynamicParams = false
-export function generateStaticParams() { return BLOG_POSTS.map(post => ({ slug: post.slug })) }
-export function generateMetadata({ params }: { params: { slug: string } }) {
-  const post = getPost(params.slug)
+export async function generateMetadata({ params }: { params: { slug: string } }) {
+  const post = await getPublishedPost(params.slug)
   if (!post) notFound()
   return blogPostMetadata(post)
 }
@@ -52,9 +51,10 @@ function Block({ block, installPlacement }: { block: ContentBlock; installPlacem
 }
 
 /** Renders a published guide and any optional quick-start links to its existing sections. */
-export default function PostPage({ params }: { params: { slug: string } }) {
-  const post = getPost(params.slug)
+export default async function PostPage({ params }: { params: { slug: string } }) {
+  const post = await getPublishedPost(params.slug)
   if (!post) notFound()
+  const related = await getPublishedPosts().catch(() => [])
   const firstExample = post.sections.findIndex(section => section.blocks.some(block => block.type === 'animation-example'))
   const bannerSection = post.sections[firstExample < 0 ? 0 : firstExample]?.id
   const installPlacement = `blog-${post.slug}`
@@ -85,7 +85,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
           <div className="space-y-12">{post.sections.map(section => <section key={section.id} id={section.id} className="scroll-mt-6"><h2>{section.heading}</h2>{section.blocks.map((block, index) => <Block key={index} block={block} installPlacement={`${installPlacement}-inline`} />)}{section.id === bannerSection && <InstallEditorBanner placement={installPlacement} />}</section>)}</div>
         </article>
       </div>
-      <div className="journal-related-wrap"><RelatedPosts current={post} /></div>
+      <div className="journal-related-wrap"><RelatedPosts current={post} posts={related} /></div>
     </div>
   </main>
 }

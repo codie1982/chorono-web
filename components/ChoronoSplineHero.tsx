@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { ChronoPlayer, RenderAdapter, RenderFrame } from '@chorono/runtime'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
-import { trackAction } from '@/lib/analytics'
+import { trackAction, trackInstallClick } from '@/lib/analytics'
+import { WINDOWS_INSTALL_PATH } from '@/lib/site'
+import type { DesktopDownload } from '@/lib/desktop-downloads'
 import { productModeLinks } from './ProductModeNavigation'
 
 import { makeMeshHeroRenderer, panelOutline, panelSeamAt, type HeroPanel, type HeroScene, type MeshLayer, type PanelPose } from '@/lib/hero/MeshHeroRenderer'
@@ -144,7 +146,7 @@ function phoneScene(source: HeroScene, mode: number, width: number): Scene {
 
 /** Presents the editable workspace hero against public product routes. The player owns
  * visual playback and is disposed on unmount. The poster and links work before it loads. */
-export default function ChoronoSplineHero() {
+export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopDownload, 'version' | 'releaseNotesPath'> }) {
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const player = useRef<ChronoPlayer | null>(null)
@@ -464,12 +466,16 @@ export default function ChoronoSplineHero() {
         <h1 id="hero-title">2D and 3D animation <em>on your desktop.</em></h1>
         <p className="ch-hero-heading__copy">Animate 2D layers and 3D scenes with keyframes in Chorono’s free, open-source desktop editor.</p>
         <div className="ch-hero-heading__actions" aria-hidden={mode !== HOME}>
-          <Link className="ch-button ch-button--accent" tabIndex={mode === HOME ? 0 : -1} href="/desktop" onClick={() => trackAction('editorSetup', 'hero')}>
-            Install the free editor <ArrowUpRight size={17} aria-hidden="true" />
+          <Link className="ch-button ch-button--accent" tabIndex={mode === HOME ? 0 : -1} href={WINDOWS_INSTALL_PATH} onClick={() => trackInstallClick('hero', WINDOWS_INSTALL_PATH, release?.version)}>
+            Install the free editor{release && <> · v{release.version}</>} <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
-          <Link className="ch-text-link" tabIndex={mode === HOME ? 0 : -1} href="/animations" onClick={() => trackAction('animationExamples', 'hero')}>
+          <Link className="ch-text-link" tabIndex={mode === HOME ? 0 : -1} href="/animations" onClick={() => trackAction('animationExamples', 'hero', { type: 'animation', id: 'animations', path: '/animations' })}>
             <Play size={17} aria-hidden="true" /> Explore animations
           </Link>
+          {release?.releaseNotesPath && <Link className="ch-text-link" tabIndex={mode === HOME ? 0 : -1} href={release.releaseNotesPath}
+            onClick={() => trackAction('contentOpen', 'hero', { type: 'release', id: release.version, path: release.releaseNotesPath ?? '' })}>
+            What’s new <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>}
         </div>
       </div>
       <div className="ch-native-hero__labels">
@@ -492,9 +498,9 @@ export default function ChoronoSplineHero() {
             <p className="ch-native-hero__message-title">{item.artwork[slide].title}</p>
             <p className="ch-native-hero__message-copy">{item.artwork[slide].description}</p>
             {mode === index && <div className="ch-native-hero__message-actions">
-              <Link className="ch-button ch-button--accent" data-panel={index} href="/desktop"
-                onClick={() => trackAction('editorSetup', `hero-${item.name.toLowerCase()}`)}>
-                Install the free editor <ArrowUpRight size={17} aria-hidden="true" />
+              <Link className="ch-button ch-button--accent" data-panel={index} href={WINDOWS_INSTALL_PATH}
+                onClick={() => trackInstallClick(`hero-${item.name.toLowerCase()}-${slide + 1}`, WINDOWS_INSTALL_PATH, release?.version)}>
+                Install the free editor{release && <> · v{release.version}</>} <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
               <Link className="ch-text-link" data-panel={index} href={item.href}>
                 {item.action} <ArrowUpRight size={15} aria-hidden="true" />

@@ -14,49 +14,42 @@ This change does not migrate those events to Vercel.
 
 Set `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID=G-XXXXXXXXXX` for the intended environment. `app/layout.tsx` loads the existing Google tag. Keep this variable unset in local/preview builds unless using a dedicated test property.
 
-## Site interaction events
+## Homepage custom events
 
 | Event | Trigger | Parameter | Does not prove |
 | --- | --- | --- | --- |
 | `github_star_click` | Header Star on GitHub link activation | `cta_location=header` | A star was added |
-| `editor_setup_click` | Homepage installation link activation | `cta_location=header`, `hero`, `hero-render`, `hero-motion`, `hero-model` or `hero-game` | Installation completed |
-| `editor_setup_click` | Product page hero installation link activation | `cta_location=product-hero-<route slug>` | Installation completed |
-| `editor_setup_click` | Blog installation link activation | `cta_location=blog-index`, `blog-<article slug>` for the article banner, or `blog-<article slug>-sidebar` or `blog-<article slug>-inline` | Installation completed |
-| `animation_examples_click` | Hero Explore animations link activation | `cta_location=hero` | An example was played |
-| `agent_skills_click` | Agent skills link activation | `cta_location=hero` | Skills installed |
+| `editor_download_click` | Install CTA activation or desktop package request | `download_stage`, `page_path`, `cta_location`, `download_method`, optional content, destination, version, platform and source fields | Transfer or installation completed |
+| `content_open` | Release notes, workspace, example, guide or blog link activation | `page_path`, `cta_location`, `content_type`, `content_id`, `destination_path` | Destination fully loaded |
+| `agent_skills_click` | Hero agent skills link activation | `cta_location=hero` | Skills installed |
 | `android_sdk_click` | Android implementation link activation | `cta_location=integration` | SDK installed |
 | `code_copy` | Clipboard write succeeds | `snippet_name` (code panel title) | Code executed |
 
 These are event counts, not unique people. Other links currently rely on GA's configured automatic measurement; this is not site-wide custom link coverage. Loading the public GitHub count emits no custom event. We do not infer visibility, user identity or completed stars from that request.
 
-`lib/analytics.ts` owns event names and dispatch. CTA handlers send events on activation. Missing or blocked analytics does not interrupt navigation or copying.
+The homepage install CTA sends `editor_download_click` with `download_stage=install_click`, `page_path=/`,
+`cta_location=hero`, `content_type=home`, `content_id=home`,
+`destination_path=/download`, `download_target=windows-x64` and
+`download_method=automatic`. It includes the displayed version when available.
+The request from the download page sends `editor_download_click` with `download_stage=package_request` and the version
+of the selected file. For same-tab navigation, it also includes
+`source_page_path`, `source_cta_location`, `source_content_type` and
+`source_content_id`. The site clears the short-lived attribution after use.
+Package selection and the Windows retry link record `download_method=manual` from the download page.
+Use `download_stage` to count install button clicks and package requests separately.
 
-## Chorono Render architecture experiment
+`content_open` identifies the destination content. For example, a release notes
+click sends its version as `content_id` and its page as `destination_path`.
+Install events identify the source content. Custom path fields contain the
+pathname only.
 
-Use page views by landing page and traffic source as the denominator. In GA4, filter
-the `render_research` event by `render_action` and break it down by
-`render_topic` and `render_choice`. These parameters contain fixed content
-labels. The experiment uses the existing Google tag and canonical production hosts.
-
-| Action | Observable behavior |
-| --- | --- |
-| `guide_open` | An internal render guide link was activated |
-| `preview_open` | A walkthrough link was activated |
-| `preview_view_selected` | A visitor selected a new camera stop in this page visit |
-| `preview_explored` | A visitor selected both stops beyond the default view |
-| `pilot_interest` | A visitor shared one workflow preference from the pilot question |
-
-Pilot interest measures an explicit preference. Count paid pilots and confirmed
-leads separately. Compare by guide and channel, then inspect the selected
-workflows. The demo uses rendered stills. It tests navigation and interest in
-browser delivery before a live streaming prototype is available.
+`lib/analytics.ts` owns event names and dispatch; `components/LandingPage.tsx` calls it only from activation handlers or after a successful clipboard write. Missing/blocked analytics is a no-op and transport errors do not interrupt navigation or copying.
 
 ## Migration
 
 - `github_star_view` is retired. Historical values meant successful count loads, not views, clicks or stars. Exclude it from conversion reports; old rows are not rewritten.
 - `button_click` with `button_name=github_star_intent`, `hero_agent_skills` or `android_implementation_link` is replaced by the corresponding explicit events above. Do not emit both schemas.
-- `hero_editor_button_click` becomes `editor_setup_click`; `copied_code` becomes `code_copy`.
-- Homepage header installation clicks previously used `cta_location=hero`. New header clicks use `header`; `hero` now identifies the opening hero CTA.
+- Historical `hero_editor_button_click` and `editor_setup_click` correspond to `editor_download_click` with `download_stage=install_click`. `copied_code` became `code_copy`.
 - Unused legacy event names/helpers were removed. This app has no other callers.
 - GA enhanced measurement may also emit `click` for an outbound link. Do not sum generic `click` and a custom click event as separate visitors/actions. Automatic `page_view`, `session_start`, `first_visit`, `user_engagement` and configured `scroll` remain independent.
 - These source changes do not change GA Admin settings or historical key-event flags. Do not label a click as a completed star or completed install.
@@ -65,6 +58,11 @@ browser delivery before a live streaming prototype is available.
 
 Run `npm test` and `npm run build`. With a test GA property, inspect Realtime/DebugView: opening/reloading the homepage must not emit `github_star_view` or any custom click event. Activate each instrumented CTA once; expect one corresponding custom event. Successful copying emits `code_copy`; a rejected clipboard write must not. Enhanced-measurement events can appear separately.
 
-Use event-scoped custom dimensions for `cta_location` and `snippet_name` if needed in reports. Evaluate GitHub star growth separately from click counts; total repository stars cannot identify which visitor converted.
+Register event-scoped custom dimensions for the fields used in reports, such as
+`download_stage`, `cta_location`, `content_type`, `content_id`, `source_page_path`,
+`download_method`, `download_target` and `editor_version`. Use GA4’s built-in
+page dimensions for the page where an event occurred. Compare install CTA
+activations and package requests by source page and version. Evaluate GitHub
+star growth separately from click counts.
 
 Official reference: https://developers.google.com/analytics/devguides/collection/ga4/events

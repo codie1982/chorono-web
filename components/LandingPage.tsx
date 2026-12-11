@@ -1,5 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { getDesktopDownloads } from '@/lib/desktop-downloads'
+import { DOWNLOAD_PATH } from '@/lib/site'
 import { ArrowUpRight } from 'lucide-react'
 import ChoronoSplineHero from './ChoronoSplineHero'
 import HomeStudioGallery, { type StudioSlide } from './HomeStudioGallery'
@@ -57,10 +59,12 @@ const guides = [
 ]
 
 export default async function ChoronoLandingPage() {
-  const [leadPost, ...latestPosts] = (await getPublishedPosts().catch(() => [])).slice(0, 3)
+  const [posts, downloads] = await Promise.all([getPublishedPosts().catch(() => []), getDesktopDownloads()])
+  const [leadPost, ...latestPosts] = posts.slice(0, 3)
+  const release = downloads.find(item => item.id === 'windows-x64')
   return (
     <main className={styles.page}>
-      <ChoronoSplineHero />
+      <ChoronoSplineHero release={release} />
 
       <section className={styles.wrap + ' ' + styles.intro} aria-labelledby="intro-title">
         <h2 id="intro-title" className={styles.display}>Make something.<br /><span>Keep it yours.</span></h2>
@@ -165,7 +169,7 @@ export default async function ChoronoLandingPage() {
       <section className={styles.final} aria-labelledby="final-title">
         <div className={styles.wrap}>
           <h2 id="final-title" className={styles.display}>Make the first move.</h2>
-          <Link className={styles.finalAction} href="/desktop">Get Chorono <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <Link className={styles.finalAction} href={DOWNLOAD_PATH}>Get Chorono <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>
       </section>
     </main>

@@ -67,7 +67,7 @@ function checkSiteShell(html, path) {
   assert.equal([...html.matchAll(/<main\b/g)].length, 1, `${path}: one main landmark`)
   const navigation = html.match(/<nav\b[^>]*aria-label="Main navigation"[^>]*>(.*?)<\/nav>/s)?.[1] ?? ''
   const primaryLinks = [['/animations', 'Animations'], ['/docs', 'Docs']]
-  const expectedLinks = path === '/' ? primaryLinks : [...primaryLinks, ['/desktop', 'Download'], ['/agent-skills', 'Agent Skills']]
+  const expectedLinks = path === '/' ? primaryLinks : [...primaryLinks, ['/download', 'Download'], ['/agent-skills', 'Agent Skills']]
   for (const [target, label] of expectedLinks) {
     assert.ok(new RegExp(`<a\\b[^>]*href="${target}"[^>]*>${label}</a>`).test(navigation), `${path}: missing ${label} in the main navigation`)
   }
@@ -89,7 +89,7 @@ for (const path of pages) {
   checkSiteShell(html, path)
   if (path === '/') {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? ''
-    for (const target of ['/desktop', '/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
+    for (const target of ['/download', '/download?start=windows', '/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
     assert.ok(main.includes('href="/blog/make-animations-with-codex"'), 'Homepage links to the Codex guide')
     const products = main.match(/<section\b[^>]*id="product-modes"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
     const headingText = markup => decode(markup.replace(/<[^>]+>/g, '')).trim()
@@ -109,7 +109,7 @@ for (const path of pages) {
       assert.ok(!html.replace(products, '').includes(`href="${target}"`), `The homepage Hero owns the link to ${target}`)
     }
     const header = html.match(/<header\b[^>]*data-site-header[^>]*>(.*?)<\/header>/s)?.[1] ?? ''
-    assert.ok(/<a\b(?=[^>]*aria-label="Install the free editor")(?=[^>]*href="\/desktop")/.test(header), 'Editor install link stays in the homepage header')
+    assert.ok(/<a\b(?=[^>]*aria-label="Install the free editor")(?=[^>]*href="\/download\?start=windows")/.test(header), 'Editor install link stays in the homepage header')
     assert.ok(/<a\b(?=[^>]*id="runtime")(?=[^>]*href="\/docs\/runtime")/.test(html), 'Existing runtime fragment resolves to the footer docs link')
     assert.ok(!/<(?:pre|code)\b/.test(main), 'The homepage contains no code samples')
     let previousSection = -1
@@ -326,7 +326,13 @@ for (const [path, title] of Object.entries(productModeTitles)) {
   assert.deepEqual(modeLinks.map(link => link.href).sort(), Object.keys(productModeTitles).sort(), `${path}: all four product links`)
   assert.deepEqual(modeLinks.filter(link => link['aria-current'] === 'page').map(link => link.href), [path], `${path}: current product link`)
 }
-const existingUrls = [...pages, '/desktop', ...Object.keys(productModeTitles), ...publishedRenderPaths].map(path => new URL(path, canonicalOrigin).href)
+const legacyDownload = await fetch(`${origin}/desktop`, { redirect: 'manual' })
+assert.equal(legacyDownload.status, 308)
+assert.equal(new URL(legacyDownload.headers.get('location'), origin).pathname, '/download')
+const downloadPage = await (await fetchChecked('/download', /text\/html/)).text()
+assert.ok(downloadPage.includes(`rel="canonical" href="${canonicalOrigin}/download"`))
+await fetchChecked('/download/opengraph-image', /image\/png/)
+const existingUrls = [...pages, '/download', ...Object.keys(productModeTitles), ...publishedRenderPaths].map(path => new URL(path, canonicalOrigin).href)
 assert.ok(existingUrls.every(url => publicUrls.includes(url)), 'Existing public URL coverage must survive the feature release')
 const addedUrls = publicUrls.filter(url => !existingUrls.includes(url))
 const featureReleased = sitemapFiles.some(file => file.pathname === '/sitemap-docs-start.xml')

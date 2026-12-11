@@ -9,7 +9,7 @@ const renderArticlePaths = renderGuides.map(renderGuidePath)
 
 /** Existing public inventory and authoritative dates, preserved from app/sitemap.ts. */
 export const existingSitemapEntries: { url: string; lastModified?: string }[] = [
-  ...['/', '/desktop', '/getting-started', '/agent-skills', '/blog'].map(path => ({ url: new URL(path, SITE_URL).href, ...(path === '/agent-skills' ? { lastModified: DOCS_LINKS_UPDATED } : path === '/' ? { lastModified: ANIMATION_GUIDE_DATE } : {}) })),
+  ...['/', '/download', '/getting-started', '/agent-skills', '/blog'].map(path => ({ url: new URL(path, SITE_URL).href, ...(path === '/agent-skills' ? { lastModified: DOCS_LINKS_UPDATED } : path === '/' ? { lastModified: ANIMATION_GUIDE_DATE } : {}) })),
   ...[...productModePagePaths, renderPath, ...renderArticlePaths].map(path => ({ url: new URL(path, SITE_URL).href })),
   ...Object.keys(USE_CASES).map(path => ({ url: new URL(path, SITE_URL).href, lastModified: USE_CASE_CONTENT_UPDATED[path as UseCasePath] })),
   ...Object.keys(ANIMATION_GUIDES).map(path => ({ url: new URL(path, SITE_URL).href, lastModified: ANIMATION_GUIDE_DATE })),
@@ -17,7 +17,7 @@ export const existingSitemapEntries: { url: string; lastModified?: string }[] = 
 
 /** Keep existing marketing, editorial and technique families independently inspectable. */
 export const existingSitemapTopics = [
-  { file: 'sitemap-site.xml', paths: ['/', '/desktop', '/getting-started', '/agent-skills', ...productModePagePaths, renderPath] },
+  { file: 'sitemap-site.xml', paths: ['/', '/download', '/getting-started', '/agent-skills', ...productModePagePaths, renderPath] },
   { file: 'sitemap-blog.xml', paths: ['/blog', ...renderArticlePaths] },
   { file: 'sitemap-guides.xml', paths: [...Object.keys(USE_CASES), ...Object.keys(ANIMATION_GUIDES)] },
 ]

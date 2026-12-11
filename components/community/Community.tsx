@@ -5,7 +5,8 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ArrowRight, Mail, Star, Vote } from 'lucide-react'
-import { trackAction } from '@/lib/analytics'
+import { trackInstallClick } from '@/lib/analytics'
+import { WINDOWS_INSTALL_PATH } from '@/lib/site'
 import { watchExitIntent } from '@/lib/community-exit'
 import {
   claimCommunityExit, modes, readCommunityValue, roles, saveCommunityResponse, writeCommunityValue,
@@ -23,8 +24,8 @@ export function InstallEditorLink({ children, className, placement }: {
   className?: string
   placement?: string
 }) {
-  return <Link href="/desktop" className={className} onClick={() => {
-    if (placement) trackAction('editorSetup', placement)
+  return <Link href={WINDOWS_INSTALL_PATH} className={className} onClick={() => {
+    trackInstallClick(placement ?? 'article', WINDOWS_INSTALL_PATH)
   }}>{children}</Link>
 }
 

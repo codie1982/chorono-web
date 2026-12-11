@@ -19,7 +19,7 @@ export default function GettingStarted() {
           <img src={page.image} alt={page.imageAlt} width={1200} height={675} loading="lazy" className="studio-product-cover w-full max-w-sm" />
         </div>
         <div>
-          <p><Link href="/desktop">Download the desktop editor</Link> for macOS, Windows or Ubuntu. Launch Chorono Editor and create a project from the Project Hub.</p>
+          <p><Link href="/download">Download the desktop editor</Link> for Windows or Ubuntu. Launch Chorono Editor and create a project from the Project Hub.</p>
           <p>To compile the editor yourself, follow the <a href={REPOSITORY_URL + '/blob/main/README.md#build-the-desktop-app-from-source'}>source build instructions</a>.</p>
         </div>
       </section>

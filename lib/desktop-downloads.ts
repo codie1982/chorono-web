@@ -1,50 +1,66 @@
-export const DESKTOP_VERSION = '0.6.0'
-const release = 'https://cdn.chorono.com/releases/' + DESKTOP_VERSION
+import { apiV1 } from './chorono-api'
 
-export const DESKTOP_PACKAGES = [
-  { id: 'mac-arm64', label: 'macOS · Apple Silicon', suffix: 'mac-arm64.zip', detail: 'M-series Macs · ZIP' },
-  { id: 'mac-x64', label: 'macOS · Intel', suffix: 'mac-x64.zip', detail: 'Intel Macs · ZIP' },
-  { id: 'windows-x64', label: 'Windows · x64', suffix: 'windows-x64.zip', detail: 'Extract and open Chorono Editor.exe · ZIP' },
-  { id: 'ubuntu-x64', label: 'Ubuntu · x64', suffix: 'ubuntu-x64.deb', detail: 'Install with Ubuntu’s package manager · DEB' },
+const cdn = 'https://cdn.chorono.com/releases'
+const earlyAccessVersion = '0.6.0'
+
+export const desktopPackages = [
+  { id: 'windows-x64', target: 'windows-x64', label: 'Windows', platform: '64-bit', format: 'ZIP', suffix: 'windows-x64.zip' },
+  { id: 'ubuntu-x64', target: 'linux-x64', label: 'Ubuntu', platform: '64-bit', format: 'DEB', suffix: 'ubuntu-x64.deb' },
 ] as const
 
-type DesktopPackage = typeof DESKTOP_PACKAGES[number]
-export type DesktopPackageId = DesktopPackage['id']
-export const packageUrl = (item: DesktopPackage) => release + '/Chorono-Editor-' + DESKTOP_VERSION + '-' + item.suffix
-export const checksumUrl = release + '/SHA256SUMS.txt'
+type Platform = typeof desktopPackages[number]
+export type DesktopDownload = {
+  id: Platform['id']
+  version: string
+  url: string
+  releaseNotesPath?: string
+}
 
-export type DesktopDownload = { id: DesktopPackageId; version: string; url: string }
+function packageUrl(platform: Platform, version: string) {
+  return `${cdn}/${version}/Chorono-Editor-${version}-${platform.suffix}`
+}
 
-/** Accept only canonical CDN links for known platforms. Match the filename
- * to the release version returned by the published catalog. */
+const earlyAccess = desktopPackages.map(platform => ({
+  id: platform.id,
+  version: earlyAccessVersion,
+  url: packageUrl(platform, earlyAccessVersion),
+  releaseNotesPath: 'https://github.com/codie1982/chorono-editor/releases/tag/v0.6.0',
+}))
+
+/** Accept only public links for the selected desktop formats, never arbitrary redirects. */
 export function readDesktopDownloads(body: unknown): DesktopDownload[] {
   const entries = (body as { data?: { downloads?: unknown } } | null)?.data?.downloads
   if (!Array.isArray(entries)) return []
-  return DESKTOP_PACKAGES.flatMap(platform => {
-    const target = platform.id === 'ubuntu-x64' ? 'linux-x64' : platform.id
-    const release = entries.find(entry => entry?.target === target)
+
+  return desktopPackages.flatMap(platform => {
+    const release = entries.find(entry => entry?.target === platform.target)
     const version = release?.version
     if (typeof version !== 'string' || !/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(version)) return []
-    const url = 'https://cdn.chorono.com/releases/' + version + '/Chorono-Editor-' + version + '-' + platform.suffix
-    return release.url === url ? [{ id: platform.id, version, url }] : []
+    const url = packageUrl(platform, version)
+    if (release.url !== url) return []
+    const path = release.releaseNotesPath
+    const releaseNotesPath = typeof path === 'string' && /^\/(?:docs\/releases\/[0-9.]+|blog\/[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(path)
+      ? path
+      : version === earlyAccessVersion ? earlyAccess[0].releaseNotesPath : undefined
+    return [{ id: platform.id, version, url, releaseNotesPath }]
   })
 }
 
-type BrowserHints = { platform?: string; architecture?: string; bitness?: string; mobile?: boolean }
-
-/** Recommend a package only with reliable desktop platform and CPU signals.
- * macOS browsers can report Intel on Apple Silicon when hints are absent. */
-export function detectDesktopPackage(userAgent: string, hints: BrowserHints = {}): DesktopPackage | undefined {
-  if (hints.mobile || /Android|iPhone|iPad|iPod|CrOS/i.test(userAgent)) return
-  const platform = hints.platform?.toLowerCase() || (
-    /Windows NT/i.test(userAgent) ? 'windows' : /Macintosh/i.test(userAgent) ? 'macos'
-      : /Linux/i.test(userAgent) ? 'linux' : '')
-  const architecture = hints.architecture?.toLowerCase()
-  const arm64 = architecture === 'arm' && hints.bitness === '64' || !architecture && /\b(?:aarch64|arm64)\b/i.test(userAgent)
-  const x64 = architecture === 'x86' && hints.bitness === '64' || !architecture &&
-    !arm64 && /\b(?:Win64|WOW64|x86_64|x64|amd64)\b/i.test(userAgent)
-  if (platform === 'macos' && arm64) return DESKTOP_PACKAGES[0]
-  if (platform === 'macos' && x64) return DESKTOP_PACKAGES[1]
-  if (platform === 'windows' && x64) return DESKTOP_PACKAGES[2]
-  if (platform === 'linux' && x64) return DESKTOP_PACKAGES[3]
+/** Prefer the published CMS package per platform, with the original public
+ * Early Access package as the fallback when the catalog supplies no package. */
+export async function getDesktopDownloads(): Promise<DesktopDownload[]> {
+  try {
+    const response = await fetch(new URL('editor/downloads', apiV1), {
+      redirect: 'error',
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(3000),
+    })
+    if (response.ok) {
+      const published = readDesktopDownloads(await response.json())
+      return earlyAccess.map(legacy => published.find(download => download.id === legacy.id) ?? legacy)
+    }
+  } catch {
+    // The original public downloads remain reachable if the API is unavailable.
+  }
+  return earlyAccess
 }

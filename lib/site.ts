@@ -7,8 +7,8 @@ export const REPOSITORY_URL = 'https://github.com/codie1982/chorono-editor'
 export const RUNTIME_URL = 'https://www.npmjs.com/package/@chorono/runtime'
 export const RUNTIME_REPOSITORY_URL = 'https://github.com/codie1982/chorono-runtime'
 export const GUIDE_AUTHOR = { name: 'Chorono ekibi', url: `${SITE_URL}/#team` }
-export const SITE_TITLE = 'Chorono | Free, Open-Source 2D Animation Editor'
-export const SITE_DESCRIPTION = 'Create editable 2D animations with Chorono’s free, open-source editor. Use keyframes and timelines, or connect Claude and Codex through MCP to build from prompts.'
+export const SITE_TITLE = 'Chorono | Desktop Animation Editor for 2D & 3D'
+export const SITE_DESCRIPTION = 'Create editable 2D animation and 3D scenes with Chorono’s open-source desktop editor. Model, animate, simulate particles and render in one app.'
 export const THEME_COLOR = '#B55233'
 
 export function pageMetadata(title: string, description: string, path = '/', cover?: { image: string; imageAlt: string; imageWidth?: number; imageHeight?: number }): Metadata {
@@ -47,7 +47,7 @@ export function editorialSiteEntities() {
 export const SITE_PAGES = {
   '/': {
     title: SITE_TITLE,
-    headline: 'Create editable 2D animations.',
+    headline: '2D and 3D animation on your desktop.',
     description: SITE_DESCRIPTION,
   },
   '/getting-started': {
@@ -160,7 +160,7 @@ export function pageStructuredData(path: PagePath) {
         installUrl: `${SITE_URL}/desktop`,
         softwareHelp: { '@type': 'CreativeWork', url: `${SITE_URL}/getting-started` },
         offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', url: REPOSITORY_URL },
-        featureList: ['Editable 2D animation', 'Timelines and keyframes', 'Particle effects', 'MCP connection for AI agents', 'Preview and portable project saving'],
+        featureList: ['Editable 2D animation', '3D modeling and animation', 'Timelines and keyframes', 'Particle effects', 'MCP connection for AI agents', 'Preview and portable project saving'],
       },
       ...(!guide ? [{
         '@type': 'SoftwareApplication',

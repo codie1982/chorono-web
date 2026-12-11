@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { BLOG_POSTS, blogPath, type BlogPost, readingMinutes } from '@/lib/blog'
+import { blogPath, type BlogPost, readingMinutes } from '@/lib/blog'
 
 export function PostCard({ post }: { post: BlogPost }) {
   return <Link href={blogPath(post)} className="journal-post group">
@@ -13,9 +13,11 @@ export function PostCard({ post }: { post: BlogPost }) {
   </Link>
 }
 
-export function RelatedPosts({ current }: { current: BlogPost }) {
+export function RelatedPosts({ current, posts }: { current: BlogPost; posts: readonly BlogPost[] }) {
+  const related = posts.filter(post => post.slug !== current.slug)
+  if (!related.length) return null
   return <nav aria-label="Related articles" className="mt-12 border-t border-[var(--site-line)] pt-8">
     <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-[var(--site-accent)]">Keep creating</p>
-    <div className="journal-related">{BLOG_POSTS.filter(post => post.slug !== current.slug).map(post => <Link key={post.slug} href={blogPath(post)} className="font-semibold leading-7">{post.headline} <span aria-hidden="true">→</span></Link>)}</div>
+    <div className="journal-related">{related.map(post => <Link key={post.slug} href={blogPath(post)} className="font-semibold leading-7">{post.headline} <span aria-hidden="true">→</span></Link>)}</div>
   </nav>
 }

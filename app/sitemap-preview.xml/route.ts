@@ -1,15 +1,14 @@
 import { serializeSitemap } from "@/lib/site-index/sitemap";
+import { getPublishedPosts } from '@/lib/blog-data'
 import { publicContentOrigin } from "@/lib/site-index/publication";
 export const dynamic = "force-dynamic";
 /** Inspect actual local route grouping without advertising unpublished public URLs. */
-export function GET(request: Request) {
+export async function GET(request: Request) {
   if (publicContentOrigin()) return new Response('Preview sitemap is unavailable in production', { status: 404, headers: { 'X-Robots-Tag': 'noindex' } });
   const url = new URL(request.url);
-  const xml = serializeSitemap(
-    url.origin,
-    url.searchParams.get("topic") ?? "sitemap.xml",
-    true,
-  );
+  const topic = url.searchParams.get("topic") ?? "sitemap.xml";
+  const posts = topic === "sitemap-blog.xml" ? await getPublishedPosts().catch(() => []) : [];
+  const xml = serializeSitemap(url.origin, topic, true, true, posts);
   return xml
     ? new Response(xml, {
         headers: {

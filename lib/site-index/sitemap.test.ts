@@ -28,6 +28,14 @@ describe("publication and topic sitemap contract", () => {
       expect(blog).toContain('<loc>https://www.chorono.com' + renderGuidePath(guide) + '</loc>')
     }
   })
+  it('includes only the current published blog entries and their modification dates', () => {
+    const site = 'https://www.chorono.com'
+    const post = { slug: 'a-published-guide', published: '2026-12-01', modified: '2026-12-03' }
+    const xml = serializeSitemap(site, 'sitemap-blog.xml', false, false, [post])
+    expect(xml).toContain('<loc>' + site + '/blog/a-published-guide</loc>')
+    expect(xml).toContain('<lastmod>2026-12-03</lastmod>')
+    expect(serializeSitemap(site, 'sitemap-blog.xml')).not.toContain('/blog/a-published-guide')
+  })
   it('rejects duplicated, noncanonical and payload URLs before publishing XML', () => {
     for (const paths of [['/docs', '/docs'], ['/docs/'], ['/docs?query=x'], ['/docs#section'], ['//other.example/path'], ['/docs/../hidden'], ['/animations/example/download']]) {
       expect(() => validateSitemapInventory([{ file: 'sitemap-docs.xml', paths }])).toThrow()
@@ -36,17 +44,17 @@ describe("publication and topic sitemap contract", () => {
     expect(() => validateSitemapInventory([{ file: 'sitemap-docs.xml', paths: ['/docs/releases/0.2.0'] }])).not.toThrow()
   })
 
-  it('allows production docs/assets and lists only the canonical index in robots.txt', () => {
+  it('allows production docs/assets and lists only the canonical index in robots.txt', async () => {
     vi.stubEnv('VERCEL_ENV', 'production')
     expect(siteRobots()).toEqual({ rules: { userAgent: '*', allow: '/', disallow: '/api/' }, sitemap: 'https://www.chorono.com/sitemap.xml' })
     expect(sitemapTopics.flatMap(topic => topic.paths).some(path => path.startsWith('/api/'))).toBe(false)
-    expect(previewSitemap(new Request('https://www.chorono.com/sitemap-preview.xml')).status).toBe(404)
+    expect((await previewSitemap(new Request('https://www.chorono.com/sitemap-preview.xml'))).status).toBe(404)
   })
 
-  it('does not advertise preview deployments or expose their inspection XML for indexing', () => {
+  it('does not advertise preview deployments or expose their inspection XML for indexing', async () => {
     vi.stubEnv('VERCEL_ENV', 'preview')
     expect(siteRobots()).toEqual({ rules: { userAgent: '*', disallow: '/' } })
-    const response = previewSitemap(new Request('http://localhost:2011/sitemap-preview.xml'))
+    const response = await previewSitemap(new Request('http://localhost:2011/sitemap-preview.xml'))
     expect(response.status).toBe(200)
     expect(response.headers.get('X-Robots-Tag')).toContain('noindex')
   })

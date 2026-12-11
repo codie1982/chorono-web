@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { BLOG_DESCRIPTION, BLOG_POSTS, BLOG_TITLE, blogStructuredData } from '@/lib/blog'
+import { BLOG_DESCRIPTION, BLOG_TITLE, blogStructuredData } from '@/lib/blog'
+import { getPublishedPosts } from '@/lib/blog-data'
 import { pageMetadata } from '@/lib/site'
 import { PostCard } from '@/components/BlogLayout'
 import { InstallEditorBanner } from '@/components/tutorial/InstallEditorBanner'
@@ -8,9 +9,10 @@ import { architecturalRenderGuides, renderGuidePath } from '@/lib/render-guides'
 
 export const metadata = pageMetadata(BLOG_TITLE, BLOG_DESCRIPTION, '/blog')
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await getPublishedPosts()
   return <main className="editorial-page">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogStructuredData()).replace(/</g, '\\u003c') }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogStructuredData(undefined, posts)).replace(/</g, '\\u003c') }} />
     <div className="editorial-hero">
       <div className="journal-wrap journal-lead">
         <nav aria-label="Breadcrumb" className="editorial-summary mb-10 text-sm"><ol className="flex gap-3"><li><Link href="/" className="hover:text-white">Chorono</Link></li><li aria-hidden="true">/</li><li aria-current="page">Blog</li></ol></nav>
@@ -21,8 +23,9 @@ export default function BlogPage() {
       </div>
     </div>
     <section aria-label="Animation guides" className="journal-wrap journal-band">
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-semibold uppercase tracking-widest text-[var(--site-accent)]">Start here · {BLOG_POSTS.length} practical guides</p><p className="text-sm text-[var(--site-muted)]">By Chorono ekibi</p></div>
-      <div className="blog-catalog">{BLOG_POSTS.map(post => <PostCard key={post.slug} post={post} />)}</div>
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-semibold uppercase tracking-widest text-[var(--site-accent)]">Start here · {posts.length} practical guides</p><p className="text-sm text-[var(--site-muted)]">By Chorono ekibi</p></div>
+      <div className="blog-catalog">{posts.map(post => <PostCard key={post.slug} post={post} />)}</div>
+      {!posts.length && <p>No guides are currently published.</p>}
       <InstallEditorBanner placement="blog-index" />
     </section>
     <section className="journal-wrap journal-band journal-render-guides" aria-labelledby="architectural-guides">

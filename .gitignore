@@ -35,6 +35,7 @@ next-env.d.ts
 # Local audit evidence and browser captures
 /outputs/
 /test-results/
+/work/seo-nonbrand-*/
 
 # Python documentation-check cache
 __pycache__/

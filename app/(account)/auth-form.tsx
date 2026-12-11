@@ -13,6 +13,7 @@ const actions = {
 }
 
 export function AuthForm({ mode }: { mode: AuthMode }) {
+  const [ready, setReady] = useState(false)
   const [visible, setVisible] = useState(false)
   const [pending, setPending] = useState(false)
   const [sent, setSent] = useState(false)
@@ -25,6 +26,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const finish = mode === 'verify-email' || mode === 'reset-password'
   const showPassword = finish || login
 
+  useEffect(() => { setReady(true) }, [])
   useEffect(() => {
     if (!finish) return
     const hash = window.location.hash.slice(1)
@@ -90,7 +92,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   </div>
 
   return <>
-    <form onSubmit={submit} className="auth-form" aria-busy={pending}>
+    <form method="post" onSubmit={submit} className="auth-form" aria-busy={pending}>
       {error && <p ref={formError} tabIndex={-1} role="alert" className="auth-error">{error}</p>}
       {enroll && <div className="auth-name-row">
         <label className="auth-field">First name<input name="firstName" autoComplete="given-name" maxLength={80} required /></label>
@@ -122,7 +124,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             pattern="[0-9]{6,8}" maxLength={8} /></label>
         </details>
       </>}
-      <button className="auth-submit" type="submit" disabled={pending || (finish && !token)}>
+      <button className="auth-submit" type="submit" disabled={!ready || pending || (finish && !token)}>
         {pending ? 'Please wait…' : actions[mode]} <ArrowRight size={19} aria-hidden="true" />
       </button>
     </form>

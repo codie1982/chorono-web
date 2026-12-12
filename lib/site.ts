@@ -157,7 +157,7 @@ export function pageStructuredData(path: PagePath) {
         isAccessibleForFree: true,
         license: `${REPOSITORY_URL}/blob/main/LICENSE`,
         sameAs: REPOSITORY_URL,
-        installUrl: `${SITE_URL}/desktop`,
+        installUrl: `${SITE_URL}/download`,
         softwareHelp: { '@type': 'CreativeWork', url: `${SITE_URL}/getting-started` },
         offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', url: REPOSITORY_URL },
         featureList: ['Editable 2D animation', 'Timelines and keyframes', 'Particle effects', 'MCP connection for AI agents', 'Preview and portable project saving'],

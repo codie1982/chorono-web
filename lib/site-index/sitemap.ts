@@ -53,7 +53,7 @@ export function validateSitemapInventory(topics: readonly SitemapTopic[]): void 
     if (allPaths.length > 50_000) throw new Error(`Sitemap exceeds 50,000 URLs: ${topic.file}`)
     for (const path of allPaths) {
       if (!/^\/(?:[a-z0-9][a-z0-9./-]*)?$/.test(path) || (path !== '/' && path.endsWith('/'))
-        || new URL(path, SITE_URL).pathname !== path || path.endsWith('/download') || paths.has(path))
+        || new URL(path, SITE_URL).pathname !== path || (path !== '/download' && path.endsWith('/download')) || paths.has(path))
         throw new Error(`Noncanonical or duplicate sitemap path: ${path}`)
       paths.add(path)
     }

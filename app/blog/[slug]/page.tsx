@@ -44,7 +44,7 @@ function Block({ block, installPlacement }: { block: ContentBlock; installPlacem
   if (block.type === 'list') return <ul className="mb-5 list-disc space-y-2 pl-6 leading-8 text-[var(--site-muted)]">{block.items.map(item => <li key={item}>{item}</li>)}</ul>
   if (block.type === 'links') return <ul className="mb-5 flex flex-col gap-3 text-sm leading-7">{block.items.map(item => {
     const label = <>{item.label} <span aria-hidden="true">↗</span></>
-    return <li key={item.href}>{item.href === '/desktop'
+    return <li key={item.href}>{item.href === '/download'
       ? <InstallEditorLink placement={installPlacement}>{label}</InstallEditorLink>
       : <Link href={item.href}>{label}</Link>}</li>
   })}</ul>

@@ -63,11 +63,12 @@ async function fetchChecked(path, type) {
 /** Check shared landmarks and crawlable library discovery in server HTML.
  * Footer headings are navigation; articleSection must describe main content. */
 function checkSiteShell(html, path) {
+  assert.doesNotMatch(html, /<a\b[^>]*href="\/desktop[/?#"]/, path + ': download links use /download')
   assert.equal([...html.matchAll(/<header\b[^>]*data-site-header\b/g)].length, 1, `${path}: one shared header`)
   assert.equal([...html.matchAll(/<main\b/g)].length, 1, `${path}: one main landmark`)
   const navigation = html.match(/<nav\b[^>]*aria-label="Main navigation"[^>]*>(.*?)<\/nav>/s)?.[1] ?? ''
   const primaryLinks = [['/animations', 'Animations'], ['/docs', 'Docs']]
-  const expectedLinks = path === '/' ? primaryLinks : [...primaryLinks, ['/desktop', 'Download'], ['/agent-skills', 'Agent Skills']]
+  const expectedLinks = path === '/' ? primaryLinks : [...primaryLinks, ['/download', 'Download'], ['/agent-skills', 'Agent Skills']]
   for (const [target, label] of expectedLinks) {
     assert.ok(new RegExp(`<a\\b[^>]*href="${target}"[^>]*>${label}</a>`).test(navigation), `${path}: missing ${label} in the main navigation`)
   }
@@ -89,7 +90,7 @@ for (const path of pages) {
   checkSiteShell(html, path)
   if (path === '/') {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? ''
-    for (const target of ['/desktop', '/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
+    for (const target of ['/download', '/animations', '/agent-skills', '/docs']) assert.ok(main.includes(`href="${target}"`), `Homepage main content links to ${target}`)
     const products = main.match(/<section\b[^>]*id="product-modes"[^>]*>(.*?)<\/section>/s)?.[1] ?? ''
     const headingText = markup => decode(markup.replace(/<[^>]+>/g, '')).trim()
     assert.equal(headingText(main.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? ''), '2D animation software')
@@ -107,7 +108,7 @@ for (const path of pages) {
       assert.ok(!html.replace(products, '').includes(`href="${target}"`), `The homepage Hero owns the link to ${target}`)
     }
     const header = html.match(/<header\b[^>]*data-site-header[^>]*>(.*?)<\/header>/s)?.[1] ?? ''
-    assert.ok(/<a\b(?=[^>]*aria-label="Install the free editor")(?=[^>]*href="\/desktop")/.test(header), 'Editor install link stays in the homepage header')
+    assert.ok(/<a\b(?=[^>]*aria-label="Install the free editor")(?=[^>]*href="\/download")/.test(header), 'Editor install link stays in the homepage header')
     assert.ok(/<a\b(?=[^>]*id="runtime")(?=[^>]*href="\/docs\/runtime")/.test(html), 'Existing runtime fragment resolves to the footer docs link')
     assert.ok(!/<(?:pre|code)\b/.test(main), 'The homepage contains no code samples')
     let previousSection = -1
@@ -285,6 +286,19 @@ for (const path of pages) {
   console.log(`PASS ${path}: metadata, canonical, JSON-LD, heading, icons and navigation`)
 }
 
+const legacyDownload = await fetch(origin + '/desktop?ref=legacy', {
+  redirect: 'manual',
+  signal: AbortSignal.timeout(20000),
+})
+assert.equal(legacyDownload.status, 308, '/desktop: permanent redirect')
+assert.equal(new URL(legacyDownload.headers.get('location'), origin).href, origin + '/download?ref=legacy')
+const download = await (await fetchChecked('/download', /text\/html/)).text()
+checkSiteShell(download, '/download')
+const downloadCanonical = [...download.matchAll(/<link\b[^>]*>/g)]
+  .map(([tag]) => attributes(tag)).find(link => link.rel === 'canonical')
+assert.equal(downloadCanonical?.href, canonicalOrigin + '/download')
+assert.match(download, /<h1>Download Chorono Editor<\/h1>/)
+
 const robots = await (await fetchChecked('/robots.txt', /text\/plain/)).text()
 assert.match(robots, /^Allow: \/$/m)
 assert.match(robots, /^Disallow: \/api\/$/m)
@@ -303,6 +317,7 @@ for (const file of sitemapFiles) {
   publicUrls.push(...[...child.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]))
 }
 assert.equal(new Set(publicUrls).size, publicUrls.length, 'Each public HTML URL occurs once')
+assert.ok(!publicUrls.includes(canonicalOrigin + '/desktop'), 'The redirect is excluded from the sitemap')
 for (const [path, title] of Object.entries(productModeTitles)) {
   const response = await fetchChecked(path, /text\/html/)
   const html = await response.text()
@@ -318,7 +333,7 @@ for (const [path, title] of Object.entries(productModeTitles)) {
   assert.deepEqual(modeLinks.map(link => link.href).sort(), Object.keys(productModeTitles).sort(), `${path}: all four product links`)
   assert.deepEqual(modeLinks.filter(link => link['aria-current'] === 'page').map(link => link.href), [path], `${path}: current product link`)
 }
-const existingUrls = [...pages, '/desktop', ...Object.keys(productModeTitles), ...publishedRenderPaths].map(path => new URL(path, canonicalOrigin).href)
+const existingUrls = [...pages, '/download', ...Object.keys(productModeTitles), ...publishedRenderPaths].map(path => new URL(path, canonicalOrigin).href)
 assert.ok(existingUrls.every(url => publicUrls.includes(url)), 'Existing public URL coverage must survive the feature release')
 const addedUrls = publicUrls.filter(url => !existingUrls.includes(url))
 const featureReleased = sitemapFiles.some(file => file.pathname === '/sitemap-docs-start.xml')

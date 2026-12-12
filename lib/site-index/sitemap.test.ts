@@ -50,13 +50,15 @@ describe("publication and topic sitemap contract", () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('X-Robots-Tag')).toContain('noindex')
   })
-  it("covers existing and migrated reviewed HTML routes exactly once without downloads or query URLs", () => {
+  it("covers existing and migrated reviewed HTML routes exactly once without payloads or query URLs", () => {
     const paths = sitemapTopics.flatMap((topic) => topic.paths);
     expect(paths).toHaveLength(existingSitemapEntries.length + documentationPages.filter(page => page.availability !== 'coming-soon').length + animationPageCount);
     expect(paths).toContain('/animations/interactive-motion-crew');
+    expect(paths).toContain('/download');
+    expect(paths).not.toContain('/desktop');
     expect(new Set(paths).size).toBe(paths.length);
     expect(
-      paths.every((path) => !path.includes("?") && !path.endsWith("/download")),
+      paths.every((path) => !path.includes("?") && (path === "/download" || !path.endsWith("/download"))),
     ).toBe(true);
     for (const topic of sitemapTopics) {
       expect(serializeSitemap("https://www.chorono.com", topic.file, true)).toContain(
@@ -164,7 +166,10 @@ describe("publication and topic sitemap contract", () => {
     expect(urls).toHaveLength(sitemapTopics.flatMap(topic => topic.paths).length);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.sort()).toEqual(sitemapTopics.flatMap(topic => topic.paths).map(path => `https://www.chorono.com${path}`).sort());
-    expect(urls.every(url => !url.includes("?") && !new URL(url).pathname.endsWith("/download"))).toBe(true);
+    expect(urls.every(url => {
+      const { pathname, search } = new URL(url);
+      return !search && (pathname === "/download" || !pathname.endsWith("/download"));
+    })).toBe(true);
   });
 
   it("keeps the production canonical origin independent of legacy and deployment hostnames", () => {

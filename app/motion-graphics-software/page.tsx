@@ -80,7 +80,7 @@ export default function MotionGraphicsSoftware() {
       <dl className="my-6 divide-y divide-[var(--site-line)] editorial-card">
         <div className="p-4 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-5">
           <div><dt className="font-semibold">Local Chorono editor</dt><dd className="mt-1 text-sm leading-6 text-[var(--site-muted)]">Download the desktop app to open and edit the project. The editor is free under the MIT license.</dd></div>
-          <Link href="/desktop" className="inline-flex min-h-[44px] items-center text-sm font-semibold">Download Chorono Editor</Link>
+          <Link href="/download" className="inline-flex min-h-[44px] items-center text-sm font-semibold">Download Chorono Editor</Link>
         </div>
         <div className="p-4 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-5">
           <div><dt className="font-semibold">Editable project JSON</dt><dd className="mt-1 text-sm leading-6 text-[var(--site-muted)]">Open Brief to motion to edit its text, layers and keyframes.</dd></div>

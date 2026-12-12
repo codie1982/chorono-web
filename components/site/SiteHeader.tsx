@@ -13,7 +13,7 @@ const homeLinks = [
 ] as const
 
 const links = [
-  { href: '/desktop', label: 'Download' },
+  { href: '/download', label: 'Download' },
   ...homeLinks,
   { href: '/agent-skills', label: 'Agent Skills' },
   { href: '/blog', label: 'Blog' },
@@ -45,7 +45,7 @@ export function SiteHeader() {
       <nav className="site-desktop-nav" aria-label="Main navigation">{navigation}</nav>
       <div className="site-header-actions">
         <GitHubStarButton />
-        {home && <Link className="site-install" href="/desktop" aria-label="Install the free editor"
+        {home && <Link className="site-install" href="/download" aria-label="Install the free editor"
           onClick={() => trackAction('editorSetup', 'header')}>
           <span>Install the free editor</span><span>Free editor</span><ArrowUpRight size={15} aria-hidden="true" />
         </Link>}

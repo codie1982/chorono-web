@@ -23,7 +23,7 @@ const modes = [
     links: [
       { href: '/motion-graphics-software', label: 'Play and download a 2D project' },
       { href: '/blog/free-2d-animation-software', label: 'Compare free 2D animation workflows' },
-      { href: '/desktop', label: 'Download Chorono Editor' },
+      { href: '/download', label: 'Download Chorono Editor' },
     ],
   },
   {
@@ -75,7 +75,7 @@ export default function ProductModesPage() {
       <section aria-labelledby="how-modes-connect-heading" className="studio-product-band max-w-4xl">
         <h2 id="how-modes-connect-heading" className="text-2xl font-bold">How the modes fit together</h2>
         <p className="mt-4 leading-8 text-[var(--site-muted)]">The plan gives each mode ownership of its source assets. A 2D sprite or 3D model can be referenced in Game Mode; Render Mode can use assets and recorded scenes for animation and final output. The current editor demonstrates the 2D part of that direction. Cross-mode editing and delivery remain development work.</p>
-        <p className="mt-4 leading-8 text-[var(--site-muted)]">Looking for a tool you can use today? <Link href="/desktop" className="font-semibold text-[var(--site-accent)] underline underline-offset-4">Download Chorono Editor</Link> or <Link href="/motion-graphics-software" className="font-semibold text-[var(--site-accent)] underline underline-offset-4">inspect a working animation project</Link>.</p>
+        <p className="mt-4 leading-8 text-[var(--site-muted)]">Looking for a tool you can use today? <Link href="/download" className="font-semibold text-[var(--site-accent)] underline underline-offset-4">Download Chorono Editor</Link> or <Link href="/motion-graphics-software" className="font-semibold text-[var(--site-accent)] underline underline-offset-4">inspect a working animation project</Link>.</p>
       </section>
     </div>
   </main>

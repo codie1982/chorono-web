@@ -102,7 +102,7 @@ def check(base, mode, expected_docs, expected_unlisted):
 
     for url in urls:
         target = urlsplit(url)
-        require(not target.query and not target.fragment and not target.path.endswith('/download'), f'Non-HTML sitemap URL: {url}')
+        require(not target.query and not target.fragment and (target.path == '/download' or not target.path.endswith('/download')), f'Non-HTML sitemap URL: {url}')
         if mode == 'production':
             require(url.startswith(CANONICAL + '/'), f'Noncanonical sitemap URL: {url}')
         read_page(target.path, True)

@@ -23,7 +23,7 @@ export function InstallEditorLink({ children, className, placement }: {
   className?: string
   placement?: string
 }) {
-  return <Link href="/desktop" className={className} onClick={() => {
+  return <Link href="/download" className={className} onClick={() => {
     if (placement) trackAction('editorSetup', placement)
   }}>{children}</Link>
 }

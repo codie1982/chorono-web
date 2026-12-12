@@ -464,7 +464,7 @@ export default function ChoronoSplineHero() {
         <h1 id="hero-title">2D animation <em>software</em></h1>
         <p className="ch-hero-heading__copy">Create editable 2D animations with keyframes and layers. Animate by hand or with Claude or Codex in Chorono’s free, open-source editor.</p>
         <div className="ch-hero-heading__actions" aria-hidden={mode !== HOME}>
-          <Link className="ch-button ch-button--accent" tabIndex={mode === HOME ? 0 : -1} href="/desktop" onClick={() => trackAction('editorSetup', 'hero')}>
+          <Link className="ch-button ch-button--accent" tabIndex={mode === HOME ? 0 : -1} href="/download" onClick={() => trackAction('editorSetup', 'hero')}>
             Install the free editor <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
           <Link className="ch-text-link" tabIndex={mode === HOME ? 0 : -1} href="/animations" onClick={() => trackAction('animationExamples', 'hero')}>
@@ -492,7 +492,7 @@ export default function ChoronoSplineHero() {
             <p className="ch-native-hero__message-title">{item.artwork[slide].title}</p>
             <p className="ch-native-hero__message-copy">{item.artwork[slide].description}</p>
             {mode === index && <div className="ch-native-hero__message-actions">
-              <Link className="ch-button ch-button--accent" data-panel={index} href="/desktop"
+              <Link className="ch-button ch-button--accent" data-panel={index} href="/download"
                 onClick={() => trackAction('editorSetup', `hero-${item.name.toLowerCase()}`)}>
                 Install the free editor <ArrowUpRight size={17} aria-hidden="true" />
               </Link>

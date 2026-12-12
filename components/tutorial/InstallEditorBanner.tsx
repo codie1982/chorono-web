@@ -8,7 +8,7 @@ export function InstallEditorBanner({ installed = false, placement = 'codex-exam
     <div className="tutorial-install-content"><div><p className="tutorial-eyebrow">{installed ? 'READY FOR YOUR FIRST EDIT?' : documentation ? 'FROM THE GUIDE TO THE CANVAS' : 'MAKE THIS ANIMATION YOURS'}</p><h3>{installed ? 'Open a project. Change something.' : documentation ? 'Put these ideas in motion.' : 'Keep every layer editable.'}</h3>
       <p>{installed ? 'Try the Codex walkthrough, or edit a project by hand with the first-animation guide.' : documentation ? 'Install the free, open-source editor and use these guides to create an animation you can keep editing.' : 'Run the free, open-source editor on your computer, then open this project and try the revision.'}</p></div>
     <div className="tutorial-install-actions">
-      <TutorialAction primary href={installed ? '/docs/first-animation' : '/desktop'} placement={placement}>{installed ? 'Make your first edit' : 'Install the free editor'}</TutorialAction>
+      <TutorialAction primary href={installed ? '/docs/first-animation' : '/download'} placement={placement}>{installed ? 'Make your first edit' : 'Install the free editor'}</TutorialAction>
       <TutorialAction href={installed ? '/blog/make-animations-with-codex#animation-example' : '/docs/first-animation'} placement={`${placement}-next`}>{installed ? 'Follow the Codex example' : documentation ? 'Try your first animation' : 'Already installed? Start editing'}</TutorialAction>
     </div>
     </div>

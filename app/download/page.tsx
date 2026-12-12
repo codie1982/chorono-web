@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/site'
 import { DesktopDownloads } from './DesktopDownloads'
 import styles from './desktop.module.css'
 
-export const metadata = pageMetadata('Download Chorono Editor', 'Download the Chorono desktop editor for macOS, Windows or Ubuntu.', '/desktop')
+export const metadata = pageMetadata('Download Chorono Editor', 'Download the Chorono desktop editor for macOS, Windows or Ubuntu.', '/download')
 
 /** Use CDN availability as the source for links during early access. Next
  * revalidates successful responses so a newly published package appears
@@ -15,7 +15,7 @@ async function published(url: string) {
   } catch { return false }
 }
 
-export default async function DesktopPage() {
+export default async function DownloadPage() {
   const availability = await Promise.all(DESKTOP_PACKAGES.map(async item => ({
     id: item.id, ready: await published(packageUrl(item)),
   })))

@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { SITE_URL } from '@/lib/site'
 import styles from './desktop.module.css'
 
-const downloadsPage = new URL('/desktop', SITE_URL).href
+const downloadsPage = new URL('/download', SITE_URL).href
 const shareText = 'Download Chorono Editor'
 const shareLinks = [
   { label: 'X', href: 'https://twitter.com/intent/tweet?' + new URLSearchParams({ text: shareText, url: downloadsPage }) },

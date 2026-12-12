@@ -1,29 +1,41 @@
 import Link from 'next/link'
-import { checksumUrl, DESKTOP_PACKAGES, DESKTOP_VERSION, packageUrl } from '@/lib/desktop-downloads'
+import { checksumUrl, DESKTOP_PACKAGES, DESKTOP_VERSION, packageUrl, readDesktopDownloads } from '@/lib/desktop-downloads'
 import { pageMetadata } from '@/lib/site'
 import { DesktopDownloads } from './DesktopDownloads'
 import styles from './desktop.module.css'
 
 export const metadata = pageMetadata('Download Chorono Editor', 'Download the Chorono desktop editor for macOS, Windows or Ubuntu.', '/desktop')
 
-/** Use CDN availability as the source for links during early access. Next
- * revalidates successful responses so a newly published package appears
- * without a web deployment. A transient CDN failure yields no broken link. */
+/** Keep the original early-access downloads available when no CMS release exists. */
 async function published(url: string) {
   try {
     return (await fetch(url, { method: 'HEAD', next: { revalidate: 60 }, signal: AbortSignal.timeout(3500) })).ok
   } catch { return false }
 }
 
+/** Read the stable publication catalog on each request, including withdrawals. */
+async function releaseDownloads() {
+  try {
+    const response = await fetch('https://api.chorono.com/api/v1/editor/downloads', {
+      cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(3500),
+    })
+    if (response.ok) return readDesktopDownloads(await response.json())
+  } catch { /* Legacy downloads remain available if the catalog is offline. */ }
+  return []
+}
+
 export default async function DesktopPage() {
-  const availability = await Promise.all(DESKTOP_PACKAGES.map(async item => ({
-    id: item.id, ready: await published(packageUrl(item)),
-  })))
-  const available = availability.filter(item => item.ready).map(item => item.id)
-  const checksums = available.length === DESKTOP_PACKAGES.length && await published(checksumUrl)
+  const current = await releaseDownloads()
+  const available = (await Promise.all(DESKTOP_PACKAGES.map(async item => {
+    const download = current.find(candidate => candidate.id === item.id)
+    if (download) return download
+    const url = packageUrl(item)
+    return await published(url) ? { id: item.id, version: DESKTOP_VERSION, url } : undefined
+  }))).filter(item => item !== undefined)
+  const checksums = !current.length && available.length === DESKTOP_PACKAGES.length && await published(checksumUrl)
   return <main className={styles.page}>
     <h1>Download Chorono Editor</h1>
-    <p className={styles.version}>Version {DESKTOP_VERSION} · Early Access</p>
+    <p className={styles.version}>Early Access</p>
     <DesktopDownloads available={available} />
     <p className={styles.note}>On macOS, open the Apple menu and choose About This Mac to see your chip or processor. macOS may ask you to approve the first launch in System Settings under Privacy &amp; Security.</p>
     <div className={styles.links}>

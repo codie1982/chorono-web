@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Download } from 'lucide-react'
 import { trackEditorDownload, type DownloadPlacement } from '@/lib/analytics'
-import { DESKTOP_PACKAGES, DESKTOP_VERSION, detectDesktopPackage, packageUrl, type DesktopPackageId } from '@/lib/desktop-downloads'
+import { DESKTOP_PACKAGES, detectDesktopPackage, type DesktopDownload, type DesktopPackageId } from '@/lib/desktop-downloads'
 import { DownloadShare } from './DownloadShare'
 import styles from './desktop.module.css'
 
@@ -15,10 +15,11 @@ type UserAgentData = {
 
 /** Update the recommended download when browser hints arrive. Keep explicit
  * links usable with JavaScript disabled or with unavailable architecture hints. */
-export function DesktopDownloads({ available }: { available: readonly DesktopPackageId[] }) {
+export function DesktopDownloads({ available }: { available: readonly DesktopDownload[] }) {
   const [recommended, setRecommended] = useState<ReturnType<typeof detectDesktopPackage>>()
   const downloadTrigger = useRef<HTMLAnchorElement | null>(null)
   const [share, setShare] = useState<{ target: DesktopPackageId; placement: DownloadPlacement }>()
+  const recommendedDownload = recommended && available.find(download => download.id === recommended.id)
 
   useEffect(() => {
     let active = true
@@ -36,11 +37,11 @@ export function DesktopDownloads({ available }: { available: readonly DesktopPac
   }, [])
 
   /** Preserve the native CDN download and display sharing beside the activated link. */
-  function download(event: MouseEvent<HTMLAnchorElement>, target: DesktopPackageId, placement: DownloadPlacement) {
+  function download(event: MouseEvent<HTMLAnchorElement>, { id, version }: DesktopDownload, placement: DownloadPlacement) {
     if (event.button !== 0 && event.button !== 1) return
-    trackEditorDownload(target, DESKTOP_VERSION, event.currentTarget.href, placement)
+    trackEditorDownload(id, version, event.currentTarget.href, placement)
     downloadTrigger.current = event.currentTarget
-    setShare({ target, placement })
+    setShare({ target: id, placement })
   }
 
   /** Return keyboard focus to the download link after dismissing sharing. */
@@ -51,12 +52,12 @@ export function DesktopDownloads({ available }: { available: readonly DesktopPac
 
   return <>
     <div className={styles.recommendation}>
-      {recommended && available.includes(recommended.id)
+      {recommended && recommendedDownload
         ? <>
-          <a className={styles.primary} href={packageUrl(recommended)}
-            onClick={event => download(event, recommended.id, 'recommended')}
-            onAuxClick={event => download(event, recommended.id, 'recommended')}>
-            <Download size={18} aria-hidden="true" /> Download for {recommended.label}
+          <a className={styles.primary} href={recommendedDownload.url}
+            onClick={event => download(event, recommendedDownload, 'recommended')}
+            onAuxClick={event => download(event, recommendedDownload, 'recommended')}>
+            <Download size={18} aria-hidden="true" /> Download v{recommendedDownload.version} for {recommended.label}
           </a>
           {share?.placement === 'recommended' && share.target === recommended.id &&
             <DownloadShare onClose={closeShare} />}
@@ -66,12 +67,14 @@ export function DesktopDownloads({ available }: { available: readonly DesktopPac
           : 'Choose the package for your computer.'}</p>}
     </div>
     <ul className={styles.packages} aria-label="Desktop packages">
-      {DESKTOP_PACKAGES.map(item => <li key={item.id}>
-        {available.includes(item.id) ? <>
-          <a href={packageUrl(item)} className={styles.package}
-            onClick={event => download(event, item.id, 'package_list')}
-            onAuxClick={event => download(event, item.id, 'package_list')}>
-            <span><strong>{item.label}</strong><small>{item.detail}</small></span>
+      {DESKTOP_PACKAGES.map(item => {
+        const published = available.find(candidate => candidate.id === item.id)
+        return <li key={item.id}>
+        {published ? <>
+          <a href={published.url} className={styles.package}
+            onClick={event => download(event, published, 'package_list')}
+            onAuxClick={event => download(event, published, 'package_list')}>
+            <span><strong>{item.label}</strong><small>v{published.version} · {item.detail}</small></span>
             <Download size={19} aria-hidden="true" />
           </a>
           {share?.placement === 'package_list' && share.target === item.id &&
@@ -79,7 +82,7 @@ export function DesktopDownloads({ available }: { available: readonly DesktopPac
         </> : <div className={styles.package}>
           <span><strong>{item.label}</strong><small>Verification in progress</small></span>
         </div>}
-      </li>)}
+      </li>})}
     </ul>
   </>
 }

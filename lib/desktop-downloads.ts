@@ -13,6 +13,23 @@ export type DesktopPackageId = DesktopPackage['id']
 export const packageUrl = (item: DesktopPackage) => release + '/Chorono-Editor-' + DESKTOP_VERSION + '-' + item.suffix
 export const checksumUrl = release + '/SHA256SUMS.txt'
 
+export type DesktopDownload = { id: DesktopPackageId; version: string; url: string }
+
+/** Accept only canonical CDN links for known platforms. Match the filename
+ * to the release version returned by the published catalog. */
+export function readDesktopDownloads(body: unknown): DesktopDownload[] {
+  const entries = (body as { data?: { downloads?: unknown } } | null)?.data?.downloads
+  if (!Array.isArray(entries)) return []
+  return DESKTOP_PACKAGES.flatMap(platform => {
+    const target = platform.id === 'ubuntu-x64' ? 'linux-x64' : platform.id
+    const release = entries.find(entry => entry?.target === target)
+    const version = release?.version
+    if (typeof version !== 'string' || !/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(version)) return []
+    const url = 'https://cdn.chorono.com/releases/' + version + '/Chorono-Editor-' + version + '-' + platform.suffix
+    return release.url === url ? [{ id: platform.id, version, url }] : []
+  })
+}
+
 type BrowserHints = { platform?: string; architecture?: string; bitness?: string; mobile?: boolean }
 
 /** Recommend a package only with reliable desktop platform and CPU signals.

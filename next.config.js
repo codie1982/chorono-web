@@ -3,6 +3,7 @@ const nextConfig = {
   reactStrictMode: true,
   async redirects() {
     return [
+      { source: '/download', destination: '/desktop', permanent: true },
       // The session API still returns browsers to this former page.
       { source: '/account', destination: '/', permanent: false },
       { source: '/agent-skills/examples', destination: '/animations/skills', permanent: true },

@@ -49,15 +49,23 @@ export function DesktopDownloads({ packages, startWindows }: {
       {desktopPackages.map((platform, index) => {
         const file = packages.find(item => item.id === platform.id)
         const Icon = index === 0 ? Monitor : Terminal
+        const details = <>
+          <span className={styles.platformIcon}><Icon size={23} aria-hidden="true" /></span>
+          <span className={styles.platformName}><strong>{platform.label}</strong>
+            <small>{platform.platform} · {platform.format}{file && ` · v${file.version}`}</small>
+          </span>
+        </>
         return <li key={platform.id}>
-          <a className={styles.package} data-primary={index === 0 || undefined} href={file?.url}
-            onClick={() => { if (file) trackEditorDownload(file, 'package_list') }}>
-            <span className={styles.platformIcon}><Icon size={23} aria-hidden="true" /></span>
-            <span className={styles.platformName}><strong>{platform.label}</strong>
-              <small>{platform.platform} · {platform.format}{file && ` · v${file.version}`}</small>
-            </span>
-            <span className={styles.packageAction}><Download size={19} aria-hidden="true" /><span>Download</span></span>
-          </a>
+          {file
+            ? <a className={styles.package} data-primary={index === 0 || undefined} href={file.url}
+                onClick={() => trackEditorDownload(file, 'package_list')}>
+                {details}
+                <span className={styles.packageAction}><Download size={19} aria-hidden="true" /><span>Download</span></span>
+              </a>
+            : <div className={styles.package} data-disabled>
+                {details}
+                <span className={styles.comingSoon}>Verification in progress</span>
+              </div>}
         </li>
       })}
       {['Apple silicon', 'Intel'].map(platform => <li key={platform}>

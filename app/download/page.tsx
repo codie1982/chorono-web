@@ -15,7 +15,7 @@ export const metadata = pageMetadata(
 )
 
 export default async function DownloadPage({ searchParams }: { searchParams: { start?: string | string[] } }) {
-  const packages = await getDesktopDownloads()
+  const packages = await getDesktopDownloads({ fresh: true })
   const windows = packages.find(item => item.id === 'windows-x64')
 
   return <main className={styles.page}>

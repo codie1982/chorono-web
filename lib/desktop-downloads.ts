@@ -46,21 +46,30 @@ export function readDesktopDownloads(body: unknown): DesktopDownload[] {
   })
 }
 
-/** Prefer the published CMS package per platform, with the original public
- * Early Access package as the fallback when the catalog supplies no package. */
-export async function getDesktopDownloads(): Promise<DesktopDownload[]> {
+/** Prefer the published package and verify availability of any legacy fallback. */
+export async function getDesktopDownloads({ fresh = false } = {}): Promise<DesktopDownload[]> {
+  let published: DesktopDownload[] = []
   try {
     const response = await fetch(new URL('editor/downloads', apiV1), {
       redirect: 'error',
-      next: { revalidate: 60 },
+      ...(fresh ? { cache: 'no-store' } : { next: { revalidate: 60 } }),
       signal: AbortSignal.timeout(3000),
     })
-    if (response.ok) {
-      const published = readDesktopDownloads(await response.json())
-      return earlyAccess.map(legacy => published.find(download => download.id === legacy.id) ?? legacy)
-    }
+    if (response.ok) published = readDesktopDownloads(await response.json())
   } catch {
-    // The original public downloads remain reachable if the API is unavailable.
+    // Check the availability of the original package if the catalog is offline.
   }
-  return earlyAccess
+  const packages = await Promise.all(earlyAccess.map(async legacy => {
+    const current = published.find(download => download.id === legacy.id)
+    if (current) return current
+    try {
+      const response = await fetch(legacy.url, {
+        method: 'HEAD', next: { revalidate: 60 }, signal: AbortSignal.timeout(3500),
+      })
+      if (response.ok) return legacy
+    } catch {
+      // An unavailable legacy package has no download link.
+    }
+  }))
+  return packages.filter((download): download is DesktopDownload => download !== undefined)
 }

@@ -16,7 +16,7 @@ export async function GET(request: Request, { params }: Context) {
 }
 
 
-const formActions = new Set(['login', 'register', 'forgot-password', 'verify-email', 'reset-password'])
+const formActions = new Set(['desktop', 'login', 'register', 'forgot-password', 'verify-email', 'reset-password'])
 
 export async function POST(request: Request, { params }: Context) {
   const action = params.action

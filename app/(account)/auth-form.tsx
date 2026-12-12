@@ -12,7 +12,7 @@ const actions = {
   'reset-password': 'Save new password',
 }
 
-export function AuthForm({ mode }: { mode: AuthMode }) {
+export function AuthForm({ mode, desktop }: { mode: AuthMode; desktop?: string }) {
   const [ready, setReady] = useState(false)
   const [visible, setVisible] = useState(false)
   const [pending, setPending] = useState(false)
@@ -62,7 +62,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         return
       }
       if (login) {
-        window.location.assign('/dashboard')
+        window.location.assign(desktop ? '/login?desktop=' + desktop : '/dashboard')
       } else if (finish) {
         const data = await response.json().catch(() => null)
         window.location.assign(mode === 'reset-password' ? '/login?reset=1'

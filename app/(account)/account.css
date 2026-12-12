@@ -40,7 +40,7 @@ body:has(.auth-screen) .site-footer,
 body:has(.auth-screen) [data-site-community] { display: none; }
 .account-main:has(.auth-screen) { display: block; min-height: 100svh; padding: 0; }
 
-.auth-screen {
+.auth-screen, .auth-dialog {
   --auth-background: #0d151b;
   --auth-panel: #14232c;
   --auth-raised: #192b36;
@@ -52,6 +52,9 @@ body:has(.auth-screen) [data-site-community] { display: none; }
   --auth-on-accent: #241308;
   --auth-error: #ffb0a4;
   color-scheme: dark;
+  color: var(--auth-ink);
+}
+.auth-screen {
   min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(28rem, 1fr) minmax(0, 1.12fr);
@@ -113,7 +116,7 @@ body:has(.auth-screen) [data-site-community] { display: none; }
 .auth-success { display: grid; justify-items: start; gap: .65rem; padding: 1.4rem; border: 1px solid var(--auth-border); border-radius: 12px; background: var(--auth-panel); }
 .auth-success h2 { font-weight: 700; font-size: 1.35rem; }
 .auth-success-icon { color: var(--auth-accent); }
-.auth-screen :focus-visible { outline: 2px solid var(--auth-accent); outline-offset: 3px; }
+.auth-screen :focus-visible, .auth-dialog :focus-visible { outline: 2px solid var(--auth-accent); outline-offset: 3px; }
 .auth-visual {
   display: grid; align-items: center; min-width: 0; padding: clamp(1.25rem, 4vw, 4.5rem);
   border-left: 1px solid #263a46; background-color: #10212b;
@@ -139,3 +142,24 @@ body:has(.auth-screen) [data-site-community] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .auth-screen * { transition: none; }
 }
+
+.auth-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid var(--auth-border);
+  border-radius: 12px;
+  background: var(--auth-background);
+}
+.auth-dialog::backdrop { background: #02060bba; }
+.auth-dialog-header { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.auth-dialog-header h2 { margin: 0; font-size: 1.4rem; font-weight: 700; }
+.auth-dialog-close { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 8px; cursor: pointer; }
+.auth-dialog-close:hover { background: var(--auth-raised); }
+.auth-dialog > p { margin-block: .45rem 1.15rem; color: var(--auth-muted); }
+.auth-dialog > .auth-error { color: var(--auth-error); }
+.al-library-save-error { color: #ffb0a4; margin-top: .5rem; }

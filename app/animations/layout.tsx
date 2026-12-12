@@ -3,6 +3,7 @@ import { LoadingMetrics } from "@/components/documentation/LoadingMetrics";
 import { contentPublicationMetadata } from "@/lib/site-index/publication";
 import "../docs/docs.css";
 import "@/components/tutorial/tutorial.css";
+import "../(account)/account.css";
 import "./library.css";
 
 /** Local library preview; public canonical URLs and sitemap belong to the website release. */

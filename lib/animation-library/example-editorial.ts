@@ -9,7 +9,7 @@ interface ExampleEditorial {
 export const exampleEditorial: Readonly<Record<string, ExampleEditorial>> = {
   'small-wins': {
     topic: 'Kinetic Typography Poster Animation',
-    description: 'Watch two words rise through masks in a Swiss-style kinetic typography poster. Download editable landscape and portrait Chorono projects.',
+    description: 'Watch two words rise through masks in a Swiss-style kinetic typography poster. Explore the landscape and portrait versions.',
     heading: 'Make each word land separately',
     paragraphs: [
       'A mask acts like a window in front of each word. The letters move up from behind it, so the neighboring line stays clear. The second word briefly travels past its resting position. That small overshoot puts the emphasis on WINS even though the two words share a typeface.',

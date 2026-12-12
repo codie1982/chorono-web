@@ -1,13 +1,16 @@
 import { accountRequest } from '@/lib/web-account'
+import { findShowcaseProject } from '@/lib/animation-library/showcase'
 import { assetLimit } from '@/lib/hub'
 
 export const dynamic = 'force-dynamic'
 
 type Context = { params: { resource: string[] } }
 const uuid = '[a-f0-9-]{36}'
+const libraryResource = /^library\/([a-z0-9-]{1,100})\/([a-z0-9-]{1,100})$/
 const rules = {
   GET: new RegExp('^projects/' + uuid + '/assets/' + uuid + '$', 'i'),
   POST: new RegExp('^projects/' + uuid + '/(?:folders|assets)$', 'i'),
+  PUT: libraryResource,
   PATCH: new RegExp('^projects/' + uuid + '(?:/items)?$', 'i'),
 }
 
@@ -58,6 +61,19 @@ async function proxy(request: Request, { params }: Context) {
       }
       body = result.buffer
     }
+    if (method === 'PUT') {
+      let value: unknown
+      try { value = JSON.parse(new TextDecoder().decode(body)) } catch {
+        return error(400, 'Choose a valid animation version.')
+      }
+      const variant = value && typeof value === 'object' && 'variant' in value ? value.variant : undefined
+      if (typeof variant !== 'string' || !/^[a-z0-9-]{1,100}$/.test(variant))
+        return error(400, 'Choose a valid animation version.')
+      const [, collection, slug] = libraryResource.exec(resource)!
+      const legacy = variant === 'portrait' ? findShowcaseProject(collection, slug) : undefined
+      const legacyPortrait = legacy?.kind === 'skill' && Boolean(legacy.example.portrait)
+      body = new TextEncoder().encode(JSON.stringify({ variant, legacyPortrait })).buffer
+    }
     const query = raw || method === 'GET' ? url.search : ''
     const upstream = await accountRequest('hub/' + resource + query, request.headers.get('cookie'), method, body, null, contentType)
     const responseHeaders = new Headers(privateHeaders)
@@ -71,4 +87,4 @@ async function proxy(request: Request, { params }: Context) {
   }
 }
 
-export { proxy as GET, proxy as POST, proxy as PATCH }
+export { proxy as GET, proxy as POST, proxy as PATCH, proxy as PUT }

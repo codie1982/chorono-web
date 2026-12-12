@@ -8,6 +8,7 @@ import ScenePreview from '@/components/player/ScenePreview'
 import { CopySnippet } from '@/components/tutorial/CopySnippet'
 import { samplePrompt, sampleSkill, type Sample } from '@/lib/animation-library/sample-studies'
 import { exampleEditorial } from '@/lib/animation-library/example-editorial'
+import { AddExampleToLibrary, type LibraryExampleSelection } from './AddExampleToLibrary'
 import { ExampleEditorial } from './ExampleEditorial'
 import { SITE_URL } from '@/lib/site'
 import { ANIMATION_RENDER_PATH, ANIMATION_SKILLS_PATH, showcaseCategoryNames, showcaseCollectionHref } from '@/lib/animation-library/routes'
@@ -17,7 +18,7 @@ import { ComingSoon, LibraryBreadcrumb, LibrarySchema, libraryProjectCrumbs } fr
 function StudyPreview({ sample, cover }: { sample: Sample; cover: ShowcaseProject['cover'] }) {
   switch (sample.category) {
     case 'game': return <GameStudy id={sample.id} image={cover.src} alt={cover.alt} />
-    case 'web-components': return <InteractiveAnimationExample exampleId={sample.id} />
+    case 'web-components': return <InteractiveAnimationExample exampleId={sample.id} showDownload={false} />
     case 'motion': return <ScenePreview exampleId={sample.id} title={sample.title} />
     case 'render': return <figure className="al-study-figure">
       <Image src={sample.image} alt={sample.alt} width={1400} height={900} sizes="(max-width: 760px) 90vw, 750px" />
@@ -48,12 +49,11 @@ function FilmPreview({ film }: { film: ShowcaseFilm }) {
     </video>
     <figcaption className="al-film-actions">
       <span>{film.durationSeconds} seconds</span>
-      <a href={film.projectFile} download={`${film.slug}.chorono.json`}>Download editable Chorono project <Download size={16} aria-hidden="true" /></a>
     </figcaption>
   </figure>
 }
 
-export function LibraryProject({ project, lead, publishedMedia }: { publishedMedia?: ReactNode; project: Extract<ShowcaseProject, { kind: 'study' | 'video' | 'film' | 'storyboard' | 'concept' }>; lead?: { title?: string; description?: string; format?: string } }) {
+export function LibraryProject({ project, lead, publishedMedia, libraryExample }: { libraryExample: LibraryExampleSelection; publishedMedia?: ReactNode; project: Extract<ShowcaseProject, { kind: 'study' | 'video' | 'film' | 'storyboard' | 'concept' }>; lead?: { title?: string; description?: string; format?: string } }) {
   const editorial = project.kind === 'film' ? exampleEditorial[project.slug] : undefined
   const crumbs = libraryProjectCrumbs(project)
   const back = showcaseCollectionHref(project.category)
@@ -63,7 +63,7 @@ export function LibraryProject({ project, lead, publishedMedia }: { publishedMed
     <header className="al-gallery-lead">
       <div className="al-format-row"><p className="cd-eyebrow">{editorial ? project.title : lead?.format ?? project.format}</p>{(project.kind === 'concept' || project.kind === 'storyboard') && <ComingSoon />}</div>
       <h1>{lead?.title ?? editorial?.topic ?? project.title}</h1><p>{lead?.description ?? editorial?.description ?? project.description}</p>
-      <Link className="al-button al-install" href="/docs/installation">Install Chorono</Link>
+      <AddExampleToLibrary className="al-button al-install" example={libraryExample} />
     </header>
     {publishedMedia}
     {project.kind === 'film' && <>
@@ -71,9 +71,7 @@ export function LibraryProject({ project, lead, publishedMedia }: { publishedMed
       <ExampleEditorial slug={project.slug} />
     </>}
     {project.kind === 'study' && <div className="al-study-layout">
-      <div><StudyPreview sample={project.sample} cover={project.cover} />
-        {project.sample.category === 'motion' && <a className="al-button" href={`/examples/${project.sample.id}.chorono.json`} download>Download editable scene <Download size={16} aria-hidden="true" /></a>}
-      </div>
+      <div><StudyPreview sample={project.sample} cover={project.cover} /></div>
       <aside className="al-study-notes">
         <h2>Try this variation</h2><p>{project.sample.task}</p>
         <CopySnippet label="creative prompt" text={samplePrompt(project.sample)} snippetId={`library-${project.slug}`} prompt />

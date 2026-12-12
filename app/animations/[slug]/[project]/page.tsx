@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { SkillExampleDetail } from '@/components/agent-skills/SkillCatalog'
 import skillStyles from '@/components/agent-skills/skill-catalog.module.css'
+import { AddExampleToLibrary } from '@/components/animation-library/AddExampleToLibrary'
 import { AnimationMedia } from '@/components/animation-library/AnimationMedia'
 import { LibraryProject } from '@/components/animation-library/LibraryProject'
 import { exampleEditorial } from '@/lib/animation-library/example-editorial'
@@ -14,7 +15,7 @@ import Link from 'next/link'
 import { pageMetadata } from '@/lib/site'
 import { contentPublicationMetadata } from '@/lib/site-index/publication'
 
-type Props = { params: { slug: string; project: string } }
+type Props = { params: { slug: string; project: string }; searchParams: { format?: string | string[] } }
 
 async function load(params: Props['params']) {
   const sample = await getCatalogSample(params.slug, params.project)
@@ -58,11 +59,12 @@ async function SampleDetail({ sample }: { sample: CatalogSample }) {
       <Image src={sample.cover.src} unoptimized={sample.cover.src.startsWith('https://')} alt={sample.cover.alt}
         width={1536} height={1024} sizes="(max-width: 760px) 92vw, 750px" />
     </figure>}
+    <AddExampleToLibrary example={{ collection: sample.collection, slug: sample.slug }} />
     <nav className="al-project-links" aria-label="Explore more examples"><Link href={groupPath}>Browse {group?.name ?? 'collection'}</Link></nav>
   </main>
 }
 
-export default async function AnimationProjectPage({ params }: Props) {
+export default async function AnimationProjectPage({ params, searchParams }: Props) {
   const { sample, legacy } = await load(params)
   if (!legacy || legacy.kind === 'native') return <SampleDetail sample={sample} />
   const lead = {
@@ -71,6 +73,11 @@ export default async function AnimationProjectPage({ params }: Props) {
     format: sample.format,
   }
   const publishedMedia = <AnimationMedia sample={sample} />
-  if (legacy.kind === 'skill') return <main className={skillStyles.publicMain}><SkillExampleDetail example={legacy.example} lead={lead} publishedMedia={publishedMedia} /></main>
-  return <LibraryProject project={{ ...legacy, title: sample.title, description: sample.description, cover: sample.cover }} lead={lead} publishedMedia={publishedMedia} />
+  const libraryExample = { collection: sample.collection, slug: sample.slug }
+  if (legacy.kind === 'skill') return <main className={skillStyles.publicMain}>
+    <SkillExampleDetail example={legacy.example} lead={lead} publishedMedia={publishedMedia} libraryExample={libraryExample}
+      initialFormat={searchParams.format === 'portrait' ? 'portrait' : 'landscape'} />
+  </main>
+  return <LibraryProject project={{ ...legacy, title: sample.title, description: sample.description, cover: sample.cover }} lead={lead}
+    publishedMedia={publishedMedia} libraryExample={libraryExample} />
 }

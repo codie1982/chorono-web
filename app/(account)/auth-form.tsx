@@ -12,7 +12,9 @@ const actions = {
   'reset-password': 'Save new password',
 }
 
-export function AuthForm({ mode, desktop }: { mode: AuthMode; desktop?: string }) {
+export function AuthForm({ mode, desktop, onSignedIn }: {
+  mode: AuthMode; desktop?: string; onSignedIn?(): Promise<void>
+}) {
   const [ready, setReady] = useState(false)
   const [visible, setVisible] = useState(false)
   const [pending, setPending] = useState(false)
@@ -62,7 +64,8 @@ export function AuthForm({ mode, desktop }: { mode: AuthMode; desktop?: string }
         return
       }
       if (login) {
-        window.location.assign(desktop ? '/login?desktop=' + desktop : '/dashboard')
+        if (onSignedIn) await onSignedIn()
+        else window.location.assign(desktop ? '/login?desktop=' + desktop : '/dashboard')
       } else if (finish) {
         const data = await response.json().catch(() => null)
         window.location.assign(mode === 'reset-password' ? '/login?reset=1'
@@ -103,7 +106,7 @@ export function AuthForm({ mode, desktop }: { mode: AuthMode; desktop?: string }
       {showPassword && <div className="auth-field">
         <div className="auth-label-row">
           <label htmlFor="auth-password">{mode === 'reset-password' ? 'New password' : 'Password'}</label>
-          {login && <a href="/forgot-password">Forgot password?</a>}
+          {login && <a href="/forgot-password" target={onSignedIn ? '_blank' : undefined}>Forgot password?</a>}
         </div>
         <div className="auth-password">
           <input id="auth-password" name="password" type={visible ? 'text' : 'password'}
@@ -125,11 +128,11 @@ export function AuthForm({ mode, desktop }: { mode: AuthMode; desktop?: string }
         </details>
       </>}
       <button className="auth-submit" type="submit" disabled={!ready || pending || (finish && !token)}>
-        {pending ? 'Please wait…' : actions[mode]} <ArrowRight size={19} aria-hidden="true" />
+        {pending ? 'Please wait…' : onSignedIn ? 'Sign in and save' : actions[mode]} <ArrowRight size={19} aria-hidden="true" />
       </button>
     </form>
     <div className="auth-switch">
-      {login ? <>New to Chorono? <a href="/register">Create an account</a></>
+      {login ? <>New to Chorono? <a href="/register" target={onSignedIn ? '_blank' : undefined}>Create an account</a></>
         : enroll ? <>Already have an account? <a href="/login">Sign in</a></>
         : <a href="/login">Back to sign in</a>}
     </div>

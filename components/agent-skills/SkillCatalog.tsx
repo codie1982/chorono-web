@@ -6,6 +6,7 @@ import {
   skillExampleMedia, skillExamples, type SkillCatalogSurface, type SkillExample,
 } from '@/lib/agent-skills/catalog'
 import { exampleEditorial } from '@/lib/animation-library/example-editorial'
+import type { LibraryExampleSelection } from '@/components/animation-library/AddExampleToLibrary'
 import { ExampleEditorial } from '@/components/animation-library/ExampleEditorial'
 import { skillCatalogStructuredData } from '@/lib/agent-skills/seo'
 import { CoastalRadarDemo } from './CoastalRadarDemo'
@@ -25,12 +26,11 @@ function Breadcrumbs({ example, surface }: { example?: SkillExample; surface: Sk
   </ol></nav>
 }
 
-function Lead({ eyebrow, title, text, install }: { eyebrow: string; title: string; text: string; install?: boolean }) {
+function Lead({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
   return <header className={styles.lead}>
     <p className={styles.eyebrow}>{eyebrow}</p>
     <h1>{title}</h1>
     <p>{text}</p>
-    {install && <Link className={styles.action} href="/docs/installation">Install Chorono</Link>}
   </header>
 }
 
@@ -56,7 +56,9 @@ export function SkillCatalogPreview() {
   </div>
 }
 
-export function SkillExampleDetail({ example, surface = 'public', lead, publishedMedia }: {
+export function SkillExampleDetail({ example, surface = 'public', lead, publishedMedia, libraryExample, initialFormat }: {
+  libraryExample: LibraryExampleSelection
+  initialFormat: 'landscape' | 'portrait'
   publishedMedia?: ReactNode
   example: SkillExample
   surface?: SkillCatalogSurface
@@ -69,11 +71,11 @@ export function SkillExampleDetail({ example, surface = 'public', lead, publishe
   return <article className={styles.page} data-surface={surface}>
     {surface === 'public' && <CatalogSchema example={example} />}
     <Breadcrumbs example={example} surface={surface} />
-    <Lead eyebrow={editorial ? example.title : example.category} title={lead?.title ?? editorial?.topic ?? example.title} text={lead?.description ?? editorial?.description ?? example.description} install />
+    <Lead eyebrow={editorial ? example.title : example.category} title={lead?.title ?? editorial?.topic ?? example.title} text={lead?.description ?? editorial?.description ?? example.description} />
     {publishedMedia}
     {interactive === 'coastal-radar' && <CoastalRadarDemo poster={media.poster} posterAlt={example.posterAlt} />}
     {interactive === 'hero-panels' && <HeroPanelDemo poster={media.poster} posterAlt={example.posterAlt} />}
-    <SkillExamplePlayback key={example.slug} example={example} />
+    <SkillExamplePlayback key={example.slug + initialFormat} example={example} libraryExample={libraryExample} initialFormat={initialFormat} />
     {(interactive === 'plant-cards' || interactive === 'artifact-card') && <SkillInteractiveDemo kind={interactive} project={media.project}
       poster={media.poster} posterAlt={example.posterAlt} width={example.width} height={example.height} />}
     {editorial && <ExampleEditorial slug={example.slug} />}

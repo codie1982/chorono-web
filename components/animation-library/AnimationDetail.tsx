@@ -12,6 +12,7 @@ import {
 import { TableOfContents } from "@/components/documentation/TableOfContents";
 import ScenePreview from "@/components/player/ScenePreview";
 import InteractiveCrewPreview from './InteractiveCrewPreview';
+import { AddExampleToLibrary, type LibraryExampleSelection } from './AddExampleToLibrary';
 import ExampleDownload from '@/components/ExampleDownload';
 import { LibraryBreadcrumb, LibrarySchema, libraryProjectCrumbs } from './LibraryShowcase';
 import { findShowcaseProject } from '@/lib/animation-library/showcase';
@@ -19,8 +20,9 @@ import { VideoPreview } from './VideoPreview';
 import { animationVideoStructuredData } from '@/lib/animation-library/seo';
 
 /** Present one distinct asset with verified stats and a complete download/edit handoff. */
-export function AnimationDetail({ animation, relatedSlugs, publishedMedia }: { animation: LoadedAnimation; relatedSlugs?: readonly string[]; publishedMedia?: ReactNode }) {
-  const { entry, stats, downloads, prompt } = animation;
+export function AnimationDetail({ animation, relatedSlugs, publishedMedia, libraryExample }: { libraryExample: LibraryExampleSelection; animation: LoadedAnimation; relatedSlugs?: readonly string[]; publishedMedia?: ReactNode }) {
+  const { entry, stats, prompt } = animation;
+  const downloads = animation.downloads.filter(asset => !/\.json$/i.test(asset.fileName));
   const guide = findDocumentationPage(entry.guideSlug)!;
   const related = animationEntries.filter((item) => item.slug !== entry.slug && (!relatedSlugs || relatedSlugs.includes(item.slug)));
   const trackingId = entry.preview.kind === 'example'
@@ -50,11 +52,9 @@ export function AnimationDetail({ animation, relatedSlugs, publishedMedia }: { a
           <h1>{entry.title}</h1>
           <p>{entry.description}</p>
           <div className="al-collection-meta">
-            <span>Free to download</span>
             <span>MIT license</span>
             <span>Native project</span>
           </div>
-          <Link className="al-button al-install" href="/docs/installation">Install Chorono</Link>
         </header>
         {publishedMedia}
         <div className="al-preview-layout">
@@ -73,15 +73,7 @@ export function AnimationDetail({ animation, relatedSlugs, publishedMedia }: { a
           </div>
           <div className="al-project-actions">
             <div className="al-download-row">
-              <ExampleDownload
-                exampleId={trackingId}
-                className="al-button"
-                href={`${animationHref(entry.slug)}/download`}
-                download
-              >
-                Download editable project <span aria-hidden="true">↓</span>
-              </ExampleDownload>
-              <span>.chorono.json · {(stats.bytes / 1024).toFixed(1)} KB</span>
+              <AddExampleToLibrary example={libraryExample} />
             </div>
             {downloads.length > 0 && <div className="al-extra-downloads" aria-label="Additional downloads">{downloads.map(asset=><ExampleDownload key={asset.href} exampleId={trackingId} className="al-download-asset" href={asset.href} download={asset.fileName}><span>{asset.label} <span aria-hidden="true">↓</span></span><small>{(asset.bytes/1024).toFixed(1)} KB</small></ExampleDownload>)}</div>}
             <dl className="al-specs">
@@ -121,7 +113,7 @@ export function AnimationDetail({ animation, relatedSlugs, publishedMedia }: { a
             <h2>About this animation</h2>
             <p>{entry.about}</p>
             <p>{entry.preview.kind === 'video'
-              ? 'The preview is the finished MP4; the editable scene is a separate download. The production prompt refers to a supplied reference video that is not included here.'
+              ? 'The preview is the finished MP4. The production prompt refers to a supplied reference video that is not included here.'
               : 'No external image, audio or font files are required. Preview playback uses the native Chorono runtime.'}</p>
           </section>
           {entry.breakdown && <section id="motion-breakdown">
@@ -147,10 +139,7 @@ export function AnimationDetail({ animation, relatedSlugs, publishedMedia }: { a
                 <Link href="/docs/installation">Install and start Chorono</Link>{" "}
                 on your computer.
               </li>
-              <li>
-                Download the project above. In the editor, choose{" "}
-                <strong>Menu → Open Scene JSON</strong> and select it.
-              </li>
+              <li>Save this example to your library so you can find it in Chorono Hub.</li>
               <li>{entry.revision}</li>
               <li>
                 Choose <strong>Menu → Save Scene JSON</strong>, then reopen your
@@ -175,10 +164,10 @@ export function AnimationDetail({ animation, relatedSlugs, publishedMedia }: { a
             </p>
             <p>
               {entry.preview.kind === 'video'
-                ? 'The main download is the editable Chorono project. The finished MP4 and consolidated production prompt are separate downloads. The video uses an additional HTML render pass, so its typography and motion blur may differ from the native editor preview.'
+                ? 'The finished MP4 and consolidated production prompt are available on this page. The video uses an additional HTML render pass, so its typography and motion blur may differ from the native editor preview.'
                 : downloads.length
-                  ? 'The main download is the native project. The ZIP also includes the transparent poster, authoring recipes, license and matching web reference source. The web reference requires an existing React/Next.js application.'
-                  : 'This download is the editable source project. Runtime exports and video exports are separate steps; this page provides the native JSON file.'}
+                  ? 'The ZIP includes the transparent poster, authoring recipes, license and matching web reference source. The web reference requires an existing React/Next.js application.'
+                  : 'Save the example to your library to return to it later.'}
             </p>
             <a href={entry.provenanceUrl}>
               {entry.sourceLinkLabel ?? 'View the original example and its source →'}

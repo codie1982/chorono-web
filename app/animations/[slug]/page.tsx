@@ -38,7 +38,7 @@ export default async function AnimationCollectionPage({ params, searchParams }: 
       Promise.all(animationEntries.filter(entry => entry.slug !== params.slug).map(entry => getStandaloneSample(entry.slug))),
     ])
     if (!animation) notFound()
-    return <AnimationDetail animation={{ ...animation, entry: { ...animation.entry, title: sample.title, description: sample.description } }}
+    return <AnimationDetail libraryExample={{ collection: sample.collection, slug: sample.slug }} animation={{ ...animation, entry: { ...animation.entry, title: sample.title, description: sample.description } }}
       relatedSlugs={related.flatMap(item => item ? [item.slug] : [])} publishedMedia={<AnimationMedia sample={sample} />} />
   }
   const collections = await getCatalogCollections()

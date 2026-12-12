@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Download } from 'lucide-react'
+import { AddExampleToLibrary, type LibraryExampleSelection } from '@/components/animation-library/AddExampleToLibrary'
 import { CopySnippet } from '@/components/tutorial/CopySnippet'
 import { skillExampleMedia, type SkillExample } from '@/lib/agent-skills/catalog'
 import styles from './skill-catalog.module.css'
@@ -14,8 +14,10 @@ const formats = [
 ] as const
 
 /** Switch the preview and its matching source files within the same watch page. */
-export function SkillExamplePlayback({ example }: { example: ExamplePlayback }) {
-  const [format, setFormat] = useState<(typeof formats)[number][0]>('landscape')
+export function SkillExamplePlayback({ example, libraryExample, initialFormat }: {
+  example: ExamplePlayback; libraryExample: LibraryExampleSelection; initialFormat: (typeof formats)[number][0]
+}) {
+  const [format, setFormat] = useState(example.portrait ? initialFormat : 'landscape')
   const portrait = format === 'portrait' ? example.portrait : undefined
   const composition = portrait ?? example
   const media = skillExampleMedia(example.slug, portrait ? 'portrait' : 'landscape')
@@ -39,9 +41,8 @@ export function SkillExamplePlayback({ example }: { example: ExamplePlayback }) 
             <span>{example.frameRate} fps</span>
           </figcaption>
         </figure>
-        <a className={`${styles.action} ${styles.download}`} href={media.project} download={media.fileName}>
-          <Download size={17} aria-hidden="true" /> Download Chorono project
-        </a>
+        <AddExampleToLibrary example={{ ...libraryExample, variant: portrait ? 'portrait' : 'default' }}
+          className={`${styles.action} ${styles.download}`} />
       </div>
     </div>
     <section className={styles.prompt} aria-labelledby="skill-prompt-title">

@@ -311,6 +311,7 @@ for (const file of sitemapFiles) {
   publicUrls.push(...[...child.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]))
 }
 assert.equal(new Set(publicUrls).size, publicUrls.length, 'Each public HTML URL occurs once')
+assert.ok(!publicUrls.includes(canonicalOrigin + '/desktop'), 'The redirect is excluded from the sitemap')
 for (const [path, title] of Object.entries(productModeTitles)) {
   const response = await fetchChecked(path, /text\/html/)
   const html = await response.text()
@@ -326,9 +327,12 @@ for (const [path, title] of Object.entries(productModeTitles)) {
   assert.deepEqual(modeLinks.map(link => link.href).sort(), Object.keys(productModeTitles).sort(), `${path}: all four product links`)
   assert.deepEqual(modeLinks.filter(link => link['aria-current'] === 'page').map(link => link.href), [path], `${path}: current product link`)
 }
-const legacyDownload = await fetch(`${origin}/desktop`, { redirect: 'manual' })
+const legacyDownload = await fetch(origin + '/desktop?ref=legacy', {
+  redirect: 'manual',
+  signal: AbortSignal.timeout(20000),
+})
 assert.equal(legacyDownload.status, 308)
-assert.equal(new URL(legacyDownload.headers.get('location'), origin).pathname, '/download')
+assert.equal(new URL(legacyDownload.headers.get('location'), origin).href, origin + '/download?ref=legacy')
 const downloadPage = await (await fetchChecked('/download', /text\/html/)).text()
 assert.ok(downloadPage.includes(`rel="canonical" href="${canonicalOrigin}/download"`))
 await fetchChecked('/download/opengraph-image', /image\/png/)

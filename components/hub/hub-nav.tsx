@@ -15,6 +15,6 @@ export function HubNav() {
     <Link href="/dashboard/library" className="hub-nav-link" aria-current={library ? 'page' : undefined}><Bookmark size={18} />My library</Link>
     <div className="hub-nav-rule" />
     <Link href="/animations" className="hub-nav-link"><Clapperboard size={18} />Animation samples<ArrowUpRight className="hub-external" size={14} /></Link>
-    <Link href="/desktop" className="hub-nav-link"><Download size={18} />Editor downloads<ArrowUpRight className="hub-external" size={14} /></Link>
+    <Link href="/download" className="hub-nav-link"><Download size={18} />Editor downloads<ArrowUpRight className="hub-external" size={14} /></Link>
   </nav>
 }

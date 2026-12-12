@@ -63,7 +63,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Search
         <p>{favorite ? 'Star a project to find it here whenever you need it.'
           : page > 1 ? 'Return to the project list to open a workspace.'
           : 'Projects appear here after they sync from Chorono Editor. Open a synced project to browse its folders or upload a file.'}</p>
-        <Link href={favorite || page > 1 ? '/dashboard' : '/desktop'} className="hub-button hub-primary">
+        <Link href={favorite || page > 1 ? '/dashboard' : '/download'} className="hub-button hub-primary">
           {favorite || page > 1 ? 'Browse projects' : 'Get Chorono Editor'} <ArrowRight size={17} />
         </Link>
       </div>

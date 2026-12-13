@@ -9,7 +9,7 @@ type Context = { params: { resource: string[] } }
 const uuid = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
 const libraryResource = /^library\/([a-z0-9-]{1,100})\/([a-z0-9-]{1,100})$/
 const rules = {
-  GET: new RegExp('^(?:agreements|dashboard|library|projects(?:/' + uuid + '(?:/assets/' + uuid + ')?)?)$', 'i'),
+  GET: new RegExp('^(?:agreements|dashboard|library|projects/storage|projects(?:/' + uuid + '(?:/assets/' + uuid + ')?)?)$', 'i'),
   DELETE: new RegExp('^projects/' + uuid + '(?:/assets/' + uuid + ')?$', 'i'),
   POST: new RegExp('^(?:agreements|projects/revisions|projects/' + uuid + '/(?:folders|assets))$', 'i'),
   PUT: libraryResource,

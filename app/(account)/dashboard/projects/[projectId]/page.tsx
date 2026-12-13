@@ -107,7 +107,7 @@ export default async function ProjectPage({ params, searchParams }: {
               <HubDialog label="Edit project" icon={<Pencil size={16} />}><HubForm kind="edit" project={summary} /></HubDialog>
             </>}
             {activeFolder && !activeFolder.system && move}
-            <FolderActions key={'folder-actions:' + active} project={{ ...summary, folders: tree }} folder={active} />
+            <FolderActions storage={storage} key={'folder-actions:' + active} project={{ ...summary, folders: tree }} folder={active} />
             {!active && <DeleteButton target={projectTarget(project, '/dashboard')} />}
           </div>
         </header>

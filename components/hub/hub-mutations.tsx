@@ -6,10 +6,11 @@ import { FolderPlus, Star, Plus, X } from 'lucide-react'
 import { uploadLimitLabel, filename, parentFolder, projectHref, type HubFolder, type HubProject, type HubProjectDetail } from '@/lib/hub'
 import { folderIndex } from '@/lib/hub-view'
 import { announceHubChange } from '@/lib/hub-sync'
+import { quotaSummary, storageSize, type Storage } from '@/lib/hub-storage'
 import { uploadHubFile } from '@/lib/hub-upload'
 
 type Settings = { kind: 'edit'; project: HubProject }
-  | { kind: 'folder' | 'upload'; project: HubProject; folder: string; folders: HubFolder[] }
+  | { kind: 'folder' | 'upload'; storage?: Storage; project: HubProject; folder: string; folders: HubFolder[] }
   | { kind: 'move'; project: HubProject; path: string; folders: HubFolder[] }
 
 export function HubForm(props: Settings) {
@@ -17,6 +18,7 @@ export function HubForm(props: Settings) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [selectedSize, setSelectedSize] = useState(0)
   const [progress, setProgress] = useState(0)
   const { kind } = props
   const isProject = kind === 'edit'
@@ -59,7 +61,7 @@ export function HubForm(props: Settings) {
     try {
       const response = typeof body === 'string'
         ? await fetch(href, { method, headers: { 'Content-Type': 'application/json' }, body })
-        : await uploadHubFile(href, body, setProgress)
+        : await uploadHubFile(href, body, setProgress, project.byteCount)
       if (response.status === 401) {
         router.replace('/login')
         return
@@ -67,13 +69,14 @@ export function HubForm(props: Settings) {
       const result = await response.json().catch(() => null)
       if (!response.ok) {
         setError(result?.message ?? (response.status === 413 ? 'The file is too large.' : 'This change could not be saved.'))
-        if (response.status === 409) router.refresh()
+        if (response.status === 409 || result?.code === 'STORAGE_QUOTA_EXCEEDED') router.refresh()
         return
       }
       announceHubChange()
       setNotice(props.kind === 'upload' ? 'File uploaded.' : props.kind === 'folder' ? 'Folder created.' : 'Changes saved.')
       if (props.kind === 'folder' || props.kind === 'upload') {
         form.reset()
+        setSelectedSize(0)
         const path = props.kind === 'folder' ? destination + '/' + name.trim().normalize('NFC') : destination
         href = projectHref(project.id, path)
       }
@@ -87,6 +90,7 @@ export function HubForm(props: Settings) {
       if (props.kind === 'folder' || props.kind === 'upload') router.push(href)
       router.refresh()
     } catch (failure) {
+      if (props.kind === 'upload') router.refresh()
       setError(failure instanceof Error && !(failure instanceof TypeError) ? failure.message : 'Chorono Hub could not be reached. Try again.')
     } finally {
       setPending(false)
@@ -103,7 +107,14 @@ export function HubForm(props: Settings) {
         {destinations.map(folder => <option key={folder.path} value={folder.path}>{displayPath(folder.path)}</option>)}
       </select>
     </label>}
-    {props.kind === 'upload' ? <label>File<input type="file" name="asset" required disabled={pending} /><small>Up to {uploadLimitLabel} per file</small></label>
+    {props.kind === 'upload' ? <label>File
+      <input type="file" name="asset" required disabled={pending} onChange={event => {
+        setSelectedSize(event.target.files?.[0]?.size ?? 0)
+        setError('')
+      }} />
+      <small aria-live="polite">{selectedSize > 0 && storageSize(selectedSize) + ' selected · '}
+        Up to {uploadLimitLabel} per file{props.storage && ' · ' + quotaSummary(props.storage).message}</small>
+    </label>
       : <label>{isProject ? 'Project name' : props.kind === 'move' ? 'Name' : 'Folder name'}
           <input name="name" required maxLength={120} defaultValue={props.kind === 'edit' ? props.project.name
             : props.kind === 'move' ? filename(props.path) : ''} />
@@ -167,7 +178,7 @@ export function HubDialog({ label, icon, primary, children }: { label: string; i
   </>
 }
 
-export function FolderActions({ project, folder }: { project: Omit<HubProjectDetail, "assets">; folder: string }) {
+export function FolderActions({ project, folder, storage }: { storage?: Storage; project: Omit<HubProjectDetail, "assets">; folder: string }) {
   const destinations = project.folders.filter(entry => entry.writable)
   if (!destinations.length) return null
   const target = destinations.find(item => item.path === folder) ?? destinations.find(item => item.path === 'assets/raw') ?? destinations[0]
@@ -176,7 +187,7 @@ export function FolderActions({ project, folder }: { project: Omit<HubProjectDet
       <HubForm kind="folder" project={project} folder={target.path} folders={project.folders} />
     </HubDialog>
     <HubDialog label="Add content" icon={<Plus size={18} />} primary>
-      <HubForm kind="upload" project={project} folder={target.path} folders={project.folders} />
+      <HubForm kind="upload" storage={storage} project={project} folder={target.path} folders={project.folders} />
     </HubDialog>
   </>
 }

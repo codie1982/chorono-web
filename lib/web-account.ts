@@ -19,15 +19,16 @@ export async function accountRequest(path: string, rawCookies: string | null, me
   if (!secret) throw new Error('Chorono Web account proxy is unavailable')
   const base = process.env.CHORONO_SERVER_URL
     || (process.env.NODE_ENV === 'development' ? 'http://localhost:6001' : 'https://api.chorono.com')
+  const clientIp = ip || (process.env.VERCEL ? headers().get('x-vercel-forwarded-for')?.split(',')[0]?.trim() : null)
   const asset = method === 'GET' && /^hub\/projects\/[^/]+\/assets\//.test(path)
   return fetch(new URL('/api/v1/web-account/' + path, base), {
-    method, body, redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(12_000),
+    method, body, redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(path === 'editor-download' ? 2500 : 12_000),
     headers: {
       'x-chorono-web-proxy': secret,
       Cookie: sessionCookieHeader(rawCookies),
       ...(asset && { 'Accept-Encoding': 'identity' }),
       ...(body !== undefined && { 'Content-Type': contentType }),
-      ...(ip && { 'x-chorono-client-ip': ip }),
+      ...(clientIp && { 'x-chorono-client-ip': clientIp }),
     },
   })
 }

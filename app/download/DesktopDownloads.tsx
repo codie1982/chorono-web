@@ -6,6 +6,10 @@ import { trackEditorDownload } from '@/lib/analytics'
 import { desktopPackages, type DesktopDownload } from '@/lib/desktop-downloads'
 import styles from './download.module.css'
 
+function downloadLink(file: DesktopDownload, placement: Parameters<typeof trackEditorDownload>[1]) {
+  return '/download/package?' + new URLSearchParams({ id: file.id, version: file.version, placement })
+}
+
 /** Start one explicit Windows download on arrival and keep the page available
  * for a manual retry when the browser blocks automatic downloads. */
 export function DesktopDownloads({ packages, startWindows }: {
@@ -38,12 +42,12 @@ export function DesktopDownloads({ packages, startWindows }: {
   }, [autoDownload])
 
   return <>
-    {autoDownload && <iframe className={styles.downloadFrame} title="Chorono Windows installer download" aria-hidden="true" src={autoDownload.url} />}
+    {autoDownload && <iframe className={styles.downloadFrame} title="Chorono Windows installer download" aria-hidden="true" src={downloadLink(autoDownload, 'install_cta')} />}
     {autoDownload && <div className={styles.downloadStatus}>
       <p role="status">{showRetry
         ? 'If the Windows download didn’t start, use the link to try again.'
         : 'Starting your Windows download…'}</p>
-      {showRetry && <a href={autoDownload.url} onClick={() => trackEditorDownload(autoDownload, 'retry_link')}>Download for Windows</a>}
+      {showRetry && <a href={downloadLink(autoDownload, 'retry_link')} onClick={() => trackEditorDownload(autoDownload, 'retry_link')}>Download for Windows</a>}
     </div>}
     <ul className={styles.packages} role="list">
       {desktopPackages.map((platform, index) => {
@@ -57,7 +61,7 @@ export function DesktopDownloads({ packages, startWindows }: {
         </>
         return <li key={platform.id}>
           {file
-            ? <a className={styles.package} data-primary={index === 0 || undefined} href={file.url}
+            ? <a className={styles.package} data-primary={index === 0 || undefined} href={downloadLink(file, 'package_list')}
                 onClick={() => trackEditorDownload(file, 'package_list')}>
                 {details}
                 <span className={styles.packageAction}><Download size={19} aria-hidden="true" /><span>Download</span></span>

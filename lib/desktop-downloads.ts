@@ -16,7 +16,11 @@ export type DesktopDownload = {
   releaseNotesPath?: string
 }
 
-function packageUrl(platform: Platform, version: string) {
+export function isDesktopVersion(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= 80 && /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(value)
+}
+
+export function packageUrl(platform: Platform, version: string) {
   return `${cdn}/${version}/Chorono-Editor-${version}-${platform.suffix}`
 }
 
@@ -35,7 +39,7 @@ export function readDesktopDownloads(body: unknown): DesktopDownload[] {
   return desktopPackages.flatMap(platform => {
     const release = entries.find(entry => entry?.target === platform.target)
     const version = release?.version
-    if (typeof version !== 'string' || !/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(version)) return []
+    if (!isDesktopVersion(version)) return []
     const url = packageUrl(platform, version)
     if (release.url !== url) return []
     const path = release.releaseNotesPath

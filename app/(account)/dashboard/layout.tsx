@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
-import { HubHeader } from '@/components/hub/hub-nav'
+import { HubHeader, HubShell } from '@/components/hub/hub-nav'
 import { readWebAccount } from '@/lib/web-account'
 import './hub.css'
 
@@ -15,8 +15,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <p role="status">Account services are temporarily unavailable.</p>
     <a href="/dashboard">Try again</a>
   </section>
-  return <div className="hub">
+  return <HubShell>
     <HubHeader {...account.profile} />
     {children}
-  </div>
+  </HubShell>
 }

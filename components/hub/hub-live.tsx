@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { RefreshCw, CloudOff, Cloud } from 'lucide-react'
+import { RefreshCw, CloudOff, Cloud, FolderPlus } from 'lucide-react'
 import { snapshot } from '@/lib/hub-view'
 
 export function HubLive({ resource, version, newestId, usageVersion }: { resource: string; version: string; newestId?: string; usageVersion?: string }) {
@@ -64,8 +64,10 @@ export function HubLive({ resource, version, newestId, usageVersion }: { resourc
   }, [resource, router, version, newestId, usageVersion])
 
   return <div className="hub-live">
-    {newProject && <Link href="/dashboard" onClick={() => setNewProject(false)}>New project · View all</Link>}
-    <button type="button" title="Refresh from Hub" onClick={() => start(() => router.refresh())} disabled={pending}>
+    {newProject && <Link href="/dashboard" title="New project · View all" aria-label="New project · View all" onClick={() => setNewProject(false)}>
+      <FolderPlus size={17} aria-hidden /><span>New project · View all</span>
+    </Link>}
+    <button type="button" aria-label="Refresh from Hub" title="Refresh from Hub" onClick={() => start(() => router.refresh())} disabled={pending}>
       {failed ? <CloudOff size={17} /> : <Cloud size={17} />}
       <span role="status">{failed ? 'Update failed · Retry' : pending ? 'Refreshing…' : 'Auto-refresh on'}</span>
       <RefreshCw size={15} />

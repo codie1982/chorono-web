@@ -6,7 +6,7 @@ import { FavoriteButton, FolderActions, HubDialog, HubForm } from '@/components/
 import { HubLive } from '@/components/hub/hub-live'
 import { FolderIcon, HubNav } from '@/components/hub/hub-nav'
 import { HubError, Preview, ViewTools } from '@/components/hub/hub-parts'
-import { fileSize, filename, modeLabels, parentFolder, projectHref, type HubProjectDetail } from '@/lib/hub'
+import { fileSize, filename, projectDisplay, parentFolder, projectHref, type HubProjectDetail } from '@/lib/hub'
 import { browse, dateLabel, fileKind, folderLabel, linkTo, snapshot, term, type Query } from '@/lib/hub-view'
 import { readHub } from '@/lib/hub-server'
 
@@ -84,7 +84,7 @@ export default async function ProjectPage({ params, searchParams }: {
         <header className="hub-heading">
           <div>
             <h1>{activeFolder ? folderLabel(activeFolder) : project.name}</h1>
-            <p>{project.modes.map(mode => modeLabels[mode]).join(' · ')} · {count} {count === 1 ? 'file' : 'files'}
+            <p>{projectDisplay(project).label} · {count} {count === 1 ? 'file' : 'files'}
               {!active && ' · ' + fileSize(project.byteCount)}</p>
             {!active && project.description && <p>{project.description}</p>}
             {!active && project.scene && <p>{project.scene.width} × {project.scene.height} · {project.scene.frameRate} FPS · {project.scene.durationMs / 1000} s</p>}

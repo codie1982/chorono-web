@@ -6,19 +6,20 @@ import { HubNav } from '@/components/hub/hub-nav'
 import { HubLive } from '@/components/hub/hub-live'
 import { HubError, Pagination, Preview, ViewTools } from '@/components/hub/hub-parts'
 import { SavedExamples } from '@/components/hub/saved-examples'
-import { fileSize, modeLabels, projectHref, type HubLibrary, type HubProjectList, type HubProject } from '@/lib/hub'
+import { fileSize, projectDisplay, projectModes, projectHref, type HubLibrary, type HubProjectList, type HubProject } from '@/lib/hub'
 import { dateLabel, linkTo, pageNumber, snapshot, term, type Query } from '@/lib/hub-view'
 import { readHub } from '@/lib/hub-server'
 
 function ProjectCard({ project }: { project: HubProject }) {
+  const { label, preview } = projectDisplay(project)
   return <article className="hub-card hub-project">
     <Link href={projectHref(project.id)}>
       <div className="hub-cover">
-        <Preview project={project.id} cover={project.coverId} type={project.modes.includes('game') ? 'game' : project.modes[0]} />
+        <Preview project={project.id} cover={project.coverId} type={preview} />
       </div>
       <div className="hub-info">
         <h2>{project.name}</h2>
-        <span>{project.modes.map(mode => modeLabels[mode]).join(' · ')}</span>
+        <span>{label}</span>
         <div className="hub-meta"><span>{project.assetCount} {project.assetCount === 1 ? 'file' : 'files'} · {fileSize(project.byteCount)}</span>
           <time dateTime={project.updatedAt}>{dateLabel(project.updatedAt)}</time>
         </div>
@@ -56,11 +57,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Query 
   const favorites = view === 'favorites'
   const layout = searchParams.layout === 'list' ? 'list' : ''
   const page = home ? 1 : pageNumber(searchParams.page)
-  const mode = !home && ['game', '2d', '3d'].includes(term(searchParams.mode)) ? term(searchParams.mode) : ''
+  const mode = home ? '' : projectModes.find(([key]) => key === term(searchParams.mode))?.[0] ?? ''
   const sort = !home && ['name', 'size'].includes(term(searchParams.sort)) ? term(searchParams.sort) : ''
   const q = home ? '' : term(searchParams.q)
   const params = { page: String(page), q, mode, sort }
   const url = (overrides: Record<string, string>) => linkTo('/dashboard', { view, layout, ...params, ...overrides })
+  if (term(searchParams.mode) === 'game') redirect(url({ page: '' }))
   const resource = linkTo('projects', { ...params, favorite: favorites ? '1' : '0' })
   const result = await readHub<HubProjectList>(resource)
   if (result.status === 'signed-out') redirect('/login')
@@ -82,7 +84,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Query 
       {!firstVisit && (home ? <div className="hub-row"><h2>Recent projects</h2><Link className="hub-text" href="/dashboard">View all <ArrowRight size={16} /></Link></div> :
         <div className="hub-row hub-divider">
           <nav className="hub-tabs" aria-label="Project mode">
-            {[['', 'All'], ['game', 'Game Mode'], ['3d', '3D Modeling'], ['2d', '2D Motion']].map(([key, label]) =>
+            {[['', 'All'], ...projectModes].map(([key, label]) =>
               <Link key={key} href={url({ mode: key, page: '' })} aria-current={key === mode ? 'true' : undefined}>
                 {label}{key === mode && total !== undefined && <small>{total}</small>}
               </Link>)}

@@ -1,6 +1,16 @@
 import { expect, test } from 'vitest'
 import { browse, fileKind, folderIndex, linkTo, snapshot } from './hub-view'
-import { type HubProjectDetail } from './hub'
+import { projectDisplay, projectModes, type HubProjectDetail } from './hub'
+
+test('dashboard modes match the editor order and omit legacy game labels', () => {
+  expect(projectModes).toEqual([['image', 'Image'], ['2d', '2D Motion'], ['3d', '3D Modeling']])
+  expect(projectDisplay({ modes: ['3d', 'game', '2d'], hasImage: true }))
+    .toEqual({ label: 'Image · 2D Motion · 3D Modeling', preview: 'image' })
+  expect(projectDisplay({ modes: ['game'] }).label).toBe('Project')
+  expect(projectDisplay({ modes: ['texture', 'image'] }).label).toBe('Image')
+  expect(fileKind('assets/raw/Layered.choronoimage.json').type).toBe('Image')
+  expect(fileKind('assets/raw/Photo.choronoimage').type).toBe('Image')
+})
 
 const folders = ['assets', 'assets/3d', 'assets/3d/models', 'assets/3d/models/Araçlar', 'assets/raw', 'assets/raw/2d']
   .map((path, index) => ({ path, system: index !== 3 && index !== 5, writable: index > 0 }))

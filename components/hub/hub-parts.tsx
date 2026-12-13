@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowDownWideNarrow, Box, File, FileImage, Film, Gamepad2, Grid, Layers, List, Music, Palette, Type, Video } from 'lucide-react'
+import { ArrowDownWideNarrow, Box, File, FileImage, Film, Grid, Layers, List, Music, Palette, Type, Video } from 'lucide-react'
 import { assetHref, assetLimit, type HubAsset } from '@/lib/hub'
 import { fileKind } from '@/lib/hub-view'
 import { HubNav } from './hub-nav'
@@ -42,6 +42,6 @@ export function Preview({ project, file, cover, type }: { project: string; file?
   if (image) return <img src={assetHref(project, image, true)} loading="lazy" alt="" />
   const kind = file ? fileKind(file.path).type : type ?? ''
   const Icon = ({ '3D model': Box, Image: FileImage, Audio: Music, Video, Material: Palette, Animation: Film,
-    Font: Type, '3d': Box, '2d': Layers, game: Gamepad2 } as Record<string, typeof File>)[kind] ?? File
+    Font: Type, '3d': Box, '2d': Layers, image: FileImage } as Record<string, typeof File>)[kind] ?? File
   return <div className="hub-placeholder" data-kind={kind}><Icon size={48} strokeWidth={1.25} /></div>
 }

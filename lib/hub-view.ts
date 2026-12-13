@@ -26,7 +26,7 @@ export function snapshot(data: HubProjectList | HubProjectDetail | HubLibrary) {
 export function fileKind(path: string) {
   const suffix = filename(path).split('.').slice(1).pop()?.toLowerCase() ?? ''
   const category = [
-    ['Image', 'png jpg jpeg gif webp svg avif bmp tiff heic'],
+    ['Image', 'png jpg jpeg gif webp svg avif bmp tif tiff heic choronoimage'],
     ['3D model', 'glb gltf fbx obj stl usd usdz blend dae'],
     ['Audio', 'mp3 wav aac flac m4a ogg'],
     ['Video', 'mp4 mov webm avi mkv'],
@@ -34,7 +34,8 @@ export function fileKind(path: string) {
     ['Material', 'mat mtl hdr exr'],
     ['Animation', 'chorono lottie'],
   ].find(([, types]) => types.split(' ').includes(suffix))
-  return { type: path.endsWith('.chorono.json') ? 'Animation' : category?.[0] ?? 'File', extension: suffix.toUpperCase() }
+  const type = /\.choronoimage\.json$/i.test(path) ? 'Image' : path.endsWith('.chorono.json') ? 'Animation' : category?.[0] ?? 'File'
+  return { type, extension: suffix.toUpperCase() }
 }
 
 export function folderIndex(folders: HubFolder[], assets: HubAsset[] = []) {

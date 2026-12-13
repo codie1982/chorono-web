@@ -4,9 +4,16 @@ export const assetPartSize = 2 * 1024 ** 2
 export const uploadLimit = 64 * 1024 ** 2
 export const uploadLimitLabel = (uploadLimit / 1024 ** 2) + ' MiB'
 
-export type Mode = '2d' | '3d' | 'game'
+export const projectModes = [
+  ['image', 'Image'], ['2d', '2D Motion'], ['3d', '3D Modeling'],
+] as const
+export type Mode = typeof projectModes[number][0] | 'texture' | 'game'
 
-export const modeLabels: Record<Mode, string> = { '2d': '2D Motion', '3d': '3D Modeling', game: 'Game Mode' }
+export function projectDisplay({ modes, hasImage }: Pick<HubProject, 'modes' | 'hasImage'>) {
+  const visible = projectModes.filter(([key]) => modes.includes(key) ||
+    (key === 'image' && (hasImage || modes.includes('texture'))))
+  return { label: visible.map(([, label]) => label).join(' · ') || 'Project', preview: visible[0]?.[0] }
+}
 
 const folderLabels: Record<string, string> = {
   '2d': '2D Mode', '3d': '3D Mode', ai: 'AI', ui: 'UI', 'game-objects': 'GameObjects', 'game-flow': 'GameFlow',
@@ -32,6 +39,7 @@ export function fileSize(bytes: number) {
 }
 
 export type HubProject = {
+  hasImage?: boolean
   coverId?: string
   scene?: { width: number; height: number; frameRate: number; durationMs: number }
   id: string

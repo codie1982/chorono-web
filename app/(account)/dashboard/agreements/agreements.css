@@ -1,0 +1,6 @@
+.hub-agreement { max-width: 800px; padding: 20px 0; border-top: 1px solid var(--line); }
+.hub-agreement summary { display: flex; gap: 12px; min-height: 44px; flex-wrap: wrap; justify-content: space-between; align-items: center; color: var(--accent); }
+.hub-agreement summary strong { font-size: 18px; color: var(--ink); }
+.hub .hub-agreement p { margin-block: 10px; color: var(--mute); }
+.hub-agreement article { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.7; margin-bottom: 20px; }
+.hub-agreement .hub-actions { margin-block: 14px; }

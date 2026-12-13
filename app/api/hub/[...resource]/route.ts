@@ -8,8 +8,8 @@ type Context = { params: { resource: string[] } }
 const uuid = '[a-f0-9-]{36}'
 const libraryResource = /^library\/([a-z0-9-]{1,100})\/([a-z0-9-]{1,100})$/
 const rules = {
-  GET: new RegExp('^(?:library|projects(?:/' + uuid + '(?:/assets/' + uuid + ')?)?)$', 'i'),
-  POST: new RegExp('^projects/' + uuid + '/(?:folders|assets)$', 'i'),
+  GET: new RegExp('^(?:agreements|dashboard|library|projects(?:/' + uuid + '(?:/assets/' + uuid + ')?)?)$', 'i'),
+  POST: new RegExp('^(?:agreements|projects/' + uuid + '/(?:folders|assets))$', 'i'),
   PUT: libraryResource,
   PATCH: new RegExp('^projects/' + uuid + '(?:/items)?$', 'i'),
 }
@@ -91,7 +91,7 @@ async function proxy(request: Request, { params }: Context) {
       const length = upstream.headers.get('Content-Length')
       if (length && !upstream.headers.has('Content-Encoding')) responseHeaders.set('Content-Length', length)
     }
-    return new Response(upstream.body, { status: upstream.status, headers: responseHeaders })
+    return new Response(upstream.status === 204 ? null : upstream.body, { status: upstream.status, headers: responseHeaders })
   } catch {
     return error(503, 'Chorono Hub is temporarily unavailable.')
   }

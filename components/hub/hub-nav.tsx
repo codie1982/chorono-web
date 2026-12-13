@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpRight, Bookmark, Box, Boxes, ChevronRight, Clapperboard, Download, Folder, FolderOpen, Gamepad2, History, Home, Layers, Library, LogOut, Menu, Search, Settings, Star, X } from 'lucide-react'
+import { ArrowUpRight, Bookmark, Box, Boxes, ChevronRight, Clapperboard, Download, FileText, Folder, FolderOpen, Gamepad2, History, Home, Layers, Library, LogOut, Menu, Search, Settings, Star, X } from 'lucide-react'
 import { projectHref, type HubFolder, type HubProject } from '@/lib/hub'
 import { folderIndex, folderLabel } from '@/lib/hub-view'
 
@@ -37,7 +37,7 @@ export function HubHeader({ email, displayName }: { email: string; displayName: 
       <button className="hub-mobile" aria-label="Open navigation" onClick={() => document.querySelector<HTMLDialogElement>('#hub-mobile-nav')?.showModal()}><Menu /></button>
       <Link href="/dashboard" className="hub-brand" aria-label="Chorono Hub"><span className="auth-mark" />chorono <span>Hub</span></Link>
     </div>
-    <form className="hub-search" action={path} role="search">
+    <form className="hub-search" action={path.endsWith('/agreements') ? '/dashboard' : path} role="search">
       {['view', 'layout', 'mode', 'sort'].map(key => query.get(key) && query.get(key) !== 'home' ?
         <input key={key} type="hidden" name={key} value={query.get(key)!} /> : null)}
       <button aria-label="Search" type="submit"><Search size={18} /></button>
@@ -105,7 +105,7 @@ function ProjectBranch({ project, active }: { project: TreeProject; active: stri
 export function HubNav({ projects = [], active = '', children }: { projects?: TreeProject[]; active?: string; children?: ReactNode }) {
   const path = usePathname()
   const query = useSearchParams()
-  const current = path === '/dashboard/library' ? 'library' : query.get('view') || 'projects'
+  const current = path === '/dashboard/agreements' ? 'agreements' : path === '/dashboard/library' ? 'library' : query.get('view') || 'projects'
   const drawer = useRef<HTMLDialogElement>(null)
   const [mobile, setMobile] = useState(false)
   useEffect(() => {
@@ -122,6 +122,7 @@ export function HubNav({ projects = [], active = '', children }: { projects?: Tr
       <Link href="/dashboard" aria-current={current === 'projects' ? 'page' : undefined}><Library />My projects</Link>
       <Link href="/dashboard?view=favorites" aria-current={current === 'favorites' ? 'page' : undefined}><Star />Favorites</Link>
       <Link href="/dashboard/library" aria-current={current === 'library' ? 'page' : undefined}><Bookmark />Saved examples</Link>
+      <Link href="/dashboard/agreements" aria-current={current === 'agreements' ? 'page' : undefined}><FileText />Agreements</Link>
     </nav>
     {projects.length > 0 && <section className="hub-tree" aria-label="Project tree">
       <h2>Project tree</h2>

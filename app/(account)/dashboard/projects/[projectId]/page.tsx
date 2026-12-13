@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { ChevronRight, Cloud, FolderOpen, Pencil, X } from 'lucide-react'
 import { HubAssetDownload, MediaPreview } from '@/components/hub/HubAssetDownload'
 import { FavoriteButton, FolderActions, HubDialog, HubForm } from '@/components/hub/hub-mutations'
+import { storageSize, type HubUsage } from '@/components/hub/hub-usage'
 import { HubLive } from '@/components/hub/hub-live'
 import { FolderIcon, HubNav } from '@/components/hub/hub-nav'
 import { HubError, Preview, ViewTools } from '@/components/hub/hub-parts'
@@ -16,7 +17,9 @@ export default async function ProjectPage({ params, searchParams }: {
   const id = params.projectId
   if (!/^[a-f0-9-]{36}$/i.test(id)) notFound()
   const resource = 'projects/' + id
-  const state = await readHub<HubProjectDetail>(resource)
+  const [state, account] = await Promise.all([
+    readHub<HubProjectDetail>(resource), readHub<Pick<HubUsage, 'storage'>>('dashboard?summary=1'),
+  ])
   if (state.status === 'signed-out') redirect('/login')
   if (state.status !== 'ready') return <HubError missing={state.status === 'missing'} href={state.status === 'missing' ? '/dashboard' : projectHref(id)} />
 
@@ -40,15 +43,17 @@ export default async function ProjectPage({ params, searchParams }: {
     <HubForm kind="move" project={summary} folders={tree} path={path} />
   </HubDialog>
   const count = active ? (counts.get(active) ?? 0) : project.assetCount
-  const size = project.storageLimit
+  const storage = account.status === 'ready' ? account.data.storage : undefined
   return <>
     <HubNav projects={[{ id, name: project.name, revision: project.revision, folders: tree }]} active={active}>
       <HubLive resource={resource} version={snapshot(project)} />
-      {size && <div className="hub-space">
-        <span><Cloud size={16} />Project storage</span>
-        <progress max={size} value={project.byteCount} aria-label="Project storage" />
-        <span>{fileSize(project.byteCount)} / {fileSize(size)}</span>
-      </div>}
+      <div className="hub-space">
+        <span><Cloud size={16} />This project · {storageSize(project.byteCount)}</span>
+        {storage && <>
+          <progress max={Math.max(1, storage.limitBytes)} value={Math.min(storage.limitBytes, storage.usedBytes + storage.reservedBytes)} aria-label="Account storage" />
+          <span>{storageSize(storage.availableBytes)} of {storageSize(storage.limitBytes)} available</span>
+        </>}
+      </div>
     </HubNav>
     <section className="hub-content">
       <nav className="hub-crumbs" aria-label="Folder path">

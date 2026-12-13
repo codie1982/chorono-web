@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { ArrowRight, Clapperboard, FolderOpen, Laptop, Plus, Star } from 'lucide-react'
 import { FavoriteButton, HubDialog } from '@/components/hub/hub-mutations'
 import { HubNav } from '@/components/hub/hub-nav'
+import { UsagePanel, type HubUsage } from '@/components/hub/hub-usage'
 import { HubLive } from '@/components/hub/hub-live'
 import { HubError, Pagination, Preview, ViewTools } from '@/components/hub/hub-parts'
 import { SavedExamples } from '@/components/hub/saved-examples'
@@ -64,14 +65,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Query 
   const url = (overrides: Record<string, string>) => linkTo('/dashboard', { view, layout, ...params, ...overrides })
   if (term(searchParams.mode) === 'game') redirect(url({ page: '' }))
   const resource = linkTo('projects', { ...params, favorite: favorites ? '1' : '0' })
-  const result = await readHub<HubProjectList>(resource)
+  const [result, usage] = await Promise.all([
+    readHub<HubProjectList>(resource), readHub<HubUsage>('dashboard'),
+  ])
   if (result.status === 'signed-out') redirect('/login')
   if (result.status !== 'ready') return <HubError href={url({})} />
   const { items, total, newestId, more } = result.data
   const firstVisit = !items.length && !q && !mode && !favorites && page === 1
   return <>
     <HubNav projects={items.map(({ id, name, revision }) => ({ id, name, revision }))}>
-      <HubLive resource={resource} version={snapshot(result.data)} newestId={newestId} />
+      <HubLive resource={resource} version={snapshot(result.data)} newestId={newestId} usageVersion={usage.status === 'ready' ? usage.data.version : undefined} />
     </HubNav>
     <section className="hub-content">
       <header className="hub-heading">
@@ -80,6 +83,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Query 
         </div>
         {!firstVisit && <HubDialog label="Add project" primary icon={<Plus size={18} />}><StartProject /></HubDialog>}
       </header>
+      {usage.status === 'ready' ? <UsagePanel data={usage.data} /> :
+        <p className="hub-query" role="status">Account usage unavailable. <a href={url({})}>Try again</a></p>}
       {q && <p className="hub-query">Results for “{q}” <Link href={url({ q: '', page: '' })}>Clear search</Link></p>}
       {!firstVisit && (home ? <div className="hub-row"><h2>Recent projects</h2><Link className="hub-text" href="/dashboard">View all <ArrowRight size={16} /></Link></div> :
         <div className="hub-row hub-divider">

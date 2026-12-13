@@ -50,7 +50,7 @@ export async function readWebAccount(rawCookies = headers().get('cookie')): Prom
 }
 
 // A confirmation opened in one tab cannot be used after switching accounts in another.
-function sessionBinding(raw: string | null, purpose: 'lifecycle' | 'hub-delete') {
+function sessionBinding(raw: string | null, purpose: 'lifecycle' | 'hub-delete' | 'activity') {
   const secret = process.env.CHORONO_WEB_PROXY_SECRET
   const session = sessionCookieHeader(raw).split('; ').filter(value => sessionNames.has(value.split('=', 1)[0]))
   if (!secret || !session.length) return null
@@ -58,6 +58,7 @@ function sessionBinding(raw: string | null, purpose: 'lifecycle' | 'hub-delete')
 }
 
 export const lifecycleBinding = (raw: string | null) => sessionBinding(raw, 'lifecycle')
+export const activityBinding = (raw: string | null) => sessionBinding(raw, 'activity')
 export const hubDeleteBinding = (raw: string | null) => sessionBinding(raw, 'hub-delete')
 
 export async function readLifecycle() {

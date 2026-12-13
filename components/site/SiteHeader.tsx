@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Menu, ChevronDown, ArrowUpRight } from 'lucide-react'
 import { trackInstallClick } from '@/lib/analytics'
 import { DOWNLOAD_PATH, WINDOWS_INSTALL_PATH } from '@/lib/site'
+import { observeActivity, type ActivityGate } from '@/lib/web-activity'
 import { GitHubStarButton } from './GitHubStarButton'
 
 const homeLinks = [
@@ -28,11 +29,18 @@ export function SiteHeader() {
   const menu = useRef<HTMLDetailsElement>(null)
   useEffect(() => { if (menu.current) menu.current.open = false }, [pathname])
   const [signedIn, setSignedIn] = useState(false)
+  const activity = useRef<ActivityGate>({ session: '', nextAt: 0 })
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/auth/session', { signal: controller.signal })
+    fetch('/auth/session', { signal: controller.signal, cache: 'no-store' })
       .then(response => response.json())
-      .then(result => setSignedIn(result.signedIn === true))
+      .then(result => {
+        if (controller.signal.aborted) return
+        setSignedIn(result.signedIn === true)
+        if (result.signedIn && typeof result.activity === 'string' && result.activity) {
+          observeActivity(result.activity, activity.current, controller.signal)
+        }
+      })
       .catch(() => {})
     return () => controller.abort()
   }, [pathname])

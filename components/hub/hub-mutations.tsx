@@ -1,12 +1,14 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
-import { Plus, Star, Upload } from 'lucide-react'
-import { assetLimit, filename, folderName, parentFolder, projectHref, type HubFolder, type HubProject } from '@/lib/hub'
+import { useId, useRef, useState, type ReactNode, type FormEvent } from 'react'
+import { FolderPlus, Star, Plus, X } from 'lucide-react'
+import { uploadLimitLabel, filename, parentFolder, projectHref, type HubFolder, type HubProject, type HubProjectDetail } from '@/lib/hub'
+import { folderIndex } from '@/lib/hub-view'
+import { uploadHubFile } from '@/lib/hub-upload'
 
 type Settings = { kind: 'edit'; project: HubProject }
-  | { kind: 'folder' | 'upload'; project: HubProject; folder: string }
+  | { kind: 'folder' | 'upload'; project: HubProject; folder: string; folders: HubFolder[] }
   | { kind: 'move'; project: HubProject; path: string; folders: HubFolder[] }
 
 export function HubForm(props: Settings) {
@@ -14,6 +16,7 @@ export function HubForm(props: Settings) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [progress, setProgress] = useState(0)
   const { kind } = props
   const isProject = kind === 'edit'
   const text = kind === 'edit' ? 'Save project' : kind === 'folder'
@@ -29,20 +32,19 @@ export function HubForm(props: Settings) {
     const { revision } = project
     let href = '/api/hub/projects/' + project.id
     let method = 'POST'
-    let contentType = 'application/json'
-    let body: BodyInit
+    const destination = String(fields.get('destination') ?? '')
+    let body: File | string
     setNotice('')
     setError('')
     if (props.kind === 'upload') {
       const file = fields.get('asset')
       if (!(file instanceof File) || !file.size) return setError('Choose a file with content.')
-      if (file.size > assetLimit) return setError('Choose a file 4 MB or smaller.')
-      href += '/assets?' + new URLSearchParams({ folder: props.folder, name: file.name, revision: String(revision) })
-      contentType = 'application/octet-stream'
+      setProgress(0)
+      href += '/assets?' + new URLSearchParams({ folder: destination, name: file.name, revision: String(revision) })
       body = file
     } else if (props.kind === 'folder') {
       href += '/folders'
-      body = JSON.stringify({ revision, name, parent: props.folder })
+      body = JSON.stringify({ revision, name, parent: destination })
     } else if (props.kind === 'move') {
       href += '/items'
       method = 'PATCH'
@@ -54,7 +56,9 @@ export function HubForm(props: Settings) {
 
     setPending(true)
     try {
-      const response = await fetch(href, { method, headers: { 'Content-Type': contentType }, body })
+      const response = typeof body === 'string'
+        ? await fetch(href, { method, headers: { 'Content-Type': 'application/json' }, body })
+        : await uploadHubFile(href, body, setProgress)
       if (response.status === 401) {
         router.replace('/login')
         return
@@ -66,24 +70,38 @@ export function HubForm(props: Settings) {
         return
       }
       setNotice(props.kind === 'upload' ? 'File uploaded.' : props.kind === 'folder' ? 'Folder created.' : 'Changes saved.')
-      if (props.kind === 'folder' || props.kind === 'upload') form.reset()
+      if (props.kind === 'folder' || props.kind === 'upload') {
+        form.reset()
+        const path = props.kind === 'folder' ? destination + '/' + name.trim().normalize('NFC') : destination
+        href = projectHref(project.id, path)
+      }
+      form.closest('dialog')?.close()
       if (props.kind === 'move') {
         const path = String(fields.get('parent')) + '/' + name.trim().normalize('NFC')
         const asset = result?.data?.assets?.find((item: { id: string; path: string }) => item.path === path)
         const destination = asset ? projectHref(props.project.id, parentFolder(path), asset.id) : projectHref(props.project.id, path)
         router.replace(destination)
-        if (window.location.pathname + window.location.search !== destination) return
       }
+      if (props.kind === 'folder' || props.kind === 'upload') router.push(href)
       router.refresh()
-    } catch {
-      setError('Chorono Hub could not be reached. Try again.')
+    } catch (failure) {
+      setError(failure instanceof Error && !(failure instanceof TypeError) ? failure.message : 'Chorono Hub could not be reached. Try again.')
     } finally {
       setPending(false)
     }
   }
 
+  const folders = props.kind === 'edit' ? [] : props.folders
+  const { displayPath } = folderIndex(folders)
+  const destinations = folders.filter(folder => folder.writable && (props.kind !== 'move' ||
+    (folder.path !== props.path && !folder.path.startsWith(props.path + '/'))))
   return <form className="hub-form" onSubmit={submit}>
-    {props.kind === 'upload' ? <label>File<input type="file" name="asset" required /><small>Up to 4 MB per file</small></label>
+    {(props.kind === 'folder' || props.kind === 'upload') && <label>Destination folder
+      <select name="destination" required defaultValue={props.folder}>
+        {destinations.map(folder => <option key={folder.path} value={folder.path}>{displayPath(folder.path)}</option>)}
+      </select>
+    </label>}
+    {props.kind === 'upload' ? <label>File<input type="file" name="asset" required disabled={pending} /><small>Up to {uploadLimitLabel} per file</small></label>
       : <label>{isProject ? 'Project name' : props.kind === 'move' ? 'Name' : 'Folder name'}
           <input name="name" required maxLength={120} defaultValue={props.kind === 'edit' ? props.project.name
             : props.kind === 'move' ? filename(props.path) : ''} />
@@ -93,11 +111,13 @@ export function HubForm(props: Settings) {
     </label>}
     {props.kind === 'move' && <label>Destination folder
       <select name="parent" defaultValue={parentFolder(props.path)} required>
-        {props.folders.filter(folder => folder.writable && folder.path !== props.path && !folder.path.startsWith(props.path + '/'))
-          .map(folder => <option value={folder.path} key={folder.path}>{folder.path.split('/').map(folderName).join(' / ')}</option>)}
+        {destinations
+          .map(folder => <option value={folder.path} key={folder.path}>{displayPath(folder.path)}</option>)}
       </select>
     </label>}
-    <button className="hub-button hub-primary" type="submit" disabled={pending}>{pending ? 'Saving…' : text}</button>
+    <button className="hub-button hub-primary" type="submit" disabled={pending}>
+      {pending ? kind === 'upload' ? 'Uploading ' + progress + '%' : 'Saving…' : text}
+    </button>
     {error && <p className="hub-error" role="alert">{error}</p>}
     {notice && <p className="hub-muted" role="status">{notice}</p>}
   </form>
@@ -132,13 +152,28 @@ export function FavoriteButton({ project }: { project: HubProject }) {
   </div>
 }
 
-export function FolderActions({ project, folder }: { project: HubProject; folder: string }) {
-  return <div className="hub-actions hub-disclosures">
-    <details><summary className="hub-button"><Plus size={16} />New folder</summary>
-      <div className="hub-popover"><HubForm kind="folder" project={project} folder={folder} /></div>
-    </details>
-    <details><summary className="hub-button hub-primary"><Upload size={16} />Upload file</summary>
-      <div className="hub-popover"><HubForm kind="upload" project={project} folder={folder} /></div>
-    </details>
-  </div>
+export function HubDialog({ label, icon, primary, children }: { label: string; icon: ReactNode; primary?: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const title = useId()
+  return <>
+    <button className={'hub-button' + (primary ? ' hub-primary' : '')} aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>{icon}{label}</button>
+    <dialog ref={ref} className="hub-modal" aria-labelledby={title}>
+      <header><h2 id={title}>{label}</h2><button aria-label="Close" onClick={() => ref.current?.close()}><X size={19} /></button></header>
+      {children}
+    </dialog>
+  </>
+}
+
+export function FolderActions({ project, folder }: { project: Omit<HubProjectDetail, "assets">; folder: string }) {
+  const destinations = project.folders.filter(entry => entry.writable)
+  if (!destinations.length) return null
+  const target = destinations.find(item => item.path === folder) ?? destinations.find(item => item.path === 'assets/raw') ?? destinations[0]
+  return <>
+    <HubDialog label="New folder" icon={<FolderPlus size={17} />}>
+      <HubForm kind="folder" project={project} folder={target.path} folders={project.folders} />
+    </HubDialog>
+    <HubDialog label="Add content" icon={<Plus size={18} />} primary>
+      <HubForm kind="upload" project={project} folder={target.path} folders={project.folders} />
+    </HubDialog>
+  </>
 }

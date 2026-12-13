@@ -8,7 +8,7 @@ type Context = { params: { resource: string[] } }
 const uuid = '[a-f0-9-]{36}'
 const libraryResource = /^library\/([a-z0-9-]{1,100})\/([a-z0-9-]{1,100})$/
 const rules = {
-  GET: new RegExp('^projects/' + uuid + '/assets/' + uuid + '$', 'i'),
+  GET: new RegExp('^(?:library|projects(?:/' + uuid + '(?:/assets/' + uuid + ')?)?)$', 'i'),
   POST: new RegExp('^projects/' + uuid + '/(?:folders|assets)$', 'i'),
   PUT: libraryResource,
   PATCH: new RegExp('^projects/' + uuid + '(?:/items)?$', 'i'),
@@ -49,7 +49,7 @@ async function proxy(request: Request, { params }: Context) {
         size += value.byteLength
         if (size > limit) {
           await reader.cancel()
-          return error(413, raw ? 'Files must be 4 MB or smaller.' : 'The request is too large.')
+          return error(413, raw ? 'The upload part is too large.' : 'The request is too large.')
         }
         parts.push(value)
       }
@@ -80,6 +80,16 @@ async function proxy(request: Request, { params }: Context) {
     for (const key of ['Content-Type', 'Content-Disposition', 'Content-Security-Policy']) {
       const value = upstream.headers.get(key)
       if (value) responseHeaders.set(key, value)
+    }
+    if (method === 'GET' && upstream.ok) {
+      responseHeaders.set('Cache-Control', 'private, no-store, no-transform')
+      if (url.searchParams.has('part')) {
+        const bytes = await upstream.arrayBuffer()
+        responseHeaders.set('Content-Length', String(bytes.byteLength))
+        return new Response(bytes, { status: upstream.status, headers: responseHeaders })
+      }
+      const length = upstream.headers.get('Content-Length')
+      if (length && !upstream.headers.has('Content-Encoding')) responseHeaders.set('Content-Length', length)
     }
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders })
   } catch {

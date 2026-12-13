@@ -6,9 +6,10 @@ import { AuthForm } from '@/app/(account)/auth-form'
 
 export type LibraryExampleSelection = { collection: string; slug: string; variant?: string }
 
-export function AddExampleToLibrary({ example, className = 'al-button' }: {
+export function AddExampleToLibrary({ example, className = 'al-button', label = 'Add to my library' }: {
   example: LibraryExampleSelection
   className?: string
+  label?: string
 }) {
   const [mode, setMode] = useState<'closed' | 'login' | 'save'>('closed')
   const [error, setError] = useState('')
@@ -39,11 +40,13 @@ export function AddExampleToLibrary({ example, className = 'al-button' }: {
         setMode('login')
         return
       }
-      if (!response.ok) {
-        const result = await response.json().catch(() => null)
-        throw new Error(result?.message || 'Chorono could not save this example.')
+      const result = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(result?.message || 'Chorono could not copy this project.')
+      const id = result?.data?.projectId
+      if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/i.test(id)) {
+        throw new Error('The project copy is temporarily unavailable.')
       }
-      window.location.assign('/dashboard/library')
+      window.location.assign('/dashboard/projects/' + id)
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Chorono could not save this example.')
     } finally {
@@ -54,7 +57,7 @@ export function AddExampleToLibrary({ example, className = 'al-button' }: {
 
   return <>
     <button ref={trigger} type="button" className={className} aria-haspopup="dialog" disabled={saving} onClick={() => void save()}>
-      <BookmarkPlus size={17} aria-hidden="true" /> {saving ? 'Saving…' : 'Add to my library'}
+      <BookmarkPlus size={17} aria-hidden="true" /> {saving ? 'Copying…' : label}
     </button>
     {mode === 'closed' && error && <p className="al-library-save-error" role="alert">{error}</p>}
     <dialog ref={dialog} className="auth-dialog" aria-labelledby={title}
@@ -67,7 +70,7 @@ export function AddExampleToLibrary({ example, className = 'al-button' }: {
         </button>
       </header>
       {mode === 'login' && <>
-        <p>Sign in to add this animation to your Chorono library.</p>
+        <p>Sign in to make an editable copy in your Chorono library.</p>
         {error && <p className="auth-error" role="alert">{error}</p>}
         <AuthForm mode="login" onSignedIn={async () => {
           if (!dialog.current?.open) return
@@ -78,7 +81,7 @@ export function AddExampleToLibrary({ example, className = 'al-button' }: {
       {mode === 'save' && (error ? <>
         <p className="auth-error" role="alert">{error}</p>
         <button type="button" className="al-button" disabled={saving} onClick={() => void save()}>Try again</button>
-      </> : <p role="status">Saving to your library…</p>)}
+      </> : <p role="status">Copying to your library…</p>)}
     </dialog>
   </>
 }

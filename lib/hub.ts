@@ -1,4 +1,8 @@
+// Direct requests and previews stay small even when a file uses multipart transfer.
 export const assetLimit = 4 * 1024 ** 2
+export const assetPartSize = 2 * 1024 ** 2
+export const uploadLimit = 64 * 1024 ** 2
+export const uploadLimitLabel = (uploadLimit / 1024 ** 2) + ' MiB'
 
 export type Mode = '2d' | '3d' | 'game'
 
@@ -22,11 +26,14 @@ export function parentFolder(path: string) {
 }
 
 export function fileSize(bytes: number) {
+  if (bytes >= 1024 ** 3) return (bytes / 1024 ** 3).toFixed(1) + ' GiB'
   if (bytes < 1024) return bytes + ' B'
-  return bytes < 1024 ** 2 ? (bytes / 1024).toFixed(1) + ' KB' : (bytes / 1024 ** 2).toFixed(1) + ' MB'
+  return bytes < 1024 ** 2 ? (bytes / 1024).toFixed(1) + ' KiB' : (bytes / 1024 ** 2).toFixed(1) + ' MiB'
 }
 
 export type HubProject = {
+  coverId?: string
+  scene?: { width: number; height: number; frameRate: number; durationMs: number }
   id: string
   revision: number
   name: string
@@ -41,8 +48,10 @@ export type HubProject = {
 
 export type HubFolder = { path: string; system: boolean; writable: boolean }
 export type HubAsset = { id: string; path: string; size: number; imageType: string | null; createdAt: string }
-export type HubProjectDetail = HubProject & { folders: HubFolder[]; assets: HubAsset[] }
-export type HubProjectList = { items: HubProject[]; more: boolean }
+export type HubProjectDetail = HubProject & { folders: HubFolder[]; assets: HubAsset[]; storageLimit?: number }
+export type HubProjectList = { items: HubProject[]; more: boolean; total?: number; newestId?: string }
+export type LibraryEntry = { collection: string; slug: string; variant: string; path?: string; title: string; projectId?: string; importable?: boolean }
+export type HubLibrary = { items: LibraryEntry[]; more: boolean }
 
 export function projectHref(id: string, folder = '', asset = '') {
   const query = new URLSearchParams()

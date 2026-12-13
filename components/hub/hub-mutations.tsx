@@ -5,6 +5,7 @@ import { useId, useRef, useState, type ReactNode, type FormEvent } from 'react'
 import { FolderPlus, Star, Plus, X } from 'lucide-react'
 import { uploadLimitLabel, filename, parentFolder, projectHref, type HubFolder, type HubProject, type HubProjectDetail } from '@/lib/hub'
 import { folderIndex } from '@/lib/hub-view'
+import { announceHubChange } from '@/lib/hub-sync'
 import { uploadHubFile } from '@/lib/hub-upload'
 
 type Settings = { kind: 'edit'; project: HubProject }
@@ -69,6 +70,7 @@ export function HubForm(props: Settings) {
         if (response.status === 409) router.refresh()
         return
       }
+      announceHubChange()
       setNotice(props.kind === 'upload' ? 'File uploaded.' : props.kind === 'folder' ? 'Folder created.' : 'Changes saved.')
       if (props.kind === 'folder' || props.kind === 'upload') {
         form.reset()
@@ -138,6 +140,7 @@ export function FavoriteButton({ project }: { project: HubProject }) {
       })
       if (response.status === 401) return router.replace('/login')
       if (!response.ok) setError((await response.json().catch(() => null))?.message ?? 'Could not update favorite.')
+      else announceHubChange()
       router.refresh()
     } catch {
       setError('Could not update favorite.')

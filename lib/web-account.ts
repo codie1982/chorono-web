@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { createHmac } from 'node:crypto'
+import type { AccountStatus } from './account-lifecycle'
 import { headers } from 'next/headers'
 
 type Profile = { email: string; displayName: string }
@@ -44,6 +46,33 @@ export async function readWebAccount(rawCookies = headers().get('cookie')): Prom
     return { kind: 'signed-in', profile: data }
   } catch {
     return { kind: 'unavailable' }
+  }
+}
+
+// A confirmation opened in one tab cannot be used after switching accounts in another.
+function sessionBinding(raw: string | null, purpose: 'lifecycle' | 'hub-delete') {
+  const secret = process.env.CHORONO_WEB_PROXY_SECRET
+  const session = sessionCookieHeader(raw).split('; ').filter(value => sessionNames.has(value.split('=', 1)[0]))
+  if (!secret || !session.length) return null
+  return createHmac('sha256', secret).update('web-' + purpose + ':' + session.join('; ')).digest('base64url')
+}
+
+export const lifecycleBinding = (raw: string | null) => sessionBinding(raw, 'lifecycle')
+export const hubDeleteBinding = (raw: string | null) => sessionBinding(raw, 'hub-delete')
+
+export async function readLifecycle() {
+  const cookies = headers().get('cookie')
+  const binding = lifecycleBinding(cookies)
+  if (!binding) return { kind: 'signed-out' } as const
+  try {
+    const response = await accountRequest('lifecycle', cookies)
+    if (response.status === 401) return { kind: 'signed-out' } as const
+    if (!response.ok) return { kind: 'unavailable' } as const
+    const { data }: { data: AccountStatus } = await response.json()
+    if (!data?.state || typeof data.recoveryOnly !== 'boolean') return { kind: 'unavailable' } as const
+    return { kind: 'ready', status: data, binding } as const
+  } catch {
+    return { kind: 'unavailable' } as const
   }
 }
 

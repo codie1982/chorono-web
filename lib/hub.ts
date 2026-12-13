@@ -56,7 +56,7 @@ export type HubProject = {
 
 export type HubFolder = { path: string; system: boolean; writable: boolean }
 export type HubAsset = { id: string; path: string; size: number; imageType: string | null; createdAt: string }
-export type HubProjectDetail = HubProject & { folders: HubFolder[]; assets: HubAsset[]; storageLimit?: number }
+export type HubProjectDetail = HubProject & { folders: HubFolder[]; assets: HubAsset[]; storageLimit?: number; exampleAssetId?: string }
 export type HubProjectList = { items: HubProject[]; more: boolean; total?: number; newestId?: string }
 export type LibraryEntry = { collection: string; slug: string; variant: string; path?: string; title: string; projectId?: string; importable?: boolean }
 export type HubLibrary = { items: LibraryEntry[]; more: boolean }

@@ -1,15 +1,17 @@
-import { accountRequest } from '@/lib/web-account'
+import { accountRequest, hubDeleteBinding } from '@/lib/web-account'
+import { validDeleteBody } from '@/lib/hub-sync'
 import { findShowcaseProject } from '@/lib/animation-library/showcase'
 import { assetLimit } from '@/lib/hub'
 
 export const dynamic = 'force-dynamic'
 
 type Context = { params: { resource: string[] } }
-const uuid = '[a-f0-9-]{36}'
+const uuid = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
 const libraryResource = /^library\/([a-z0-9-]{1,100})\/([a-z0-9-]{1,100})$/
 const rules = {
   GET: new RegExp('^(?:agreements|dashboard|library|projects(?:/' + uuid + '(?:/assets/' + uuid + ')?)?)$', 'i'),
-  POST: new RegExp('^(?:agreements|projects/' + uuid + '/(?:folders|assets))$', 'i'),
+  DELETE: new RegExp('^projects/' + uuid + '(?:/assets/' + uuid + ')?$', 'i'),
+  POST: new RegExp('^(?:agreements|projects/revisions|projects/' + uuid + '/(?:folders|assets))$', 'i'),
   PUT: libraryResource,
   PATCH: new RegExp('^projects/' + uuid + '(?:/items)?$', 'i'),
 }
@@ -37,7 +39,13 @@ async function proxy(request: Request, { params }: Context) {
       if (request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() !== contentType) {
         return error(415, 'This file or request format is unsupported.')
       }
-      const limit = raw ? assetLimit : 16_384
+      if (method === 'DELETE') {
+        const binding = hubDeleteBinding(request.headers.get('cookie'))
+        if (!binding || request.headers.get('x-hub-session') !== binding) {
+          return error(401, 'Your session changed. Reload the dashboard before deleting.')
+        }
+      }
+      const limit = raw ? assetLimit : method === 'DELETE' ? 256 : 16_384
       if (Number(request.headers.get('content-length')) > limit) return error(413, 'The request is too large.')
       if (!request.body) return error(400, 'The request is empty.')
       const reader = request.body.getReader()
@@ -60,6 +68,9 @@ async function proxy(request: Request, { params }: Context) {
         offset += part.byteLength
       }
       body = result.buffer
+      if (method === 'DELETE' && !validDeleteBody(body, params.resource[params.resource.length - 1])) {
+        return error(400, 'Confirm the selected item and its project revision.')
+      }
     }
     if (method === 'PUT') {
       let value: unknown
@@ -97,4 +108,4 @@ async function proxy(request: Request, { params }: Context) {
   }
 }
 
-export { proxy as GET, proxy as POST, proxy as PATCH, proxy as PUT }
+export { proxy as GET, proxy as POST, proxy as PATCH, proxy as PUT, proxy as DELETE }

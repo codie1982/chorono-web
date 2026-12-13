@@ -3,15 +3,17 @@ import { redirect } from 'next/navigation'
 import { ArrowRight, Clapperboard, FolderOpen, Laptop, Plus, Star } from 'lucide-react'
 import { FavoriteButton, HubDialog } from '@/components/hub/hub-mutations'
 import { HubNav } from '@/components/hub/hub-nav'
-import { UsagePanel, type HubUsage } from '@/components/hub/hub-usage'
+import { storageSize, UsagePanel, type HubUsage } from '@/components/hub/hub-usage'
+import { DeleteButton } from '@/components/hub/hub-delete'
+import { projectTarget, projectVersions } from '@/lib/hub-sync'
 import { HubLive } from '@/components/hub/hub-live'
 import { HubError, Pagination, Preview, ViewTools } from '@/components/hub/hub-parts'
 import { SavedExamples } from '@/components/hub/saved-examples'
-import { fileSize, projectDisplay, projectModes, projectHref, type HubLibrary, type HubProjectList, type HubProject } from '@/lib/hub'
+import { projectDisplay, projectModes, projectHref, type HubLibrary, type HubProjectList, type HubProject } from '@/lib/hub'
 import { dateLabel, linkTo, pageNumber, snapshot, term, type Query } from '@/lib/hub-view'
 import { readHub } from '@/lib/hub-server'
 
-function ProjectCard({ project }: { project: HubProject }) {
+function ProjectCard({ project, returnTo }: { project: HubProject; returnTo?: string }) {
   const { label, preview } = projectDisplay(project)
   return <article className="hub-card hub-project">
     <Link href={projectHref(project.id)}>
@@ -21,12 +23,13 @@ function ProjectCard({ project }: { project: HubProject }) {
       <div className="hub-info">
         <h2>{project.name}</h2>
         <span>{label}</span>
-        <div className="hub-meta"><span>{project.assetCount} {project.assetCount === 1 ? 'file' : 'files'} · {fileSize(project.byteCount)}</span>
+        <div className="hub-meta"><span>{project.assetCount} {project.assetCount === 1 ? 'asset' : 'assets'} · {storageSize(project.byteCount)}</span>
           <time dateTime={project.updatedAt}>{dateLabel(project.updatedAt)}</time>
         </div>
       </div>
     </Link>
     <FavoriteButton project={project} />
+    <DeleteButton compact target={projectTarget(project, returnTo)} />
   </article>
 }
 
@@ -74,14 +77,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Query 
   const firstVisit = !items.length && !q && !mode && !favorites && page === 1
   return <>
     <HubNav projects={items.map(({ id, name, revision }) => ({ id, name, revision }))}>
-      <HubLive resource={resource} version={snapshot(result.data)} newestId={newestId} usageVersion={usage.status === 'ready' ? usage.data.version : undefined} />
+      <HubLive resource={resource} projects={projectVersions(items)} version={snapshot(result.data)} newestId={newestId} usageVersion={usage.status === 'ready' ? usage.data.version : ''} />
     </HubNav>
     <section className="hub-content">
       <header className="hub-heading">
         <div><h1>{home ? 'Home' : favorites ? 'Favorites' : 'My projects'}</h1>
           <p>{home ? 'Pick up where you left off.' : favorites ? 'Star projects to keep them here.' : 'Folder projects from Chorono Editor and your saved project copies.'}</p>
         </div>
-        {!firstVisit && <HubDialog label="Add project" primary icon={<Plus size={18} />}><StartProject /></HubDialog>}
+        <div className="hub-actions">
+          <Link className="hub-button" href="/dashboard/assets">All assets <ArrowRight size={16} aria-hidden /></Link>
+          {!firstVisit && <HubDialog label="Add project" primary icon={<Plus size={18} />}><StartProject /></HubDialog>}
+        </div>
       </header>
       {usage.status === 'ready' ? <UsagePanel data={usage.data} /> :
         <p className="hub-query" role="status">Account usage unavailable. <a href={url({})}>Try again</a></p>}
@@ -98,7 +104,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Query 
         </div>)}
       {firstVisit ? <StartProject /> : items.length ?
         <div className={'hub-cards hub-projects ' + layout}>{(home ? items.slice(0, 4) : items).map(project =>
-          <ProjectCard key={project.id} project={project} />)}</div> :
+          <ProjectCard key={project.id} project={project}
+            returnTo={items.length === 1 && page > 1 && !more ? url({ page: String(page - 1) }) : undefined} />)}</div> :
         <div className="hub-empty">
           {favorites ? <Star /> : <FolderOpen />}
           <h2>{mode || q ? 'No matching projects' : favorites && page === 1 ? 'No favorites yet' : 'No more projects'}</h2>

@@ -5,38 +5,73 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { RefreshCw, CloudOff, Cloud, FolderPlus } from 'lucide-react'
 import { snapshot } from '@/lib/hub-view'
+import { compareVersions, hubChangeKey, type ProjectVersion } from '@/lib/hub-sync'
 
-export function HubLive({ resource, version, newestId, usageVersion }: { resource: string; version: string; newestId?: string; usageVersion?: string }) {
+type LiveProps = {
+  resource: string
+  version: string
+  newestId?: string
+  usageVersion?: string
+  projects?: ProjectVersion[]
+  openProject?: string
+}
+
+export function HubLive({ resource, version, newestId, usageVersion, projects, openProject }: LiveProps) {
   const router = useRouter()
   const [failed, setFailed] = useState(false)
   const [newProject, setNewProject] = useState(false)
   const [pending, start] = useTransition()
+  const batch = projects?.length ? JSON.stringify({ projects }) : ''
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     let current = true
     let busy = false
     let delay = 5000
+    let nextBatch = Boolean(batch)
+    let notified = false
     const controller = new AbortController()
+    const watched: ProjectVersion[] = batch ? JSON.parse(batch).projects : []
+    // Alternate a single batch with the page/account summary. The latter also
+    // sees arrivals outside this filter, quota edits and reserved upload space.
     const check = async () => {
       clearTimeout(timer)
       if (busy || document.hidden || !navigator.onLine || !current) return
       busy = true
       try {
-        const url = new URL('/api/hub/' + resource, location.origin)
-        url.searchParams.set('summary', '1')
-        if (usageVersion) url.searchParams.set('overview', '1')
-        const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.any?.([controller.signal, AbortSignal.timeout(15000)]) ?? controller.signal })
+        if (document.querySelector('.hub dialog[open], .hub-form:focus-within')) return
+        const signaled = notified
+        notified = false
+        const pollProjects = signaled ? Boolean(openProject && batch) : nextBatch
+        // A temporary failure on one endpoint must not stall the other.
+        nextBatch = Boolean(batch) && !pollProjects
+        const url = new URL('/api/hub/' + (pollProjects ? 'projects/revisions' : resource), location.origin)
+        if (!pollProjects) {
+          url.searchParams.set('summary', '1')
+          if (usageVersion !== undefined) url.searchParams.set('overview', '1')
+        }
+        const response = await fetch(url, {
+          cache: 'no-store',
+          signal: AbortSignal.any?.([controller.signal, AbortSignal.timeout(15000)]) ?? controller.signal,
+          ...(pollProjects && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: batch }),
+        })
         if (!current) return
         if (response.status === 401) return router.replace('/login')
-        if (response.status === 404 && resource.startsWith('projects/')) return router.replace('/dashboard')
         if (!response.ok) throw new Error()
         const { data } = await response.json()
         if (!current) return
-        const changed = snapshot(data) !== version || Boolean(usageVersion && data.usageVersion && usageVersion !== data.usageVersion)
+        const result = pollProjects ? compareVersions(watched, data, openProject) : null
+        const changed = signaled || (result ? result.changed :
+          (resource === 'dashboard' ? data.version : snapshot(data)) !== version ||
+          (usageVersion !== undefined && data.usageVersion !== undefined && usageVersion !== data.usageVersion))
         setFailed(false)
-        delay = changed ? 5000 : Math.min(15000, delay + 2500)
-        if (changed && !document.querySelector('.hub dialog[open], .hub-form:focus-within')) {
-          if (data.newestId && data.newestId !== newestId && !data.items.some((item: { id: string }) => item.id === data.newestId)) setNewProject(true)
+        delay = changed ? 5000 : Math.min(batch ? 7500 : 15000, delay + 2500)
+        if (changed && !document.hidden && !document.querySelector('.hub dialog[open], .hub-form:focus-within')) {
+          if (result?.removed) {
+            router.replace('/dashboard')
+            router.refresh()
+            return
+          }
+          if (data.newestId && data.newestId !== newestId && !data.items.some((item: ProjectVersion) => item.id === data.newestId)) setNewProject(true)
           start(() => router.refresh())
         }
       } catch {
@@ -49,10 +84,16 @@ export function HubLive({ resource, version, newestId, usageVersion }: { resourc
         if (current && !document.hidden) timer = setTimeout(check, delay)
       }
     }
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== hubChangeKey) return
+      notified = true
+      void check()
+    }
     timer = setTimeout(check, delay)
     document.addEventListener('visibilitychange', check)
     window.addEventListener('online', check)
     window.addEventListener('focus', check)
+    window.addEventListener('storage', onStorage)
     return () => {
       current = false
       controller.abort()
@@ -60,8 +101,9 @@ export function HubLive({ resource, version, newestId, usageVersion }: { resourc
       document.removeEventListener('visibilitychange', check)
       window.removeEventListener('online', check)
       window.removeEventListener('focus', check)
+      window.removeEventListener('storage', onStorage)
     }
-  }, [resource, router, version, newestId, usageVersion])
+  }, [resource, router, version, newestId, usageVersion, batch, openProject])
 
   return <div className="hub-live">
     {newProject && <Link href="/dashboard" title="New project · View all" aria-label="New project · View all" onClick={() => setNewProject(false)}>

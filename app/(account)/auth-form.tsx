@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { loginDestination } from '@/lib/account-lifecycle'
+import { AccountReceipt } from './lifecycle-controls'
 import { ArrowRight, Eye, EyeOff, Mail } from 'lucide-react'
 
 export type AuthMode = 'login' | 'register' | 'forgot-password' | 'verify-email' | 'reset-password'
@@ -12,8 +14,8 @@ const actions = {
   'reset-password': 'Save new password',
 }
 
-export function AuthForm({ mode, desktop, onSignedIn }: {
-  mode: AuthMode; desktop?: string; onSignedIn?(): Promise<void>
+export function AuthForm({ mode, desktop, onSignedIn, confirmAccount }: {
+  mode: AuthMode; desktop?: string; confirmAccount?: boolean; onSignedIn?(): Promise<void>
 }) {
   const [ready, setReady] = useState(false)
   const [visible, setVisible] = useState(false)
@@ -64,8 +66,10 @@ export function AuthForm({ mode, desktop, onSignedIn }: {
         return
       }
       if (login) {
-        if (onSignedIn) await onSignedIn()
-        else window.location.assign(desktop ? '/login?desktop=' + desktop : '/dashboard')
+        const data = response.status === 204 ? null : (await response.json()).data
+        const recovery = data?.recoveryOnly === true
+        if (onSignedIn && !recovery) await onSignedIn()
+        else window.location.replace(loginDestination(recovery, desktop, confirmAccount))
       } else if (finish) {
         const data = await response.json().catch(() => null)
         window.location.assign(mode === 'reset-password' ? '/login?reset=1'
@@ -95,6 +99,7 @@ export function AuthForm({ mode, desktop, onSignedIn }: {
   </div>
 
   return <>
+    {login && !onSignedIn && <AccountReceipt />}
     <form method="post" onSubmit={submit} className="auth-form" aria-busy={pending}>
       {error && <p ref={formError} tabIndex={-1} role="alert" className="auth-error">{error}</p>}
       {enroll && <div className="auth-name-row">

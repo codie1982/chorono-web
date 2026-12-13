@@ -11,13 +11,13 @@ const headings: Record<AuthMode, { title: string; description: string }> = {
   'reset-password': { title: 'Choose a new password', description: 'Set a new password for your Chorono account.' },
 }
 
-export function AuthScreen({ mode, notice, desktop, children }: {
-  mode: AuthMode; notice?: string; desktop?: string; children?: ReactNode
+export function AuthScreen({ mode, notice, desktop, children, confirmAccount, intro }: {
+  mode: AuthMode; notice?: string; desktop?: string; children?: ReactNode; confirmAccount?: boolean; intro?: { title: string; description: string }
 }) {
-  const { title, description } = desktop ? {
+  const { title, description } = intro ?? (desktop ? {
     title: children ? 'Return to Chorono Editor' : 'Sign in to Chorono Editor',
     description: children ? 'Your account is ready in the browser.' : 'Sign in here to continue in the desktop app.',
-  } : headings[mode]
+  } : headings[mode])
   return <div className="auth-screen">
     <div className="auth-left">
       <header className="auth-bar">
@@ -30,7 +30,7 @@ export function AuthScreen({ mode, notice, desktop, children }: {
           <p>{description}</p>
         </header>
         {notice && <p className="auth-notice" role="status">{notice}</p>}
-        {children ?? <AuthForm mode={mode} desktop={desktop} />}
+        {children ?? <AuthForm mode={mode} desktop={desktop} confirmAccount={confirmAccount} />}
       </section>
     </div>
     <div className="auth-visual">

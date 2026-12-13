@@ -7,11 +7,12 @@ export const uploadLimitLabel = (uploadLimit / 1024 ** 2) + ' MiB'
 export const projectModes = [
   ['image', 'Image'], ['2d', '2D Motion'], ['3d', '3D Modeling'],
 ] as const
-export type Mode = typeof projectModes[number][0] | 'texture' | 'game'
+export type Mode = typeof projectModes[number][0]
 
-export function projectDisplay({ modes, hasImage }: Pick<HubProject, 'modes' | 'hasImage'>) {
-  const visible = projectModes.filter(([key]) => modes.includes(key) ||
-    (key === 'image' && (hasImage || modes.includes('texture'))))
+// Hub returns the saved scene types for project cards, details and search.
+// A thumbnail is independent of the types and can belong to a reference file.
+export function projectDisplay({ modes }: Pick<HubProject, 'modes'>) {
+  const visible = projectModes.filter(([key]) => modes.includes(key))
   return { label: visible.map(([, label]) => label).join(' · ') || 'Project', preview: visible[0]?.[0] }
 }
 
@@ -39,7 +40,6 @@ export function fileSize(bytes: number) {
 }
 
 export type HubProject = {
-  hasImage?: boolean
   coverId?: string
   scene?: { width: number; height: number; frameRate: number; durationMs: number }
   id: string

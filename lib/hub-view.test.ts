@@ -2,12 +2,15 @@ import { expect, test } from 'vitest'
 import { browse, fileKind, folderIndex, linkTo, snapshot } from './hub-view'
 import { projectDisplay, projectModes, type HubProjectDetail } from './hub'
 
-test('dashboard modes match the editor order and omit legacy game labels', () => {
+test('only saved scene types produce labels, independent of the project preview', () => {
   expect(projectModes).toEqual([['image', 'Image'], ['2d', '2D Motion'], ['3d', '3D Modeling']])
-  expect(projectDisplay({ modes: ['3d', 'game', '2d'], hasImage: true }))
+  expect(projectDisplay({ modes: ['3d', 'image', '2d'] }))
     .toEqual({ label: 'Image · 2D Motion · 3D Modeling', preview: 'image' })
-  expect(projectDisplay({ modes: ['game'] }).label).toBe('Project')
-  expect(projectDisplay({ modes: ['texture', 'image'] }).label).toBe('Image')
+  const reference = { coverId: 'photo', hasImage: true, modes: [] }
+  expect(projectDisplay(reference)).toEqual({ label: 'Project', preview: undefined })
+  expect(projectDisplay({ ...reference, modes: ['3d'] })).toEqual({ label: '3D Modeling', preview: '3d' })
+  expect(projectDisplay({ modes: ['2d', '3d'] }).label).toBe('2D Motion · 3D Modeling')
+  expect(projectDisplay({ modes: ['image'] }).label).toBe('Image')
   expect(fileKind('assets/raw/Layered.choronoimage.json').type).toBe('Image')
   expect(fileKind('assets/raw/Photo.choronoimage').type).toBe('Image')
 })

@@ -7,6 +7,7 @@ import { Menu, ChevronDown, ArrowUpRight } from 'lucide-react'
 import { trackInstallClick } from '@/lib/analytics'
 import { DOWNLOAD_PATH, WINDOWS_INSTALL_PATH } from '@/lib/site'
 import { observeActivity, type ActivityGate } from '@/lib/web-activity'
+import { ChoronoHomeLogo } from './ChoronoHomeLogo'
 import { GitHubStarButton } from './GitHubStarButton'
 
 const homeLinks = [
@@ -54,15 +55,7 @@ export function SiteHeader() {
     : <><a href="/login">Sign in</a><a href="/register">Create account</a></>
   return <header className="site-header" data-site-header data-home={home || undefined}>
     <div className="site-header-inner">
-      <Link className="site-brand" href="/" aria-label="Chorono home">
-        {home ? <>
-          <span className="site-studio-mark" aria-hidden="true" />
-          <span className="site-studio-name">chorono</span>
-        </> : <>
-          <img src="/icon.svg" width={40} height={40} alt="" />
-          <span>CHORONO<small>ANIMATOR</small></span>
-        </>}
-      </Link>
+      <ChoronoHomeLogo />
       <nav className="site-desktop-nav" aria-label="Main navigation">{navigation}{accountLinks}</nav>
       <div className="site-header-actions">
         <GitHubStarButton />

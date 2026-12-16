@@ -48,6 +48,17 @@ body { font-family: var(--site-font); background: var(--site-bg); color: var(--s
 .site-header[data-home] .site-mobile-navigation nav { background: var(--studio-surface); max-height: calc(100dvh - var(--site-home-header-height)); overflow: auto; }
 .site-brand .site-studio-mark { flex: none; width: 30px; height: 30px; border: 6px solid #ff8b40; border-right-color: transparent; border-radius: 50%; transform: rotate(-18deg); }
 .site-brand .site-studio-name { font-size: 23px; letter-spacing: -.055em; font-weight: 700; }
+/* Reserve the logo's whole flight path without changing the sticky header height. */
+.site-brand.site-home-logo {
+  position: relative;
+  width: 176px;
+  min-width: 116px;
+  flex-shrink: 1;
+  height: 76px;
+  margin-block: -16px;
+}
+.site-home-logo canvas { position: absolute; left: 0; top: 50%; width: 100%; height: auto; transform: translateY(-50%); pointer-events: none; }
+.site-home-logo[data-ready] > span { display: none; }
 .site-header[data-home] .site-header-actions { gap: 8px; }
 .site-install {
   display: inline-flex;
@@ -106,6 +117,12 @@ body { font-family: var(--site-font); background: var(--site-bg); color: var(--s
   .site-header-actions { margin-left: auto; }
   .site-mobile-navigation { display: block; }
   .site-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 601px) and (max-width: 800px) {
+  .site-header[data-home] .site-github { padding-inline: 10px; }
+  .site-header[data-home] .site-github > span:first-of-type,
+  .site-header[data-home] .site-install span:first-child { display: none; }
+  .site-header[data-home] .site-install span:nth-child(2) { display: inline; }
 }
 @media (max-width: 600px) {
   :root { --site-home-header-height: 77px; }

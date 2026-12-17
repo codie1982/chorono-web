@@ -2,7 +2,8 @@ import type { RenderFrame } from '@chorono/runtime'
 
 type Scene = RenderFrame['scene']
 type Layer = Scene['layers'][number]
-export type PanelPose = Pick<Layer['transform'], 'x' | 'y' | 'scaleX' | 'scaleY'> & { curveScale: number }
+type PanelGeometry = { x: number; right: number; outX: number; inX: number }
+export type PanelPose = PanelGeometry & { textureWidths: number[] }
 export type MeshLayer = Omit<Layer, 'type'> & {
   type: 'mesh2d'
   mesh2d: {
@@ -16,55 +17,105 @@ export type MeshLayer = Omit<Layer, 'type'> & {
 export type HeroScene = Omit<Scene, 'layers'> & { layers: (Layer | MeshLayer)[] }
 export type HeroPanel = {
   layer: Layer | MeshLayer
-  positions: number[]
   poses: PanelPose[]
   textures: MeshLayer[]
   rim: Layer | MeshLayer | undefined
 }
 
-const SEAM_BASE = 390
+const STAGE_HEIGHT = 520
 const PANEL_HEIGHT = 560
 
-/** Sample the right border of the same flattened curve used for painting. */
-export function panelSeamAt(positions: number[], pose: PanelPose, y: number) {
-  const localY = (y - pose.y) / pose.scaleY
-  const bottom = pose.x + SEAM_BASE * pose.scaleX
-  const scale = pose.curveScale
-  if (localY <= 0) return bottom + (positions[2] - SEAM_BASE) * scale
-  for (let i = 4; i < positions.length - 2; i += 2) {
-    if (localY > positions[i + 1]) continue
-    const fraction = (localY - positions[i - 1]) / (positions[i + 1] - positions[i - 1])
-    const x = positions[i - 2] + (positions[i] - positions[i - 2]) * fraction
-    return bottom + (x - SEAM_BASE) * scale
-  }
-  return bottom
+/** The reveal masks have control points at one and two thirds of the height.
+ * Their cubic y(t) is linear, so hit testing and labels can use t = y / height. */
+export function panelSeamAt(pose: PanelGeometry, y: number) {
+  const t = Math.max(0, Math.min(1, y / STAGE_HEIGHT))
+  return pose.right + 3 * t * (1 - t) * ((1 - t) * pose.outX + t * pose.inX)
 }
 
-/** Map the authored spline boundary into stage coordinates. Panel width changes
- * at the base of the S while its curved edge keeps a bounded horizontal reach. */
-export function panelOutline(positions: number[], pose: PanelPose) {
-  const curveScale = pose.curveScale
-  const right = pose.x + SEAM_BASE * pose.scaleX
-  const outline = new Path2D()
-  const rim = new Path2D()
-  for (let i = 0; i < positions.length; i += 2) {
-    const x = positions[i] === 0 ? pose.x : right + (positions[i] - SEAM_BASE) * curveScale
-    const y = pose.y + positions[i + 1] * pose.scaleY
-    if (i === 0) outline.moveTo(x, y)
-    else outline.lineTo(x, y)
-    if (i === 2) rim.moveTo(x, y)
-    else if (i > 2) rim.lineTo(x, y)
+/** A curved seam reaches its maximum inside the frame, not at its endpoints.
+ * Solve the first root of the cubic's derivative for our outward/inward pair. */
+function panelCropWidth(pose: PanelGeometry, stageWidth: number) {
+  const { outX: a, inX: b } = pose
+  const peak = a > 0 ? a / (2 * a - b + Math.sqrt(a * a - a * b + b * b)) : 0
+  return Math.min(stageWidth, panelSeamAt(pose, peak * STAGE_HEIGHT)) - Math.max(0, pose.x)
+}
+
+/** Read each native Bézier mask and its handle keyframes. Position the web
+ * cover crops independently of the underlying editor meshes. */
+export function desktopPanels(source: HeroScene, images: Map<string, HTMLImageElement>, names: string[]): HeroPanel[] {
+  const timelines = ['home', ...names.map(name => name.toLowerCase())].map(id =>
+    source.timelines.find(timeline => timeline.id === 'focus_' + id)!)
+  const previousEdges = timelines.map(() => 0)
+  return names.map((name, panelIndex) => {
+    const layer = source.layers.find(item => item.name === name + ' / UV panel')!
+    const mask = source.layers.find(item => item.id === layer.masks?.[0]?.maskLayerId)!
+    const handles = Object.values(mask.spline!.handles)
+    const textures = source.layers.filter((item): item is MeshLayer => item.type === 'mesh2d' && item.parentId === layer.id)
+    const rim = source.layers.find(item => item.name === name + ' / luminous S edge')
+    const poses = timelines.map((timeline, index) => {
+      function read(field: string, fallback: number) {
+        const target = 'layers.' + mask.id + '.' + field
+        const value = timeline.tracks.find(track => track.target === target)?.keyframes[0]?.value
+        return typeof value === 'number' ? value : fallback
+      }
+      function handleX(kind: 'in' | 'out') {
+        const handle = handles.find(item => item.kind === kind)!
+        return read('spline.handles.' + handle.id + '.x', handle.x)
+      }
+      const right = read('transform.x', mask.transform.x)
+      // Leave room for the opening headline and overlap adjacent masks.
+      const x = panelIndex === 0 && index === 0 ? layer.transform.x : previousEdges[index] - 68
+      previousEdges[index] = right
+      return panelPose({ x, right, outX: handleX('out'), inX: handleX('in') }, textures, images, source.composition.width)
+    })
+    return { layer, textures, rim, poses }
+  })
+}
+
+/** Compute the resting cover sizes once. A narrow panel is height-limited, so
+ * fitting each frame independently would squeeze all its zoom into part of the slide. */
+export function panelPose(
+  geometry: PanelGeometry, textures: MeshLayer[], images: Map<string, HTMLImageElement>, stageWidth: number,
+): PanelPose {
+  const width = panelCropWidth(geometry, stageWidth)
+  const textureWidths = textures.map(layer => {
+    const image = images.get(layer.mesh2d.appearance.textureAssetId)!
+    return Math.max(width, PANEL_HEIGHT * image.naturalWidth / image.naturalHeight)
+  })
+  return { ...geometry, textureWidths }
+}
+
+/** Carry the current image sizes into a new hover, even if it interrupts a slide. */
+export function blendPanelPose(start: PanelPose, end: PanelPose, progress: number): PanelPose {
+  if (progress >= 1) return end
+  if (progress <= 0) return start
+  const blend = progress * progress * (3 - 2 * progress)
+  const mix = (a: number, b: number) => a + (b - a) * blend
+  return {
+    x: mix(start.x, end.x), right: mix(start.right, end.right),
+    outX: mix(start.outX, end.outX), inX: mix(start.inX, end.inX),
+    textureWidths: start.textureWidths.map((width, i) => mix(width, end.textureWidths[i])),
   }
+}
+
+/** The mask, illuminated rim and pointer target share one Bézier curve. */
+export function panelOutline({ x, right, outX, inX }: PanelGeometry) {
+  const rim = new Path2D()
+  rim.moveTo(right, 0)
+  rim.bezierCurveTo(right + outX, STAGE_HEIGHT / 3, right + inX, 2 * STAGE_HEIGHT / 3, right, STAGE_HEIGHT)
+  const outline = new Path2D(rim)
+  outline.lineTo(x, STAGE_HEIGHT)
+  outline.lineTo(x, 0)
   outline.closePath()
-  return { outline, rim, right, topRight: right + (positions[2] - SEAM_BASE) * curveScale, curveScale }
+  return { outline, rim }
 }
 
 /** Draw a cover crop in destination pixels using one scale for both axes. */
 function drawCover(
   context: CanvasRenderingContext2D, image: HTMLImageElement,
-  x: number, y: number, width: number, height: number, offsetX = 0, offsetY = 0,
+  x: number, y: number, width: number, height: number, offsetX = 0, offsetY = 0, textureWidth = width,
 ) {
-  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight)
+  const scale = Math.max(textureWidth / image.naturalWidth, height / image.naturalHeight)
   const imageWidth = image.naturalWidth * scale
   const imageHeight = image.naturalHeight * scale
   const left = Math.max(x + width - imageWidth, Math.min(x, x + (width - imageWidth) / 2 + offsetX))
@@ -118,34 +169,35 @@ export function makeMeshHeroRenderer(
     if (layer.name === 'Hero / heading contrast') paintGradient(openingShade.context, layer)
   }
 
-  const shadowPadding = 48
+  // All three dividers have the same profile. Reuse a small shadow strip
+  // even during the slide and keep its blur radius fixed as the curve flattens.
   const shadowBase = 90
-  const shadows = new Map<string, HTMLCanvasElement>()
-  const cached = panels.map(panel => {
-    const stroke = panel.rim?.style?.stroke
-    const params = panel.layer.effectsChain?.find(effect => effect.type === 'shadow' && effect.enabled)?.params
-    const key = JSON.stringify([panel.positions, params])
-    let shadow = shadows.get(key)
-    if (!shadow && params) {
-      const surface = makeSurface(416, PANEL_HEIGHT + shadowPadding * 2)
-      // Cache one strip around the S edge. The solid interior is covered by the panel.
-      const contour = new Path2D()
-      contour.moveTo(0, shadowPadding)
-      for (let i = 2; i < panel.positions.length - 2; i += 2) {
-        contour.lineTo(shadowBase + panel.positions[i] - SEAM_BASE, shadowPadding + panel.positions[i + 1])
-      }
-      contour.lineTo(0, shadowPadding + PANEL_HEIGHT)
-      contour.closePath()
-      const blur = Number(params.blur ?? 14)
-      surface.context.translate(Number(params.offsetX ?? 13), Number(params.offsetY ?? 3))
-      surface.context.filter = `blur(${blur}px)`
-      surface.context.globalAlpha = Number(params.opacity ?? .78)
-      surface.context.fillStyle = String(params.color ?? '#03070b')
-      surface.context.fill(contour)
-      shadow = surface.canvas
-      shadows.set(key, shadow)
+  const shadow = makeSurface(256, height + 96)
+  const params = panels[0].layer.effectsChain?.find(effect => effect.type === 'shadow' && effect.enabled)?.params
+  let shadowOut = NaN, shadowIn = NaN
+  function paintShadow(pose: PanelPose) {
+    if (!params || pose.right >= width) return
+    if (pose.outX !== shadowOut || pose.inX !== shadowIn) {
+      shadowOut = pose.outX
+      shadowIn = pose.inX
+      const ctx = shadow.context
+      ctx.clearRect(0, 0, shadow.canvas.width, shadow.canvas.height)
+      ctx.save()
+      ctx.translate(Number(params.offsetX ?? 13), 48 + Number(params.offsetY ?? 3))
+      ctx.filter = 'blur(' + Number(params.blur ?? 14) + 'px)'
+      ctx.globalAlpha = Number(params.opacity ?? .78)
+      ctx.fillStyle = String(params.color ?? '#03070b')
+      ctx.fill(panelOutline({ ...pose, x: 0, right: shadowBase }).outline)
+      ctx.restore()
     }
-    return { stroke, shadow, opacity: panel.textures.map(layer => `layers.${layer.id}.opacity`) }
+    context.drawImage(shadow.canvas, pose.right - shadowBase, -48)
+  }
+  const cached = panels.map((panel, index) => {
+    const stroke = panel.rim?.style?.stroke
+    const positions = panel.textures[0].mesh2d.geometry.positions
+    // Compensate for the mesh overhang beyond the right side of the stage.
+    const centerShift = index === panels.length - 1 ? (positions[2] - positions.at(-4)!) / 2 : 0
+    return { stroke, centerShift, opacity: panel.textures.map(layer => `layers.${layer.id}.opacity`) }
   })
 
   let previousPoses: PanelPose[] | null = null
@@ -163,32 +215,31 @@ export function makeMeshHeroRenderer(
     context.drawImage(background.canvas, 0, 0)
     for (let i = panels.length - 1; i >= 0; i--) {
       const panel = panels[i], pose = poses[i], style = cached[i]
-      const { outline, rim, right, topRight, curveScale } = panelOutline(panel.positions, pose)
-      if (style.shadow) {
-        context.drawImage(style.shadow, right - shadowBase * curveScale, pose.y - shadowPadding * pose.scaleY,
-          style.shadow.width * curveScale, style.shadow.height * pose.scaleY)
-      }
+      const { outline, rim } = panelOutline(pose)
+      paintShadow(pose)
       context.save()
       context.clip(outline)
       context.fillStyle = '#111c25'
       context.fillRect(0, 0, width, height)
       const cropLeft = Math.max(0, pose.x)
-      const cropWidth = Math.min(width, topRight) - cropLeft
-      const panelHeight = PANEL_HEIGHT * pose.scaleY
+      const cropWidth = panelCropWidth(pose, width)
+      const panelHeight = PANEL_HEIGHT
       panel.textures.forEach((layer, j) => {
         const alpha = textureOpacity[i * 3 + j]
         const image = images.get(layer.mesh2d.appearance.textureAssetId)
         if (!image || alpha <= .001 || cropWidth <= 0) return
         const placement = layer.mesh2d.appearance.textureTransform
-        const verticalRoom = Math.max(0, cropWidth * image.naturalHeight / image.naturalWidth - panelHeight)
-        const headroom = Math.min(1, Math.max(0, (cropWidth - 700) / 400))
+        // Crossing the stage boundary can temporarily widen the visible crop.
+        const textureWidth = Math.max(cropWidth, pose.textureWidths[j])
+        const verticalRoom = Math.max(0, textureWidth * image.naturalHeight / image.naturalWidth - panelHeight)
+        const headroom = Math.min(1, Math.max(0, (textureWidth - 700) / 400))
         context.globalAlpha = Math.min(1, alpha)
-        drawCover(context, image, cropLeft, pose.y, cropWidth, panelHeight,
-          placement?.offsetX, (placement?.offsetY ?? 0) + verticalRoom * headroom * .36)
+        drawCover(context, image, cropLeft, height - panelHeight, cropWidth, panelHeight,
+          (placement?.offsetX ?? 0) + style.centerShift, (placement?.offsetY ?? 0) + verticalRoom * headroom * .36, textureWidth)
       })
       if (messageOpacity[i] > .001) {
         const neighbor = poses[i - 1]
-        const left = neighbor ? panelSeamAt(panels[i - 1].positions, neighbor, height / 3) : 0
+        const left = neighbor ? panelSeamAt(neighbor, height / 3) : 0
         const shade = context.createLinearGradient(left, 0, left + Math.min(655, cropWidth), 0)
         shade.addColorStop(0, '#081117e8')
         shade.addColorStop(.57, '#081117a8')
@@ -199,7 +250,7 @@ export function makeMeshHeroRenderer(
       }
       context.restore()
       if (style.stroke) {
-        const edge = context.createLinearGradient(0, pose.y, 0, pose.y + PANEL_HEIGHT * pose.scaleY)
+        const edge = context.createLinearGradient(0, 0, 0, height)
         for (const stop of style.stroke.gradient?.stops ?? []) edge.addColorStop(stop.offset, stop.color)
         context.strokeStyle = style.stroke.gradient ? edge : style.stroke.color
         context.lineWidth = style.stroke.width
@@ -207,8 +258,12 @@ export function makeMeshHeroRenderer(
       }
     }
     context.drawImage(overlay.canvas, 0, 0)
-    context.globalAlpha = homeOpacity
-    context.drawImage(openingShade.canvas, 0, 0)
+    // Keep the first image's left edge under the shade until it slides
+    // offstage, even when the headline finishes fading earlier.
+    const left = poses[0].x
+    const focusedLeft = panels[0].poses[1].x
+    context.globalAlpha = Math.max(homeOpacity, Math.min(1, 1 - left / focusedLeft))
+    context.drawImage(openingShade.canvas, left - panels[0].poses[0].x, 0)
     context.globalAlpha = 1
   }
 }

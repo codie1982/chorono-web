@@ -3,63 +3,53 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { ChronoPlayer, RenderAdapter, RenderFrame } from '@chorono/runtime'
-import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, Image as ImageIcon, Pause, Play } from 'lucide-react'
 import { trackAction, trackInstallClick } from '@/lib/analytics'
 import { WINDOWS_INSTALL_PATH } from '@/lib/site'
 import type { DesktopDownload } from '@/lib/desktop-downloads'
 import { productModeLinks } from './ProductModeNavigation'
 
-import { makeMeshHeroRenderer, panelOutline, panelSeamAt, type HeroPanel, type HeroScene, type MeshLayer, type PanelPose } from '@/lib/hero/MeshHeroRenderer'
+import {
+  blendPanelPose, desktopPanels, makeMeshHeroRenderer, panelOutline, panelSeamAt,
+  type HeroScene, type MeshLayer, type PanelPose,
+} from '@/lib/hero/MeshHeroRenderer'
 
 type Scene = RenderFrame['scene']
 type Runtime = typeof import('@chorono/runtime')
 const modes = [
   {
-    ...productModeLinks.render, name: 'Render', label: 'Chorono Render',
-    copy: 'In development',
-    artwork: [
-      { title: 'Cinematic render', description: 'A mountain scout at sunset. Warm rim light and layered haze separate the character from the distant peaks.' },
-      { title: 'Toon render', description: 'A toon-shaded explorer with crisp outlines and flat shadow bands against a painted mountain sunset.' },
-      { title: 'Stylized airship', description: 'Sails catch the evening light above layered clouds and mountains in this stylized render study.' },
-    ],
-    action: 'Explore Chorono Render',
+    name: 'Image', label: 'Chorono Image Edit', icon: ImageIcon, href: '/product-modes#image-edit',
+    subtitle: 'Painting & layers',
+    description: 'Paint, retouch and combine images. Keep textures, colors and details on separate layers for easy edits.',
+    focalX: [.54, .54, .54],
+    action: 'Explore Image Edit',
   },
   {
-    ...productModeLinks.motion, name: 'Motion', label: 'Motion Graphics',
-    copy: 'Available now',
-    artwork: [
-      { title: 'Flowing filaments', description: 'Overlapping blue strands make a flowing ribbon. Study how repetition and offset create the impression of motion.' },
-      { title: 'Orbiting rings', description: 'Copper rings and blue accents frame a bright core in this motion graphics study.' },
-      { title: 'Prismatic motion', description: 'A blue fan crosses a copper loop. The changing angle gives the abstract shape a sense of depth.' },
-    ],
-    action: 'Explore motion graphics',
+    ...productModeLinks.motion, name: 'Motion', label: '2D Animation',
+    subtitle: 'Motion & keyframes',
+    description: 'Animate drawings, shapes and text. Set keyframes on the timeline and adjust the timing of each movement.',
+    focalX: [.65, .56, .634],
+    action: 'Explore 2D animation',
   },
   {
-    ...productModeLinks.modeling, name: 'Model', label: '3D Modeling',
-    copy: 'In development',
-    artwork: [
-      { title: 'Armored character', description: 'An armored bust shows how layered plates and edge highlights define a character silhouette.' },
-      { title: 'Low-poly fox', description: 'Broad facets define the fox’s ears, snout and tail in this low-poly modeling study.' },
-      { title: 'Low-poly stag', description: 'Angular planes and branching antlers give the stag a distinct silhouette in this modeling study.' },
-    ],
-    action: 'View the 3D modeling roadmap',
+    ...productModeLinks.modeling, name: 'Model', label: '3D Animation',
+    subtitle: 'Modeling & rigging',
+    description: 'Model and rig 3D characters, animate their poses and set up camera moves in the same scene.',
+    focalX: [.64, .5, .5],
+    action: 'Explore 3D animation',
   },
   {
-    ...productModeLinks.game, name: 'Game', label: 'Game Engine',
-    copy: 'In development',
-    artwork: [
-      { title: 'Valley Gate', description: 'A stone gateway above waterfalls establishes the setting for the Valley Gate browser puzzle.' },
-      { title: 'Coastal village', description: 'A lighthouse and a hillside path suggest navigation landmarks in this game environment concept.' },
-      { title: 'Moonlit observatory', description: 'A glowing doorway and overgrown stairs establish the setting for the Moonlit Observatory browser puzzle.' },
-    ],
-    action: 'View the game engine roadmap',
+    ...productModeLinks.game, name: 'Game', label: 'Game',
+    subtitle: 'Coming soon',
+    description: 'Game mode will bring 2D and 3D assets together in interactive scenes with player controls and game logic.',
+    focalX: [.625, .61, .62],
+    action: 'View the game roadmap',
   },
 ] as const
 const ARTWORK_INTERVAL_MS = 6000
-const ARTWORK_COUNT = modes[0].artwork.length
+const ARTWORK_COUNT = modes[0].focalX.length
 const DURATION = ARTWORK_INTERVAL_MS * ARTWORK_COUNT
 const HOME = -1
-const transformFields = ['x', 'y', 'scaleX', 'scaleY'] as const
 
 /** Finds the strongest visible layer, accounting for artwork composited over it. */
 function visibleArtwork(textures: readonly MeshLayer[], overrides: RenderFrame['overrides']) {
@@ -80,44 +70,27 @@ function visibleArtwork(textures: readonly MeshLayer[], overrides: RenderFrame['
   return selected
 }
 
-/** Load the opening and focus poses from the exported Chorono timeline tracks. */
-function desktopPanels(source: HeroScene): HeroPanel[] {
-  const home = source.timelines.find(timeline => timeline.id === 'focus_home')
-  const timelines = [home ?? source.timelines.find(timeline => timeline.id === 'focus_render'), ...modes.map(mode =>
-    source.timelines.find(timeline => timeline.id === 'focus_' + mode.name.toLowerCase()))]
-  return modes.map(({ name }) => {
-    const layer = source.layers.find(layer => layer.name === name + ' / UV panel')!
-    const textures = source.layers.filter((child): child is MeshLayer => child.type === 'mesh2d' && child.parentId === layer.id)
-    const rim = source.layers.find(child => child.name === name + ' / luminous S edge')
-    const poses = timelines.map((timeline, index) => {
-      const pose: PanelPose = { ...layer.transform, curveScale: .24 }
-      for (const field of transformFields) {
-        const value = timeline?.tracks.find(track => track.target === `layers.${layer.id}.transform.${field}`)?.keyframes[0]?.value
-        if (typeof value === 'number') pose[field] = value
-      }
-      // Parallel focused edges keep the three neighboring strips in view.
-      if (index === 0) pose.curveScale = Math.min(pose.scaleX, .84)
-      return pose
-    })
-    return { layer, textures, rim, poses, positions: textures[0].mesh2d.geometry.positions }
-  })
-}
-
 /** Keep the selected gallery legible at phone widths using the native opacity tracks. */
 function phoneScene(source: HeroScene, mode: number, width: number): Scene {
-  const { name } = modes[Math.max(0, mode)]
+  const { name, focalX } = modes[Math.max(0, mode)]
   const opening = mode === HOME
+  const height = opening ? 490 : 740
   const group = source.layers.find(layer => layer.name === name + ' / UV panel')
   const layers: Scene['layers'] = []
   for (const layer of source.layers) {
     if (layer.type === 'mesh2d' && layer.parentId === group?.id) {
       const { mesh2d, parentId, effectsChain, ...base } = layer
+      const assetId = mesh2d.appearance.textureAssetId
+      const asset = source.assets.find(item => item.id === assetId)
+      // Center the subject in the portrait preview without exposing either edge.
+      const imageWidth = !opening && asset?.width && asset.height ? Math.max(width, height * asset.width / asset.height) : width
+      const x = Math.max(width - imageWidth, Math.min(0, width / 2 - imageWidth * focalX[layers.length]))
       layers.push({
         ...base,
         type: 'image',
-        transform: { ...layer.transform, x: 0, y: opening ? 282 : 0 },
-        size: { width, height: opening ? 490 : 740 },
-        image: { assetId: mesh2d.appearance.textureAssetId, objectFit: 'cover' },
+        transform: { ...layer.transform, x, y: opening ? 282 : 0 },
+        size: { width: imageWidth, height },
+        image: { assetId, objectFit: 'cover' },
       })
     }
   }
@@ -172,7 +145,8 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
     const phone = window.matchMedia('(max-width: 900px)')
     let disposed = false, visible = true, raf = 0, last = 0, drawn = 0, lastSlide = 0
     let source: HeroScene | null = null
-    let currentView = '', targetMode = modeRef.current, transitionStart = -Infinity, transitionDuration = 0
+    let currentView = '', targetMode = modeRef.current, transitionStart = -Infinity
+    let transitionDuration = 0, fadeDuration = 0, fadeOutEnd = 0
     let panels: ReturnType<typeof desktopPanels> = []
     let from: PanelPose[] = [], renderedPoses: PanelPose[] = []
     let paintDesktop: ReturnType<typeof makeMeshHeroRenderer> | undefined
@@ -190,8 +164,11 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
     function drawFrame(now: number) {
       const instance = player.current
       if (!instance || !source || !messagePlayer) return
-      const elapsed = reduced.matches ? transitionDuration : Math.min(transitionDuration, now - transitionStart)
-      const overrides = messagePlayer.tick(elapsed).overrides
+      const elapsed = reduced.matches ? transitionDuration : Math.max(0, Math.min(transitionDuration, now - transitionStart))
+      // Hold between the two fades while the panel opens. Phones have no slide.
+      const delay = transitionDuration - fadeDuration
+      const fadeTime = elapsed <= fadeOutEnd ? elapsed : Math.max(fadeOutEnd, elapsed - delay)
+      const overrides = messagePlayer.tick(fadeTime).overrides
       const fadeIn = Number(overrides.get(fadeInTarget) ?? 0)
       const fadeOut = Number(overrides.get(fadeOutTarget) ?? 0)
       messageOpacity = fromMessages.map((value, index) => index === targetMode
@@ -206,16 +183,7 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
       if (!phone.matches) {
         const progress = elapsed / transitionDuration
         if (progress < 1 || displayedMode !== targetMode || renderedPoses.length === 0) {
-          const blend = 1 - (1 - progress) ** 3
-          renderedPoses = panels.map(({ poses }, index) => {
-            const end = poses[targetMode + 1], start = from[index]
-            const pose = { ...end }
-            if (progress < 1) {
-              for (const field of transformFields) pose[field] = start[field] + (end[field] - start[field]) * blend
-              pose.curveScale = start.curveScale + (end.curveScale - start.curveScale) * blend
-            }
-            return pose
-          })
+          renderedPoses = panels.map(({ poses }, index) => blendPanelPose(from[index], poses[targetMode + 1], progress))
           displayedMode = progress === 1 ? targetMode : HOME - 1
           positionCopy()
         }
@@ -236,16 +204,16 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
         const previous = renderedPoses[index - 1]
         // S edges sweep to the left. Leave room at the top beside the
         // preceding edge and at the bottom beside this panel's own edge.
-        const previousEdge = previous ? panelSeamAt(panels[index - 1].positions, previous, top) : 0
+        const previousEdge = previous ? panelSeamAt(previous, top) : 0
         const leftEdge = Math.max(0, pose.x, previousEdge)
-        const rightEdge = Math.min(1440, panelSeamAt(panels[index].positions, pose, bottom))
+        const rightEdge = Math.min(1440, panelSeamAt(pose, bottom))
         const gap = 8 / stageScale
         const preferred = index === 0 ? pose.x + 168 * homeOpacity : leftEdge + gap
         const left = Math.min(rightEdge, Math.max(leftEdge + gap, preferred))
         const width = Math.max(0, rightEdge - left - gap)
         label?.style.setProperty('--panel-left', left / 14.4 + '%')
         label?.style.setProperty('--panel-width', width / 14.4 + '%')
-        const messageLeftEdge = previous ? panelSeamAt(panels[index - 1].positions, previous, messageTop) : 0
+        const messageLeftEdge = previous ? panelSeamAt(previous, messageTop) : 0
         const messageInset = index === 0 ? Math.max(32, stageScale * 56) : 30
         const messageLeft = Math.max(0, pose.x, messageLeftEdge) + messageInset / stageScale
         message?.style.setProperty('--message-left', messageLeft / 14.4 + '%')
@@ -294,6 +262,8 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
         stateMachines: [],
         timelines: source.timelines.filter(timeline => timeline.id === 'Artwork'),
       }
+      const focus = source.stateMachines?.find(machine => machine.name === 'Hero focus')
+      transitionDuration = phone.matches ? fadeDuration : Math.max(fadeDuration, focus?.transitions[0]?.blendMs ?? 0)
       from = panels.map(panel => panel.poses[targetMode + 1])
       renderedPoses = []
       currentView = view
@@ -327,9 +297,9 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
       if (phone.matches) return -1
       const context = target.getContext('2d')
       if (!context) return -1
-      return panels.findIndex(({ positions }, index) => {
+      return panels.findIndex((_, index) => {
         const pose = renderedPoses[index]
-        return pose && context.isPointInPath(panelOutline(positions, pose).outline, x, y)
+        return pose && context.isPointInPath(panelOutline(pose).outline, x, y)
       })
     }
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule() })
@@ -348,15 +318,15 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
       if (!response.ok) throw new Error('Hero scene unavailable')
       const exported: { runtime: HeroScene } = await response.json()
       source = exported.runtime
-      panels = desktopPanels(source)
       const fade = source.timelines.find(timeline => timeline.id === 'hero_message_fade')
       const layerId = (name: string) => source?.layers.find(layer => layer.name === name)?.id
       const fadeIn = layerId('Hero / Message fade in clock')
       const fadeOut = layerId('Hero / Message fade out clock')
       if (!fade || !fadeIn || !fadeOut) throw new Error('Hero message timeline unavailable')
-      transitionDuration = fade.durationMs
+      fadeDuration = fade.durationMs
       fadeInTarget = `layers.${fadeIn}.opacity`
       fadeOutTarget = `layers.${fadeOut}.opacity`
+      fadeOutEnd = fade.tracks.find(track => track.target === fadeOutTarget)?.keyframes.at(-1)?.timeMs ?? 0
       await Promise.all(source.assets.map(async asset => {
         const img = new Image()
         img.src = asset.url
@@ -364,6 +334,7 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
         if (!disposed) assets.set(asset.id, img)
       }))
       if (disposed) return
+      panels = desktopPanels(source, assets, modes.map(mode => mode.name))
       const context = target.getContext('2d')
       if (!context) throw new Error('Canvas unavailable')
       const renderer: InstanceType<Runtime['CanvasRenderAdapter']> & { dispose?: () => void } = new sdk.CanvasRenderAdapter(context)
@@ -464,7 +435,7 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
       <div className="ch-hero-heading">
         <p className="ch-eyebrow"><i /> One creative workspace</p>
         <h1 id="hero-title">2D and 3D animation <em>on your desktop.</em></h1>
-        <p className="ch-hero-heading__copy">Animate 2D layers and 3D scenes with keyframes in Chorono’s free, open-source desktop editor.</p>
+        <p className="ch-hero-heading__copy">Edit images and animate 2D and 3D scenes in one open-source editor. Game mode is coming soon.</p>
         <div className="ch-hero-heading__actions" aria-hidden={mode !== HOME}>
           <Link className="ch-button ch-button--accent" tabIndex={mode === HOME ? 0 : -1} href={WINDOWS_INSTALL_PATH} onClick={() => trackInstallClick('hero', WINDOWS_INSTALL_PATH, release?.version)}>
             Install the free editor{release && <> · v{release.version}</>} <ArrowUpRight size={17} aria-hidden="true" />
@@ -482,10 +453,10 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
         {modes.map((item, index) => (
           <div key={item.name} ref={node => { labels.current[index] = node }} className="ch-native-hero__panel"
             data-selected={activeMode === index}>
-            <button data-panel={index} type="button" disabled={status !== 'ready'} aria-label={`${item.label} preview: ${item.artwork[slide].title}`} aria-pressed={mode === index}
+            <button data-panel={index} type="button" disabled={status !== 'ready'} aria-label={`${item.label} preview`} aria-pressed={mode === index}
               onClick={() => selectMode(index)}>
               <item.icon size={24} strokeWidth={1.5} aria-hidden="true" />
-              <strong>{item.artwork[slide].title}</strong><span>{item.copy}</span><i />
+              <strong>{item.label}</strong><span>{item.subtitle}</span><i />
             </button>
           </div>
         ))}
@@ -494,15 +465,15 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
         {modes.map((item, index) => (
           <div key={item.name} id={`hero-preview-${item.name.toLowerCase()}`} ref={node => { messageSlots.current[index] = node }}
             className="ch-native-hero__message" aria-hidden={mode !== index} data-active={mode === index}>
-            <p className="ch-eyebrow"><i />{item.label} · {item.copy}</p>
-            <p className="ch-native-hero__message-title">{item.artwork[slide].title}</p>
-            <p className="ch-native-hero__message-copy">{item.artwork[slide].description}</p>
+            <p className="ch-eyebrow"><i />{item.subtitle}</p>
+            <p className="ch-native-hero__message-title">{item.label}</p>
+            <p className="ch-native-hero__message-copy">{item.description}</p>
             {mode === index && <div className="ch-native-hero__message-actions">
-              <Link className="ch-button ch-button--accent" data-panel={index} href={WINDOWS_INSTALL_PATH}
+              {item.name !== 'Game' && <Link className="ch-button ch-button--accent" data-panel={index} href={WINDOWS_INSTALL_PATH}
                 onClick={() => trackInstallClick(`hero-${item.name.toLowerCase()}-${slide + 1}`, WINDOWS_INSTALL_PATH, release?.version)}>
                 Install the free editor{release && <> · v{release.version}</>} <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-              <Link className="ch-text-link" data-panel={index} href={item.href}>
+              </Link>}
+              <Link className={item.name === 'Game' ? 'ch-button ch-button--accent' : 'ch-text-link'} data-panel={index} href={item.href}>
                 {item.action} <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             </div>}
@@ -518,7 +489,7 @@ export default function ChoronoSplineHero({ release }: { release?: Pick<DesktopD
           <h2>
             <Link href={item.href} className="ch-hero-selector__link" data-selected={mode === index}>
               <item.icon size={18} strokeWidth={1.5} aria-hidden="true" />
-              <span>{item.heading}</span>
+              <span>{item.label}{item.name === 'Game' && <small className="block">Coming soon</small>}</span>
               <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </h2>

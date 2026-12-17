@@ -6,8 +6,8 @@ import { contentPublicationMetadata } from '@/lib/site-index/publication'
 
 export const metadata: Metadata = {
   ...pageMetadata(
-    'Chorono Product Modes: 2D, 3D, Game and Render',
-    'Explore 2D animation, 3D modeling and animation, and integrated rendering in Chorono Editor. See the Game Mode development plan.',
+    'Chorono Product Modes: Image Edit, 2D, 3D and Games',
+    'Explore image editing, 2D motion, 3D modeling and animation in Chorono Editor. See the game roadmap.',
     '/product-modes',
   ),
   ...contentPublicationMetadata('/product-modes', false),
@@ -15,9 +15,17 @@ export const metadata: Metadata = {
 
 const modes = [
   {
+    id: 'image-edit',
+    name: 'Chorono Image Edit',
+    status: 'Image Editor',
+    work: 'Open Image Editor to paint a texture, edit a sprite or build a layered image from imported artwork.',
+    direction: 'Open an image from a 2D layer, make your changes and choose Apply & return to see the result in the scene.',
+    links: [{ href: '/download', label: 'Download Chorono Editor' }],
+  },
+  {
     id: '2d-animation',
     name: '2D Animation',
-    status: 'Available now: editable animation editor',
+    status: 'Available now',
     work: 'Create layered text and shape motion, edit keyframes on a timeline and save a portable scene. You can create by hand or connect Claude Code or Codex through MCP.',
     direction: 'The desktop 2D workspace includes spline and Mesh2D editing, particle graphs and an export workflow.',
     links: [
@@ -28,24 +36,19 @@ const modes = [
   },
   {
     id: '3d-animation-modeling',
-    name: '3D Animation & Modeling',
+    name: '3D Animation',
     status: 'Early Access',
     work: 'Build editable meshes, set UVs and materials, rig a model and animate clips in a saved 3D scene.',
-    direction: 'Use 3D Modeling & Animation alongside the 2D workspace in the same desktop project.',
-    links: [{ href: productModePaths.modeling, label: 'Explore 3D animation and modeling' }],
-  },
-  {
-    id: 'chorono-render',
-    name: 'Chorono Render',
-    status: 'Early Access',
-    work: 'Set scene cameras and shot ranges, review a test frame and render stills or image sequences.',
-    direction: 'Use the Render Queue to inspect completed output alongside your editable source scene.',
-    links: [{ href: productModePaths.render, label: 'Explore Chorono Render' }],
+    direction: 'Set up a camera and render a test frame. Use the Render Queue to review stills and image sequences alongside your scene.',
+    links: [
+      { href: productModePaths.modeling, label: 'Explore 3D animation and modeling' },
+      { href: productModePaths.render, label: 'Explore Chorono Render' },
+    ],
   },
   {
     id: 'game-engine',
-    name: 'Game Engine',
-    status: 'In development: Game Mode is a product priority',
+    name: 'Game',
+    status: 'Coming soon',
     work: 'Game Mode is planned for interactive scenes that reference 2D and 3D source assets. The plan includes input, game behavior, play and simulate states, prefabs and a build path.',
     direction: 'The current browser prototypes let you explore scene state and player feedback. Playable project builds remain in development.',
     links: [{ href: productModePaths.game, label: 'Explore the Game Engine' }],
@@ -58,7 +61,7 @@ export default function ProductModesPage() {
       <header>
         <p className="studio-product-kicker">Chorono product direction</p>
         <h1 className="studio-product-title">Four ways to create in one Chorono project</h1>
-        <p className="studio-product-summary">The Chorono desktop studio brings 2D animation, 3D modeling and animation, and integrated render tools into one project. Game Mode is in development.</p>
+        <p className="studio-product-summary">Edit images, animate 2D layers and build 3D scenes in one desktop project. Game mode is coming soon.</p>
       </header>
       <nav aria-label="Product modes on this page" className="studio-topic-links studio-product-band">
         {modes.map(mode => <a key={mode.id} href={`#${mode.id}`}>{mode.name}</a>)}
@@ -68,7 +71,7 @@ export default function ProductModesPage() {
           <p className="studio-product-kicker">{mode.status}</p>
           <h2 id={`${mode.id}-heading`} className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{mode.name}</h2>
           <p className="mt-4 leading-8 text-[var(--site-ink)]">{mode.work}</p>
-          <p className="mt-4 leading-8 text-[var(--site-muted)]">{mode.direction}</p>
+          <p id={mode.id === '3d-animation-modeling' ? 'chorono-render' : undefined} className="mt-4 scroll-mt-24 leading-8 text-[var(--site-muted)]">{mode.direction}</p>
           {mode.links.length > 0 && <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3">{mode.links.map(link => <li key={link.href}><Link href={link.href} className="inline-flex min-h-[44px] items-center font-semibold text-[var(--site-accent)] underline underline-offset-4">{link.label}</Link></li>)}</ul>}
         </section>)}
       </div>

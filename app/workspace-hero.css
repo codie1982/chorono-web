@@ -77,7 +77,7 @@
 .ch-native-hero__message { position:absolute; top:var(--message-top, 64px); left:var(--message-left, 0); width:min(var(--message-width, 0px), 440px); bottom:20px; overflow:clip; opacity:var(--message-opacity, 0); visibility:hidden; text-shadow:0 2px 16px #03080c80; }
 .ch-native-hero__message[data-visible=true] { visibility:visible; }
 .ch-native-hero__message .ch-eyebrow { color:#e2e9eb; font-size:10px; margin:0; }
-.ch-native-hero__message-title { margin:15px 0; color:var(--ch-text); font-size:clamp(34px, 4vw, 58px); font-weight:650; line-height:1.04; letter-spacing:-.055em; }
+.ch-native-hero__message-title { margin:15px 0; color:var(--ch-text); font-size:clamp(34px, 4vw, 58px); font-weight:650; line-height:1.04; letter-spacing:-.055em; text-wrap:balance; }
 .ch-native-hero__message-copy { margin:0 0 20px; max-width:34ch; color:#e2e9eb; font-size:15px; line-height:1.55; }
 .ch-native-hero__message .ch-button { text-shadow:none; }
 .ch-native-hero__message[data-active=true][data-visible=true] a { pointer-events:auto; }
@@ -108,6 +108,10 @@
  .ch-native-hero__stage:not([data-status="ready"])::after { content:""; position:absolute; inset:0; background:linear-gradient(#101c27 30%,transparent 65%); z-index:0; pointer-events:none; }
 }
 .ch-hero-heading__actions, .ch-native-hero__message-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; }
+/* Keep the links clear of the illustrated timeline throughout the 2D slideshow. */
+@media (min-width:901px) and (max-width:1399px) {
+  #hero-preview-motion .ch-native-hero__message-actions { width:max-content; flex-direction:column; gap:0; }
+}
 .ch-hero-heading__actions { pointer-events:auto; }
 .ch-home .ch-text-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
 .ch-carousel-controls { display:flex; align-items:center; gap:4px; }

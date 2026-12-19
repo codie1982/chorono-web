@@ -37,6 +37,7 @@ export function AddExampleToLibrary({ example, className = 'al-button', label = 
         body: JSON.stringify({ variant: example.variant ?? 'default' }),
       })
       if (response.status === 401) {
+        if (mode === 'login') setError('Please finish signing in before saving your copy.')
         setMode('login')
         return
       }

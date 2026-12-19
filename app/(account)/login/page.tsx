@@ -1,3 +1,4 @@
+import { providerNotice } from '@/lib/login-providers'
 import { redirect } from 'next/navigation'
 import { readWebAccount, readLifecycle } from '@/lib/web-account'
 import { DesktopReturn } from '../desktop-return'
@@ -18,8 +19,8 @@ export default async function Login({ searchParams }: { searchParams: Record<str
     if (desktop) return <AuthScreen mode="login" desktop={desktop}><DesktopReturn attempt={desktop} /></AuthScreen>
     if (!confirmAccount) redirect('/dashboard')
   }
-  const notice = confirmAccount ? 'Sign in again to review your account settings. No changes will be made automatically.'
+  const notice = providerNotice(searchParams.providerError) ?? (confirmAccount ? 'Sign in again to review your account settings. No changes will be made automatically.'
     : searchParams.reset === '1' ? 'Password updated. Sign in with your new password.'
-    : searchParams.created === '1' ? 'Account created. Sign in to continue.' : undefined
+    : searchParams.created === '1' ? 'Account created. Sign in to continue.' : undefined)
   return <AuthScreen mode="login" notice={notice} desktop={desktop} confirmAccount={confirmAccount} />
 }

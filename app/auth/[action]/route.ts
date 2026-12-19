@@ -1,3 +1,5 @@
+import type { NextRequest } from 'next/server'
+import { enabledProviders, finishProviderLogin, startProviderLogin } from '@/lib/login-providers'
 import { accountRequest, activityBinding, readWebAccount, redirectAccount } from '@/lib/web-account'
 
 export const dynamic = 'force-dynamic'
@@ -5,9 +7,10 @@ export const dynamic = 'force-dynamic'
 type Context = { params: { action: string } }
 const responseHeaders = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }
 
-export async function GET(request: Request, { params }: Context) {
+export async function GET(request: NextRequest, { params }: Context) {
   const cookies = request.headers.get('cookie')
-  if (params.action === 'callback') return redirectAccount('callback' + new URL(request.url).search, cookies)
+  if (params.action === 'callback') return finishProviderLogin(request)
+  if (params.action === 'providers') return Response.json(enabledProviders(), { headers: responseHeaders })
   if (params.action === 'session') {
     const account = await readWebAccount(cookies)
     const signedIn = account.kind === 'signed-in'
@@ -21,9 +24,10 @@ const formActions = new Set(['desktop', 'login', 'register', 'forgot-password', 
 
 export async function POST(request: Request, { params }: Context) {
   const action = params.action
-  if (action !== 'logout' && action !== 'activity' && !formActions.has(action)) return new Response(null, { status: 404, headers: responseHeaders })
+  if (action !== 'provider' && action !== 'logout' && action !== 'activity' && !formActions.has(action)) return new Response(null, { status: 404, headers: responseHeaders })
   const origin = process.env.CHORONO_WEB_ORIGIN || new URL(request.url).origin
   if (request.headers.get('origin') !== origin) return new Response(null, { status: 403, headers: responseHeaders })
+  if (action === 'provider') return startProviderLogin(request)
   const cookies = request.headers.get('cookie')
   if (action === 'activity') {
     // An old tab must not mark a newly signed-in account as active.

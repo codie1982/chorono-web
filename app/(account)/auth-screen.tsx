@@ -1,3 +1,4 @@
+import { enabledProviders } from '@/lib/login-providers'
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
@@ -14,9 +15,14 @@ const headings: Record<AuthMode, { title: string; description: string }> = {
 export function AuthScreen({ mode, notice, desktop, children, confirmAccount, intro }: {
   mode: AuthMode; notice?: string; desktop?: string; children?: ReactNode; confirmAccount?: boolean; intro?: { title: string; description: string }
 }) {
+  const providers = !children && (mode === 'login' || mode === 'register') ? enabledProviders() : []
   const { title, description } = intro ?? (desktop ? {
     title: children ? 'Return to Chorono Editor' : 'Sign in to Chorono Editor',
     description: children ? 'Your account is ready in the browser.' : 'Sign in here to continue in the desktop app.',
+  } : providers.length ? {
+    title: headings[mode].title,
+    description: mode === 'register' ? 'Choose an account or use your email to get a verification link.'
+      : 'Choose an account or use your email and password.',
   } : headings[mode])
   return <div className="auth-screen">
     <div className="auth-left">
@@ -30,7 +36,7 @@ export function AuthScreen({ mode, notice, desktop, children, confirmAccount, in
           <p>{description}</p>
         </header>
         {notice && <p className="auth-notice" role="status">{notice}</p>}
-        {children ?? <AuthForm mode={mode} desktop={desktop} confirmAccount={confirmAccount} />}
+        {children ?? <AuthForm providers={providers} mode={mode} desktop={desktop} confirmAccount={confirmAccount} />}
       </section>
     </div>
     <div className="auth-visual">

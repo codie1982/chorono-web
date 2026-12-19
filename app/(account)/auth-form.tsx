@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import type { LoginProvider } from '@/lib/login-providers'
 import { loginDestination } from '@/lib/account-lifecycle'
 import { AccountReceipt } from './lifecycle-controls'
-import { ArrowRight, Eye, EyeOff, Mail } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, Github, Mail } from 'lucide-react'
 
 export type AuthMode = 'login' | 'register' | 'forgot-password' | 'verify-email' | 'reset-password'
 const actions = {
@@ -14,9 +15,25 @@ const actions = {
   'reset-password': 'Save new password',
 }
 
-export function AuthForm({ mode, desktop, onSignedIn, confirmAccount }: {
+const providerLabels = { google: 'Google', github: 'GitHub', microsoft: 'Microsoft' }
+
+function ProviderIcon({ provider }: { provider: LoginProvider }) {
+  if (provider === 'github') return <Github size={20} aria-hidden="true" />
+  if (provider === 'google') return <img src="/icons/google-g.png" width="20" height="20" alt="" />
+  return <svg width="20" height="20" viewBox="0 0 21 21" aria-hidden="true">
+    <path fill="#f25022" d="M0 0h10v10H0z" /><path fill="#7fba00" d="M11 0h10v10H11z" />
+    <path fill="#00a4ef" d="M0 11h10v10H0z" /><path fill="#ffb900" d="M11 11h10v10H11z" />
+  </svg>
+}
+
+export function AuthForm({ mode, desktop, onSignedIn, confirmAccount, providers }: {
+  providers?: LoginProvider[]
   mode: AuthMode; desktop?: string; confirmAccount?: boolean; onSignedIn?(): Promise<void>
 }) {
+  const [dialogProviders, setDialogProviders] = useState<LoginProvider[]>([])
+  const [openedProvider, setOpenedProvider] = useState(false)
+  const options = providers ?? dialogProviders
+  const inDialog = Boolean(onSignedIn)
   const [ready, setReady] = useState(false)
   const [visible, setVisible] = useState(false)
   const [pending, setPending] = useState(false)
@@ -29,8 +46,19 @@ export function AuthForm({ mode, desktop, onSignedIn, confirmAccount }: {
   const enroll = mode === 'register'
   const finish = mode === 'verify-email' || mode === 'reset-password'
   const showPassword = finish || login
+  const intent = desktop ?? (confirmAccount ? 'account' : mode)
 
   useEffect(() => { setReady(true) }, [])
+  // Library pages can be static. Load the current choices only when the dialog opens.
+  useEffect(() => {
+    if (!inDialog) return
+    const controller = new AbortController()
+    fetch('/auth/providers', { signal: controller.signal, cache: 'no-store' })
+      .then(response => response.ok ? response.json() : [])
+      .then(ids => { if (Array.isArray(ids)) setDialogProviders(ids) })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [inDialog])
   useEffect(() => {
     if (!finish) return
     const hash = window.location.hash.slice(1)
@@ -100,6 +128,22 @@ export function AuthForm({ mode, desktop, onSignedIn, confirmAccount }: {
 
   return <>
     {login && !onSignedIn && <AccountReceipt />}
+    {(login || enroll) && options.length > 0 && <>
+      <form method="post" className="auth-providers" aria-label="Sign-in options"
+        target={onSignedIn ? '_blank' : undefined} rel="noopener"
+        onSubmit={onSignedIn ? () => setOpenedProvider(true) : undefined}>
+        {options.map(provider => <button key={provider} type="submit" disabled={pending}
+          formAction={`/auth/provider?provider=${provider}&intent=${encodeURIComponent(intent)}`}>
+          <ProviderIcon provider={provider} /> Continue with {providerLabels[provider]}
+          {onSignedIn && <span className="sr-only"> (opens in a new tab)</span>}
+        </button>)}
+      </form>
+      {openedProvider && onSignedIn && <div className="auth-resume" role="status">
+        <p>Sign in on the new tab, then return here to save your copy.</p>
+        <button type="button" className="auth-submit" disabled={pending} onClick={onSignedIn}>Save to my library</button>
+      </div>}
+      <div className="auth-divider">or use email</div>
+    </>}
     <form method="post" onSubmit={submit} className="auth-form" aria-busy={pending}>
       {error && <p ref={formError} tabIndex={-1} role="alert" className="auth-error">{error}</p>}
       {enroll && <div className="auth-name-row">

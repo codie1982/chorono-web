@@ -44,18 +44,22 @@ export async function startProviderLogin(request: Request) {
   }
 
   // Use the server's OIDC attempt, nonce and PKCE challenge for first-time users too.
-  const response = await redirectAccount('start/login?stepUp=1', request.headers.get('cookie'))
+  const google = provider === 'google'
+  const path = google ? 'start/login?stepUp=1&provider=google' : 'start/login?stepUp=1'
+  const response = await redirectAccount(path, request.headers.get('cookie'))
   const location = response.headers.get('location')
   const url = location && URL.canParse(location) ? new URL(location) : null
   const state = url?.searchParams.get('state')
-  if (!url || url.protocol !== 'https:' || !url.pathname.endsWith('/protocol/openid-connect/auth') ||
+  const api = new URL(process.env.CHORONO_SERVER_URL || 'https://api.chorono.com')
+  const expected = google
+    ? url?.origin === api.origin && url.pathname === '/api/v1/auth/google/start' && validKey.test(url.searchParams.get('key') ?? '')
+    : url?.pathname.endsWith('/protocol/openid-connect/auth')
+  if (!url || url.protocol !== 'https:' || url.username || url.password || !expected ||
       !state || !validKey.test(state)) {
     response.headers.set('Location', retry(intent, 'unavailable'))
     return response
   }
-  url.searchParams.set('kc_idp_hint', provider === 'google' ? 'chorono-google' : provider)
-  // The broker forwards the Web attempt to Chorono API for cancellation.
-  if (provider === 'google') url.searchParams.set('chorono_state', state)
+  if (!google) url.searchParams.set('kc_idp_hint', provider)
   response.headers.set('Location', url.href)
   if (intent !== 'login') {
     // Keep simultaneous editor, registration and settings attempts independent.

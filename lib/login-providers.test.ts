@@ -11,6 +11,7 @@ const desktop = 'b'.repeat(43)
 const binding = 'chorono.web.login-' + state.slice(0, 16) + '=binding'
 const keycloak = 'https://id.example.test/realms/test/protocol/openid-connect/auth'
 const authorization = keycloak + '?state=' + state + '&nonce=original&code_challenge=pkce&redirect_uri=' + encodeURIComponent(origin + '/auth/callback')
+const googleStart = 'https://api.example.test/api/v1/auth/google/start?state=' + state + '&key=' + 'k'.repeat(43)
 const upstream = vi.fn<typeof fetch>()
 
 beforeEach(() => {
@@ -56,14 +57,14 @@ test('only configured providers can start, and only via same-origin POST', async
 })
 
 test.each(['google', 'github', 'microsoft'])('selects %s on the server-issued authorization URL', async provider => {
-  upstream.mockResolvedValueOnce(redirect(authorization))
+  const google = provider === 'google'
+  upstream.mockResolvedValueOnce(redirect(google ? googleStart : authorization))
   const response = await start(provider)
   const [url, options] = upstream.mock.calls[0]
-  expect(String(url)).toBe('https://api.example.test/api/v1/web-account/start/login?stepUp=1')
+  expect(String(url)).toBe('https://api.example.test/api/v1/web-account/start/login?stepUp=1' + (google ? '&provider=google' : ''))
   expect(options).toMatchObject({ method: 'GET', redirect: 'manual', headers: { Cookie: '' } })
   expect(response.status).toBe(303)
-  const hint = provider === 'google' ? 'chorono-google&chorono_state=' + state : provider
-  expect(response.headers.get('location')).toBe(authorization + '&kc_idp_hint=' + hint)
+  expect(response.headers.get('location')).toBe(google ? googleStart : authorization + '&kc_idp_hint=' + provider)
   expect(response.headers.get('cache-control')).toBe('no-store')
   expect(response.headers.get('referrer-policy')).toBe('no-referrer')
   expect(response.headers.getSetCookie()).toEqual([binding + '; Path=/; HttpOnly'])
@@ -77,7 +78,7 @@ test.each([
   ['register', '/sign-in?error=cancelled', '/register?providerError=cancelled'],
   ['account', '/sign-in?error=expired', '/login?providerError=expired&confirm=account'],
 ])('returns %s through %s with separate, single-attempt context', async (intent, result, expected) => {
-  upstream.mockResolvedValueOnce(redirect(authorization))
+  upstream.mockResolvedValueOnce(redirect(googleStart))
   const startResponse = await start('google', intent)
   const cookies = startResponse.headers.getSetCookie()
   expect(cookies[1]).toContain('Max-Age=600; Path=/; HttpOnly; SameSite=Lax')
@@ -88,6 +89,13 @@ test.each([
   expect(response.headers.getSetCookie()[0]).toContain('chorono.web.sid=session')
   expect(response.headers.getSetCookie()[1]).toContain('Max-Age=0')
 })
+
+test.each([authorization, googleStart.replace('api.example.test', 'other.example.test'), googleStart.split('&')[0]])(
+  'Google refuses a login screen or invalid API target %s', async target => {
+    upstream.mockResolvedValueOnce(redirect(target))
+    expect((await start('google')).headers.get('location')).toBe('/login?providerError=unavailable')
+  },
+)
 
 test('a different attempt cannot redirect this login and arbitrary errors are never displayed', async () => {
   upstream.mockResolvedValueOnce(redirect(origin + '/dashboard'))

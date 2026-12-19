@@ -62,7 +62,8 @@ test.each(['google', 'github', 'microsoft'])('selects %s on the server-issued au
   expect(String(url)).toBe('https://api.example.test/api/v1/web-account/start/login?stepUp=1')
   expect(options).toMatchObject({ method: 'GET', redirect: 'manual', headers: { Cookie: '' } })
   expect(response.status).toBe(303)
-  expect(response.headers.get('location')).toBe(authorization + '&kc_idp_hint=' + provider)
+  const hint = provider === 'google' ? 'chorono-google&chorono_state=' + state : provider
+  expect(response.headers.get('location')).toBe(authorization + '&kc_idp_hint=' + hint)
   expect(response.headers.get('cache-control')).toBe('no-store')
   expect(response.headers.get('referrer-policy')).toBe('no-referrer')
   expect(response.headers.getSetCookie()).toEqual([binding + '; Path=/; HttpOnly'])

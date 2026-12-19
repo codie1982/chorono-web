@@ -53,7 +53,9 @@ export async function startProviderLogin(request: Request) {
     response.headers.set('Location', retry(intent, 'unavailable'))
     return response
   }
-  url.searchParams.set('kc_idp_hint', provider)
+  url.searchParams.set('kc_idp_hint', provider === 'google' ? 'chorono-google' : provider)
+  // The broker forwards the Web attempt to Chorono API for cancellation.
+  if (provider === 'google') url.searchParams.set('chorono_state', state)
   response.headers.set('Location', url.href)
   if (intent !== 'login') {
     // Keep simultaneous editor, registration and settings attempts independent.

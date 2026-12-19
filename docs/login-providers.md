@@ -5,24 +5,24 @@ Chorono Web uses the existing confidential `chorono-web` client and Chorono Serv
 ## Configure Keycloak
 
 1. In the Chorono realm, check that the Web client has Standard Flow enabled and the exact Web callback registered, for example `https://www.chorono.com/auth/callback`. Keep the existing password flow and session settings. Verify that the browser flow includes the Identity Provider Redirector.
-2. In **Identity providers**, add the providers you want to offer. Use the exact aliases below. Copy the **Redirect URI** shown by Keycloak into each provider's app registration.
+2. In **Identity providers**, add the providers you want to offer. Use the exact aliases below. Use the Google callback below. For GitHub and Microsoft, copy the **Redirect URI** shown by Keycloak.
 
    | Provider | Keycloak alias | Provider setting |
    | --- | --- | --- |
-   | Google | `google` | OAuth web client, authorized redirect URI |
+   | Google | `chorono-google` (OIDC) | OAuth web client, `https://api.chorono.com/api/v1/auth/google/callback` |
    | GitHub | `github` | OAuth app, authorization callback URL |
    | Microsoft | `microsoft` | Microsoft Entra app registration, Web redirect URI |
 
-   Each provider returns to its own Keycloak broker endpoint, normally `<issuer>/broker/<alias>/endpoint`. Only Keycloak returns to `/auth/callback` on Chorono Web. See the [Keycloak identity brokering guide](https://www.keycloak.org/docs/latest/server_admin/index.html#_identity_broker).
+   For Google, deploy the Chorono Server routes under `https://api.chorono.com/api/v1/auth/google/` and configure the Chorono realm with `deploy/keycloak/google.py` in the server repository. Use the same public `CHORONO_GOOGLE_CLIENT_ID` on the API. Store the secret in Keycloak. The API handles Google authorization and the callback, then passes a single-use ticket to `<issuer>/broker/chorono-google/endpoint`. Keycloak exchanges the ticket through the API token endpoint and completes the Web login. Forward `chorono_state` to the API so cancellation returns to the original Web attempt at `/auth/callback`. Keep the other realms unchanged. See the [Keycloak identity brokering guide](https://www.keycloak.org/docs/latest/server_admin/index.html#_identity_broker).
 3. Enter each app's client ID and secret in Keycloak. Make sure the resulting identity has a verified email. Test email verification for providers that omit it, including GitHub accounts with private email. Preserve proof of ownership when linking an existing account. Avoid automatically linking accounts by matching email alone.
 4. Confirm that the realm's first login and post-login flows enforce the intended enrollment, account verification and MFA requirements. Test an account with OTP enabled before rollout.
 
 ## Enable on Web
 
-Set these server-side environment variables for the deployment. Enable only aliases that have been configured and tested in that realm.
+Set these server-side environment variables for the deployment. Use `google` on Web for the `chorono-google` broker. Add `github` or `microsoft` to the comma-separated list only once configured and tested.
 
 ```dotenv
-CHORONO_WEB_LOGIN_PROVIDERS=google,github,microsoft
+CHORONO_WEB_LOGIN_PROVIDERS=google
 CHORONO_WEB_ORIGIN=https://www.chorono.com
 CHORONO_SERVER_URL=https://api.chorono.com
 ```

@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { GET, POST } from '@/app/auth/[action]/route'
-import { enabledProviders, providerNotice } from './login-providers'
+import { enabledProviders, providerNotice, providerProblem } from './login-providers'
 
 vi.mock('server-only', () => ({}))
 
@@ -42,6 +42,16 @@ function callback(cookie: string) {
 function redirect(location: string, cookie = binding) {
   return new Response(null, { status: 303, headers: { location, 'Set-Cookie': cookie + '; Path=/; HttpOnly' } })
 }
+
+test('sign-in errors select fixed recovery copy without echoing callback parameters', () => {
+  expect(providerProblem('expired')?.description).toContain('10 minutes')
+  expect(providerProblem('invalid')?.title).toContain('Incomplete')
+  expect(providerProblem('unavailable')?.description).not.toContain('expire')
+  expect(providerProblem('sign-in')?.description).not.toContain('expire')
+  expect(providerProblem('cancelled')).toBeUndefined()
+  expect(providerProblem(['expired', 'invalid'])).toBeUndefined()
+  expect(providerProblem('<script>')).toBeUndefined()
+})
 
 test('only configured providers can start, and only via same-origin POST', async () => {
   expect(enabledProviders()).toEqual(['google', 'github', 'microsoft'])

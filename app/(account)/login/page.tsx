@@ -1,8 +1,8 @@
-import { providerNotice } from '@/lib/login-providers'
+import { providerNotice, providerProblem } from '@/lib/login-providers'
 import { redirect } from 'next/navigation'
 import { readWebAccount, readLifecycle } from '@/lib/web-account'
 import { DesktopReturn } from '../desktop-return'
-import { AuthScreen } from '../auth-screen'
+import { AuthScreen, SignInProblem } from '../auth-screen'
 
 export const metadata = { title: 'Sign in to Chorono' }
 
@@ -10,7 +10,11 @@ export default async function Login({ searchParams }: { searchParams: Record<str
   const value = searchParams.desktop
   const desktop = typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value) ? value : undefined
   const confirmAccount = !desktop && searchParams.confirm === 'account'
+  // Show failed re-authentication even when an older session is still active.
+  const problem = providerProblem(searchParams.providerError)
   const account = await readWebAccount()
+  if (problem) return <SignInProblem problem={problem} desktop={desktop}
+    confirmAccount={confirmAccount || (!desktop && account.kind === 'signed-in')} />
   if (account.kind === 'signed-out') {
     const session = await readLifecycle()
     if (session.kind === 'ready' && session.status.recoveryOnly) redirect('/account/recovery')

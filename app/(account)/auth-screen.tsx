@@ -1,4 +1,4 @@
-import { enabledProviders } from '@/lib/login-providers'
+import { enabledProviders, type providerProblem } from '@/lib/login-providers'
 import type { ReactNode } from 'react'
 import Image from 'next/image'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
@@ -48,4 +48,21 @@ export function AuthScreen({ mode, notice, desktop, children, confirmAccount, in
       </figure>
     </div>
   </div>
+}
+
+export function SignInProblem({ problem, desktop, confirmAccount, register }: {
+  problem: NonNullable<ReturnType<typeof providerProblem>>
+  desktop?: string
+  confirmAccount?: boolean
+  register?: boolean
+}) {
+  const intent = desktop ?? (confirmAccount ? 'account' : register ? 'register' : 'login')
+  const email = desktop ? '/login?desktop=' + desktop : confirmAccount ? '/login?confirm=account' : register ? '/register' : '/login'
+  const google = enabledProviders().includes('google')
+  return <AuthScreen mode={register ? 'register' : 'login'} intro={problem}>
+    {google && <form className="auth-providers" method="post" action={`/auth/provider?provider=google&intent=${intent}`}>
+      <button type="submit"><img src="/icons/google-g.png" width="20" height="20" alt="" /> Try again with Google</button>
+    </form>}
+    <p className="auth-switch"><a href={email}>Continue with email <ArrowUpRight size={16} aria-hidden="true" /></a></p>
+  </AuthScreen>
 }

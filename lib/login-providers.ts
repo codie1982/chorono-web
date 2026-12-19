@@ -13,13 +13,30 @@ export function enabledProviders() {
   return providers.filter(id => enabled?.includes(id))
 }
 
-export function providerNotice(reason: unknown) {
+export function providerProblem(reason: unknown) {
   switch (reason) {
-    case 'cancelled': return 'Sign-in was cancelled. Choose a sign-in method to try again.'
-    case 'expired': return 'Your sign-in request expired. Please start again.'
-    case 'sign-in': return 'We couldn’t verify your account. Try again or use a different sign-in method.'
-    case 'unavailable': return 'This sign-in method is temporarily unavailable. Try again later or use email.'
+    case 'expired': return {
+      title: 'This sign-in request is no longer valid',
+      description: 'Sign-in requests expire after 10 minutes and can only be used once. Start again in this browser with cookies enabled.',
+    }
+    case 'invalid': return {
+      title: 'Incomplete sign-in request',
+      description: 'We couldn’t verify the link you opened. Start a new sign-in request from this page.',
+    }
+    case 'sign-in': return {
+      title: 'We couldn’t verify your account',
+      description: 'Try again or use the email and password you normally use for Chorono.',
+    }
+    case 'unavailable': return {
+      title: 'Sign-in temporarily unavailable',
+      description: 'Wait a moment and try again, or continue with email.',
+    }
   }
+}
+
+export function providerNotice(reason: unknown) {
+  if (reason === 'cancelled') return 'Sign-in was cancelled. Choose a sign-in method to try again.'
+  return providerProblem(reason)?.description
 }
 
 const validKey = /^[A-Za-z0-9_-]{43}$/
